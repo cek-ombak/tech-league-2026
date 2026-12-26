@@ -85,10 +85,10 @@ UNIT_OF = _flip({
 ALL_UNITS = list(dict.fromkeys(UNIT_OF.values()))
 
 VERB_OF = _flip({
-    "sale": "laku lakunya terjual kejual jual jualan menjual penjualan laris diborong dibeli kebeli",
-    "purchase": "beli membeli belanja kulakan kulak kulaan restok restock nyetok nambah nambahin tambah masuk datang dateng "
+    "sale": "laku lakunya terjual kejual jual jualan menjual penjualan laris diborong dibeli kebeli payu",
+    "purchase": "beli membeli belanja kulakan kulak kulaan restok restock nyetok ngulak ngulakan nambah nambahin tambah masuk datang dateng "
                 "tebus nebus borong ngeborong",
-    "damaged": "pecah rusak busuk basi bocor tumpah sobek robek kadaluarsa kadaluwarsa kedaluwarsa kedaluarsa expired expire exp "
+    "damaged": "pecah kepecah rusak bosok bonyok remek ambyar ilang keinjek keinjak busuk basi bocor tumpah sobek robek kadaluarsa kadaluwarsa kedaluwarsa kedaluarsa expired expire exp "
                "melempem apek jamuran berjamur penyok hancur remuk retak dibuang buang hilang cacat tengik",
     "expense": "bayar membayar bayarin mbayar dibayar",
     "used": "kepakai kepake terpakai dipakai dipake pakai pake makai memakai digunakan",
@@ -175,7 +175,8 @@ _CLEANUP = [(re.compile(pattern, re.A), new) for pattern, new in [
     (r"\b(?:hampir|mau|mulai|nyaris|udah mau)\s+(?:habis|abis)\b", " sisa dikit "),
     (r"\babis\b", "habis"),
     (r"\bsold\s*out\b", " habis "),
-    (r"\bdi(?:makan|gigit)\s+tikus\b", " rusak "),
+    (r"\bdi(?:makan|gigit)\s+(?:tikus|rayap|semut|kucing)\b", " rusak "),
+    (r"\bdi(?:makan|minum|ambil|pakai|pake)\s+sendiri\b|\b(?:kepake|kepakai)\s+sendiri\b", " dipakai "),
     (r"\bsama sekali\b", " "),
     (r"\bkas\s+bon\b", " kasbon "),
     (r"\b(?:uang|duit|kas)\s+masuk\b|\bpemasukan\b|\bpendapatan\b|\bomzet\b|\bomset\b", " uangmasuk "),

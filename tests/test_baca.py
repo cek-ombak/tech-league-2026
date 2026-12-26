@@ -29,6 +29,20 @@ def ringkas(d):
     ("kopi 5", [("kopi", None, 5, ["type"])]),
     ("beli gula 5 kg 80 ribu", [("Gula", "purchase", 5, [])]),
     ("kopi laku 100", [("kopi", "sale", 100, ["stock"])]),
+    ("kopi payu 5", [("kopi", "sale", 5, [])]),
+    ("ngulak telur 1 tray 60rb", [("telur", "purchase", 1, [])]),
+    ("telur remek 2", [("telur", "damaged", 2, [])]),
+    ("telur bonyok 2", [("telur", "damaged", 2, [])]),
+    ("telur bosok 2", [("telur", "damaged", 2, [])]),
+    ("telur kepecah 2", [("telur", "damaged", 2, [])]),
+    ("telur keinjek 2", [("telur", "damaged", 2, [])]),
+    ("mi ambyar 2", [("mi", "damaged", 2, [])]),
+    ("kopi ilang 2", [("kopi", "damaged", 2, [])]),
+    ("mi dimakan rayap 2", [("mi", "damaged", 2, [])]),
+    ("kopi diminum sendiri 1", [("kopi", "used", 1, [])]),
+    ("mi kepake sendiri 2", [("mi", "used", 2, [])]),
+    ("kopi laku 3, telur remek 1, ngulak mi 1 dus 115rb", [("kopi", "sale", 3, []), ("telur", "damaged", 1, []), ("mi", "purchase", 1, [])]),
+    ("kopi keluar 4", [("kopi", None, 4, ["type"])]),
 ])
 def test_kalimat(warung, teks, hasil):
     assert ringkas(warung.baca(teks)) == hasil

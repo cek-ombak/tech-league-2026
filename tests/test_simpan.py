@@ -92,6 +92,23 @@ def test_satuan_grosir(warung):
     assert warung.stok()["mi"] == 52
 
 
+def test_rusak_mengurangi_stok_tanpa_uang(warung):
+    assert warung.setujui(warung.baca("telur pecah 2")["draf"]).status_code == 200
+    catatan = warung.isi["catatanTersimpan"][0]
+    assert warung.stok()["telur"] == 13 and (catatan["masuk"], catatan["keluar"]) == (0, 0)
+
+
+def test_habis_membuat_stok_nol(warung):
+    assert warung.setujui(warung.baca("mi habis")["draf"]).status_code == 200
+    assert warung.stok()["mi"] == 0
+    assert warung.isi["catatanTersimpan"][0]["masuk"] == 12 * 3500  # semua sisa stok dianggap terjual
+
+
+def test_dipakai_sendiri_bukan_penjualan(warung):
+    assert warung.setujui(warung.baca("kopi diminum sendiri 1")["draf"]).status_code == 200
+    assert warung.stok()["kopi"] == 7 and warung.isi["catatanTersimpan"][0]["masuk"] == 0
+
+
 def test_sisa_lebih_banyak_dari_catatan(warung):
     d = warung.baca("kopi sisa 20")
     assert warung.setujui(d["draf"]).status_code == 200
