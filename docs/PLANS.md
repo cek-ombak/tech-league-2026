@@ -2,9 +2,7 @@
 
 Rencana kerja 26 Desember 2026 sampai 6 Januari 2027. Perbarui statusnya setiap malam.
 
-Pembagian: **Gio** tampilan, **Mario** mesin baca, AI, dan proposal, **Maxi** hitungan, penyimpanan, hosting, dan poster. Rinciannya di `PROJECT_BRIEF.md` bagian 8.
-
-Huruf di daftar tugas: **A** agen dan backend (Mario dan Maxi), **B** tampilan (Gio) dan deploy (Maxi), **C** produk dan dokumen (Mario proposal, Maxi poster, sisanya bertiga).
+Huruf di daftar tugas: **A** agen dan backend, **B** tampilan dan deploy, **C** produk dan dokumen.
 
 ## Tahap 1: tentukan ide (26-27 Des)
 
@@ -93,9 +91,7 @@ Jangan pernah membuang: agen yang memakai alat, persetujuan manusia, dan link on
 | --- | --- | --- |
 | 25 Des | Repo di organisasi `cek-ombak` | Memakai nama tim |
 | 26 Des | Bentuknya website yang nyaman di HP | Juri tinggal membuka link |
-| 26 Des | Gio memegang tampilan | Pilihan Gio |
 | 26 Des | Kalender masuk F23, sambungan otomatis F24 | Menunggu fitur wajib selesai |
 | 26 Des | F28 sampai F34 masuk draf, menunggu Mario dan Maxi | Supaya berbeda dari aplikasi stok biasa |
-| 27 Des | Mario pegang mesin baca dan AI, Maxi pegang hitungan, penyimpanan, dan hosting | Mario dan Maxi tidak keberatan pegang yang mana saja |
 | 27 Des | Tampilan Gio digabung dengan mesin baca buatan anggota tim | Tampilannya lebih lengkap, mesinnya sudah jalan |
 | 26 Des | Tampilan F17, F28, F29, F30, F35, F36 dibuat lebih dulu | Supaya Mario dan Maxi bisa mencoba sebelum memutuskan |

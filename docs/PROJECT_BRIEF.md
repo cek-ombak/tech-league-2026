@@ -103,15 +103,9 @@ Lima yang paling penting:
 - Pakai data buatan, bukan data pelanggan asli.
 - Kalau API key terlanjur ter-upload, segera cabut dan buat yang baru. Menghapus file saja tidak cukup.
 
-## 8. Pembagian tugas
+## 8. Kerja tim
 
-| Peran | Tanggung jawab | Nama |
-| --- | --- | --- |
-| Tampilan | Semua di `frontend/`, tes di HP | Gio |
-| Mesin baca dan AI | `ai_parser.py`, `alat.py`, `test_baca.py`, `test_ai.py`, kunci AI, foto nota, proposal | Mario |
-| Hitungan, simpan, dan hosting | `math_engine.py`, `approval_gate.py`, `database.py`, `laporan.py`, `test_simpan.py`, aplikasi online, poster | Maxi |
-
-Semua anggota tetap harus paham seluruh kode, karena juri akan bertanya di final.
+Semua anggota harus paham seluruh kode, karena juri akan bertanya di final.
 
 ## 9. Jadwal
 
@@ -210,7 +204,6 @@ Nama file: `SoftDev_CekOmbak_NamaKetua_Proposal`, `_Poster`, dan `_Orisinalitas`
 - [ ] Persetujuan arah "cek dulu sebelum deal" (F28 sampai F34)
 - [ ] Nama aplikasi
 - [ ] Ketua tim
-- [x] Peran Mario dan Maxi
 - [ ] Model AI, database, dan hosting
 
 ---
