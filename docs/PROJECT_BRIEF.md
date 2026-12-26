@@ -108,8 +108,8 @@ Lima yang paling penting:
 | Peran | Tanggung jawab | Nama |
 | --- | --- | --- |
 | Tampilan | Semua di `frontend/`, tes di HP | Gio |
-| Mesin baca dan AI | `ai_parser.py`, `alat.py`, `test_baca.py`, `test_ai.py`, kunci AI, foto nota, proposal | Mario atau Maxi, belum dipilih |
-| Hitungan, simpan, dan hosting | `math_engine.py`, `approval_gate.py`, `database.py`, `laporan.py`, `test_simpan.py`, aplikasi online, poster | Mario atau Maxi, belum dipilih |
+| Mesin baca dan AI | `ai_parser.py`, `alat.py`, `test_baca.py`, `test_ai.py`, kunci AI, foto nota, proposal | Mario |
+| Hitungan, simpan, dan hosting | `math_engine.py`, `approval_gate.py`, `database.py`, `laporan.py`, `test_simpan.py`, aplikasi online, poster | Maxi |
 
 Semua anggota tetap harus paham seluruh kode, karena juri akan bertanya di final.
 
@@ -210,7 +210,7 @@ Nama file: `SoftDev_CekOmbak_NamaKetua_Proposal`, `_Poster`, dan `_Orisinalitas`
 - [ ] Persetujuan arah "cek dulu sebelum deal" (F28 sampai F34)
 - [ ] Nama aplikasi
 - [ ] Ketua tim
-- [ ] Peran Mario dan Maxi
+- [x] Peran Mario dan Maxi
 - [ ] Model AI, database, dan hosting
 
 ---
