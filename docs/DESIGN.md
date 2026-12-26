@@ -20,11 +20,14 @@ Versi 2, mengikuti prototipe di folder `frontend/`. Folder `desain/` berisi gamb
 | Tawaran (F12) | `tawaran.html` | Membandingkan pembeli, khusus petani dan nelayan | Pilih pembeli |
 | Laporan | `laporan.html` | Melihat uang masuk, keluar, dan bukti | Menjawab hari kosong |
 | Kalender (F23) | `kalender.html` | Melihat 7 hari terdekat, jadwal, dan pengingat. Tampilan sebulan bisa dibuka | Setuju |
+| Langganan (F28, F29, F30) | `langganan.html` | Membandingkan tempat atau pembeli, menyimpan janji, dan mengeceknya | Barangnya sudah datang |
 | Riwayat (F9) | `riwayat.html` | Melihat catatan, langkah AI, dan keputusan | Tidak ada |
 
 Foto nota (F2) berupa jendela kecil di halaman Catat. Reset data (F10) ada di halaman Riwayat supaya tidak tertekan tanpa sengaja.
 
 **Istilah tiap usaha** ada di `frontend/data-contoh.js`. Untuk mengubah sapaan, contoh kalimat, atau angka, cukup ubah di sana.
+
+**Halaman Langganan** dan hitungannya ada di `frontend/langganan.js`, termasuk data contohnya.
 
 **Nama aplikasi** dan bahasa diatur di `frontend/bahasa.js`. Tulisan baru harus punya dua bahasa: `L("Simpan", "Save")` di JavaScript, atau `data-en="Save"` di HTML.
 

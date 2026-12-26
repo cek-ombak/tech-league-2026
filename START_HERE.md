@@ -2,14 +2,16 @@
 
 ## Lihat tampilannya dulu
 
-Klik dua kali `frontend/index.html`. Tidak perlu install apa pun.
+Di Mac, klik dua kali `jalankan.command`. Pertama kali butuh internet dan sekitar satu menit. Kalau Mac menolak, klik kanan filenya lalu pilih Open.
+
+Membuka `frontend/index.html` langsung hanya memperlihatkan tampilannya. Catatan tidak bisa dibaca tanpa server.
 
 ## Isi folder
 
 | Folder atau file | Isinya |
 | --- | --- |
-| `frontend/` | Delapan halaman aplikasi, gambar, dan data contoh |
-| `backend/` | Kerangka server, daftar alat agen, dan hitungan yang belum diisi |
+| `frontend/` | Sembilan halaman aplikasi, gambar, dan data contoh |
+| `backend/` | Server: membaca, menghitung, menyimpan, dan laporan |
 | `tests/` | Tes otomatis |
 | `desain/` | Gambar rancangan pertama, tampilannya sudah berbeda |
 | `docs/` | Rencana, fitur, desain, dan kemungkinan bug |
@@ -31,15 +33,15 @@ Buka folder `tech-league-2026` di Antigravity atau VS Code.
 python3 -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-uvicorn backend.main:app --reload
+python jalankan.py
 ```
 
 Buka http://127.0.0.1:8000. Berhenti dengan Ctrl+C.
 
 ## Mulai dari bagian masing-masing
 
-- **Tampilan (Gio):** ubah warna di bagian atas `frontend/style.css`. Setelah itu buat layar foto nota dan riwayat AI.
-- **Backend:** isi `backend/hitung.py`, hapus baris `pytestmark` di `tests/test_hitung.py`, lalu jalankan `pytest`.
+- **Tampilan (Gio):** warna di bagian atas `frontend/style.css`, halaman Periksa dan Laporan di `frontend/periksa.js`.
+- **Backend:** mulai baca dari `backend/main.py`. Kata yang belum dikenal ditambahkan di bagian 1 `backend/ai_parser.py`, lalu buat tesnya di `tests/test_baca.py`.
 - **Produk:** wawancara pemilik warung, lalu isi bagian 2 di `docs/PROJECT_BRIEF.md`.
 
 ## Cara kerja harian

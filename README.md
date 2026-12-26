@@ -7,21 +7,32 @@ Membantu usaha kecil dan pekerjaan sehari-hari mencatat dengan bahasa sehari-har
 **Aplikasi:** [LINK]
 **Video demo:** [LINK]
 
-> **Status: prototipe tampilan.** Agen AI dan database belum tersambung, dan semua angka adalah data contoh. Bagian [ISI] dilengkapi sebelum dikumpulkan.
+> **Status:** bagian utamanya sudah jalan dari tulisan sampai laporan. Data awalnya contoh, lalu berubah sesuai catatan pengguna. Jalur AI sudah ditulis dan dites dengan jawaban tiruan, tetapi belum dites dengan kunci sungguhan. Bagian [ISI] dilengkapi sebelum dikumpulkan.
 
 ## Key Features
 
-Yang sudah bisa dicoba sebagai prototipe:
+- Tulis catatan dengan bahasa sehari-hari. Kalimat seperti "kopi laku 5 jadi 3 aja" dan "laku 10an" dipahami, dan yang belum pasti ditanyakan
+- Foto nota dibaca AI, lalu dicocokkan dengan totalnya
+- Tidak ada catatan dari AI yang tersimpan sebelum pengguna menekan Simpan. Aturan ini diperiksa di server
+- Stok, uang, dan satuan seperti dus dan renceng dihitung kode, bukan AI
+- Laporan bulan ini dari catatan sendiri, lengkap dengan bukti kalimat aslinya, dan bisa dicetak atau disimpan sebagai PDF
+- Hari yang kosong ditanyakan, tidak diisi sendiri
+- Saran belanja sesuai uang yang ada
+- Langganan, Janji vs Kenyataan, dan peringatan kalau pemasok atau pembeli sering tidak menepati janji
+- Tujuh pilihan pekerjaan, bahasa Indonesia dan Inggris, mode gelap, dan catat dengan suara
+- Tetap bisa membaca catatan tanpa AI, memakai aturan bahasa buatan sendiri
 
-- Tujuh pilihan pekerjaan, termasuk menulis pekerjaan sendiri
-- Bahasa Indonesia dan Inggris
-- Catat, Periksa, Laporan, Kalender, dan Riwayat untuk semua pekerjaan
-- Perbandingan tawaran pembeli untuk petani dan nelayan
-- Saran belanja contoh yang bisa disetujui, diubah, atau ditolak
-- Batas belanja sesuai uang yang tersedia
-- Tombol untuk membuka Google Calendar dengan jadwal yang sudah terisi
+## Cara kerjanya
 
-Yang akan dibuat: [ISI setelah benar-benar jalan. Rencananya ada di `docs/PRODUCT.md`]
+```
+Tulisan atau foto
+  -> backend/ai_parser.py      membaca (Gemini, Claude, atau aturan bahasa)
+  -> backend/math_engine.py    menghitung dan menandai yang kurang
+  -> backend/approval_gate.py  menyimpan draf, menunggu pengguna
+  -> pengguna menekan Simpan   semuanya dihitung ulang, baru stok dan laporan berubah
+```
+
+Model AI hanya bisa memanggil tiga alat: melihat stok, menyusun catatan, dan menyusun belanja. Tidak ada alat untuk menyimpan (`backend/alat.py`). Angka dari AI yang tidak ada di tulisan aslinya dibuang.
 
 ## Tech Stack
 
@@ -29,26 +40,31 @@ Yang akan dibuat: [ISI setelah benar-benar jalan. Rencananya ada di `docs/PRODUC
 | --- | --- |
 | Tampilan | HTML, CSS, JavaScript |
 | Backend | Python, FastAPI |
-| Model AI | [ISI] |
-| Database | [ISI] |
+| Model AI | Gemini atau Claude, dipilih lewat `.env` |
+| Database | SQLite |
 | Hosting | [ISI] |
 
 ## Prerequisites
 
-- Python 3.10 atau lebih baru
+- Python 3.9 atau lebih baru
 - Git
-- API key [ISI layanan], setelah AI disambungkan
+- Kunci API Gemini atau Claude kalau mau memakai AI. Tanpa kunci pun aplikasinya jalan
 
 ## Environment Variables
 
-Kerangka saat ini jalan tanpa file `.env`. Setelah AI dan database disambungkan, salin `.env.example` menjadi `.env`. Jangan di-commit.
+Salin `.env.example` menjadi `.env`, lalu isi salah satu kunci. Jangan di-commit.
 
 | Nama | Fungsi | Wajib |
 | --- | --- | --- |
-| `AI_API_KEY` | Kunci layanan AI | Belum dipakai |
-| `DATABASE_URL` | Alamat database | Belum dipakai |
+| `GEMINI_API_KEY` | Kunci Gemini | Tidak |
+| `ANTHROPIC_API_KEY` | Kunci Claude | Tidak |
+| `GEMINI_MODEL`, `ANTHROPIC_MODEL` | Mengganti model | Tidak |
+| `AI_DAILY_LIMIT` | Batas catatan yang dibaca AI per hari | Tidak |
+| `DATABASE_PATH` | Letak file database | Tidak |
 
 ## Getting Started
+
+Di Mac, klik dua kali `jalankan.command`. Cara lain:
 
 ```bash
 git clone https://github.com/cek-ombak/tech-league-2026.git
@@ -56,18 +72,17 @@ cd tech-league-2026
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn backend.main:app --reload
+python jalankan.py
 ```
 
-Buka http://127.0.0.1:8000. Di Windows, aktifkan dengan `.venv\Scripts\activate`.
+Buka http://127.0.0.1:8000. Tambahkan `--hp` untuk membuka dari HP di Wi-Fi yang sama. Di Windows, aktifkan dengan `.venv\Scripts\activate`.
 
 Menjalankan tes:
 
 ```bash
+pip install -r requirements-tes.txt
 pytest
 ```
-
-Tes hitungan masih berstatus `xfail` karena `backend/hitung.py` belum diisi.
 
 ## Usage Example
 
@@ -91,8 +106,10 @@ Tidak perlu login.
 | --- | --- |
 | FastAPI | MIT |
 | Uvicorn | BSD-3-Clause |
+| python-multipart | Apache-2.0 |
+| python-dotenv | BSD-3-Clause |
 | pytest | MIT |
 | HTTPX | BSD-3-Clause |
 | Poppins | SIL Open Font License 1.1 |
 
-**Pemakaian AI:** Claude dipakai untuk usulan ide, draf dokumen, desain dan kode prototipe tampilan, serta kerangka backend dan tes. Antigravity dipakai untuk perbaikan tampilan. [ISI alat lain, samakan dengan surat orisinalitas]
+**Pemakaian AI:** Claude dipakai untuk usulan ide, draf dokumen, desain dan kode prototipe tampilan, serta kerangka backend dan tes. Mesin baca dan hitung awalnya dibuat anggota tim dengan bantuan Claude, lalu digabung, diperbaiki, dan dites ulang dengan bantuan Claude. Antigravity dipakai untuk perbaikan tampilan. [ISI alat lain, samakan dengan surat orisinalitas]

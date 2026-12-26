@@ -1,6 +1,6 @@
 # Kemungkinan dan bug: Cek Ombak
 
-> Versi 2, disesuaikan dengan 27 fitur di `PRODUCT.md`. Semua hasil masih `Belum` karena AI dan penyimpanan belum dibuat.
+> Versi 2, disesuaikan dengan 38 fitur di `PRODUCT.md`. Semua hasil masih `Belum` karena AI dan penyimpanan belum dibuat.
 
 Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang paling mungkin sudah punya jawaban sebelum juri menemukannya.
 
@@ -18,9 +18,9 @@ Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang pal
 | A1 | Belum ada barang | Pesan kosong dan tombol isi data contoh | P0 | Belum |
 | A2 | Barang belum pernah terjual | "Belum ada penjualan", tidak ada pembagian dengan nol | P0 | Belum |
 | A3 | Data penjualan kurang dari 14 hari | Bagi dengan jumlah hari yang ada, beri tanda "perkiraan kasar" | P0 | Belum |
-| A4 | Stok sudah nol | Ditandai habis dan muncul paling atas | P0 | Belum |
-| A5 | Semua stok aman | "Belum perlu belanja", tidak membuat saran | P0 | Belum |
-| A6 | Stok minus | Ditolak saat disimpan | P0 | Belum |
+| A4 | Stok sudah nol | Ditandai habis dan muncul paling atas | P0 | Tampilan sudah |
+| A5 | Semua stok aman | "Belum perlu belanja", tidak membuat saran | P0 | Tampilan sudah |
+| A6 | Stok minus | Ditolak saat disimpan | P0 | Tampilan sudah |
 | A7 | Dua barang bernama sama | Dibedakan dengan ID, bukan nama | P1 | Belum |
 | A8 | Penjualan melonjak satu hari | Alasan saran menyebut ada lonjakan | P1 | Belum |
 | A9 | Satuan berbeda, misalnya dus dan pcs | Satuan selalu tampil dan tidak dicampur | P1 | Belum |
@@ -58,9 +58,9 @@ Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang pal
 | ID | Kejadian | Yang harus terjadi | Prioritas | Hasil |
 | --- | --- | --- | --- | --- |
 | D1 | Agen mencoba menyimpan tanpa izin | Backend menolak | P0 | Belum |
-| D2 | Tombol Setuju ditekan dua kali | Satu catatan atau rencana saja | P0 | Belum |
-| D3 | Pengguna menolak | Tidak ada rencana, penolakan dicatat | P0 | Belum |
-| D4 | Jumlah diubah lalu disetujui | Yang tersimpan angka dari pengguna | P0 | Belum |
+| D2 | Tombol Setuju ditekan dua kali | Satu catatan atau rencana saja | P0 | Tampilan sudah |
+| D3 | Pengguna menolak | Tidak ada rencana, penolakan dicatat | P0 | Tampilan sudah |
+| D4 | Jumlah diubah lalu disetujui | Yang tersimpan angka dari pengguna | P0 | Tampilan sudah |
 | D5 | Stok berubah setelah draf dibuat | Beri peringatan dan tawarkan cek ulang | P1 | Belum |
 | D6 | Draf lama disetujui setelah ada draf baru | Draf lama ditolak | P1 | Belum |
 | D7 | Halaman ditutup sebelum memutuskan | Draf tetap menunggu, tidak otomatis disetujui | P1 | Belum |
@@ -149,6 +149,19 @@ Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang pal
 | L3 | Tanggal sudah lewat | Ditolak, minta tanggal lain | P1 | Belum |
 | L4 | Pengguna tidak punya akun Google | Kalender di aplikasi tetap bisa dipakai | P1 | Belum |
 | L5 | Pengingat diubah setelah masuk Google Calendar | Beri tahu bahwa yang di Google tidak ikut berubah | P1 | Belum |
+
+## M. Kesepakatan dan langganan
+
+| ID | Kejadian | Yang harus terjadi | Prioritas | Hasil |
+| --- | --- | --- | --- | --- |
+| M1 | Uang yang diterima lebih besar dari janji | Ditampilkan sebagai lebih, bukan kurang | P1 | Belum |
+| M2 | Catatan pembeli kurang dari 3 | Tertulis "datanya masih sedikit" | P1 | Belum |
+| M3 | Dua pembeli bernama sama | Dibedakan, riwayatnya tidak tercampur | P1 | Belum |
+| M4 | Izin lokasi ditolak | Tempat dan ongkos tetap bisa diisi manual | P1 | Belum |
+| M5 | Harga di tempat itu sudah lama | Tampilkan tanggalnya dan minta cek ulang | P1 | Belum |
+| M6 | Harga pembanding tidak tersedia | Dikosongkan, bukan ditebak | P1 | Belum |
+| M7 | Mikrofon ditolak atau tidak didukung | Muncul penjelasan, tetap bisa mengetik | P1 | Tampilan sudah |
+| M8 | Semua urusan ditunda | Tertulis ditunda sampai besok, bisa ditampilkan lagi | P1 | Tampilan sudah |
 
 ## Urutan tes tercepat
 

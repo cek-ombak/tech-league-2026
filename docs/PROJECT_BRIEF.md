@@ -67,11 +67,11 @@ Agen memakai 8 alat. Dua di antaranya, `simpan_catatan` dan `simpan_rencana`, bu
 
 ## 5. Daftar fitur
 
-Total 27 fitur. Jangan mulai P1 sebelum semua P0 selesai.
+Total 38 fitur. Jangan mulai P1 sebelum semua P0 selesai.
 
 - **P0, wajib:** F1 sampai F10, ditambah F25 sapaan.
-- **P1, kalau P0 selesai:** F11 sampai F16, ditambah F23 kalender dan pengingat, F26 login opsional, dan F27 dua bahasa.
-- **P2, setelah lomba:** F17 sampai F22, ditambah F24 sambungan otomatis ke Google Calendar.
+- **P1, kalau P0 selesai:** F11 sampai F16, ditambah F23 kalender dan pengingat, F26 login opsional, F27 dua bahasa, F17 catat dengan suara, F28 sampai F33, F35 urusan hari ini, F36 tombol "Kenapa?", F37 mode gelap, dan F38 tambah barang sendiri. Yang didahulukan F28 Janji vs Kenyataan, F29 Ingatan pembeli, dan F30 Peta Langganan.
+- **P2, setelah lomba:** F18 sampai F22, ditambah F24 sambungan otomatis ke Google Calendar dan F34 rute sekali jalan.
 
 Detail, status, dan syarat selesai tiap fitur hanya ditulis di `PRODUCT.md`, supaya tidak ada dua daftar yang berbeda.
 
@@ -91,10 +91,10 @@ Lima yang paling penting:
 
 | Bagian | Pilihan awal | Catatan |
 | --- | --- | --- |
-| Tampilan | HTML, CSS, dan JavaScript biasa | Prototipe 8 halaman sudah ada, tidak perlu Node.js |
+| Tampilan | HTML, CSS, dan JavaScript biasa | Prototipe 9 halaman sudah ada, tidak perlu Node.js |
 | Backend | Python dengan FastAPI | Sudah ada kerangkanya |
-| Database | [ISI] | Pastikan datanya tidak hilang setelah aplikasi restart |
-| Model AI | [ISI] | Cek kuota gratis dan dukungan tool calling |
+| Database | SQLite | Pastikan datanya tidak hilang setelah aplikasi restart |
+| Model AI | Gemini atau Claude, menunggu kunci | Cek kuota gratis dan dukungan tool calling |
 | Hosting | [ISI] | Harus tetap aktif sampai minimal 19 Januari 2027 |
 
 **Keamanan:**
@@ -107,9 +107,9 @@ Lima yang paling penting:
 
 | Peran | Tanggung jawab | Nama |
 | --- | --- | --- |
-| Agen dan backend | Alat agen, logika, persetujuan, database | [ISI] |
-| Tampilan dan deploy | Halaman aplikasi, hosting, tes di HP | Gio (tampilan), deploy [ISI] |
-| Produk dan dokumen | Wawancara, proposal, poster, video | [ISI] |
+| Tampilan | Semua di `frontend/`, tes di HP | Gio |
+| Mesin baca dan AI | `ai_parser.py`, `alat.py`, `test_baca.py`, `test_ai.py`, kunci AI, foto nota, proposal | Mario atau Maxi, belum dipilih |
+| Hitungan, simpan, dan hosting | `math_engine.py`, `approval_gate.py`, `database.py`, `laporan.py`, `test_simpan.py`, aplikasi online, poster | Mario atau Maxi, belum dipilih |
 
 Semua anggota tetap harus paham seluruh kode, karena juri akan bertanya di final.
 
@@ -195,11 +195,19 @@ Nama file: `SoftDev_CekOmbak_NamaKetua_Proposal`, `_Poster`, dan `_Orisinalitas`
 | 26 Des 2026 | Antigravity | Perbaikan tampilan di `frontend/` | [ISI] |
 | 26 Des 2026 | Claude | Halaman sapaan, pilihan usaha, tawaran, dan riwayat | [ISI] |
 | 26 Des 2026 | Claude | Ilustrasi SVG di `frontend/gambar/` dan tampilan bergambar | [ISI] |
+| 26 Des 2026 | Claude | Usulan dan draf fitur F28 sampai F34 | [ISI] |
+| 26 Des 2026 | Claude | Tampilan F17, F35, dan F36 | [ISI] |
+| 26 Des 2026 | Claude | F37 mode gelap dan F38 tambah barang | [ISI] |
+| 26 Des 2026 | Claude | Hitungan F4 dan F5 di browser, serta F15 | [ISI] |
+| 26 Des 2026 | Claude | Halaman Langganan: janji, ingatan, dan perbandingan tempat | [ISI] |
 | 26 Des 2026 | Claude | Kerangka `backend/`, tes, dan file pengaturan. Hitungan dan agen AI belum dibuat | [ISI] |
+| 26 Des 2026 | Claude | Mesin baca, hitung, dan persetujuan versi pertama, dipakai anggota tim | [ISI] |
+| 27 Des 2026 | Claude | Penggabungan tampilan dan mesin, server, database, laporan, dan 80 tes | [ISI] |
 
 ## 14. Yang belum diputuskan
 
 - [ ] Persetujuan ide dari semua anggota
+- [ ] Persetujuan arah "cek dulu sebelum deal" (F28 sampai F34)
 - [ ] Nama aplikasi
 - [ ] Ketua tim
 - [ ] Peran Mario dan Maxi

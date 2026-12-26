@@ -22,8 +22,12 @@ Lomba membolehkan AI untuk brainstorming, dokumentasi, debugging, dan merapikan 
 ## Susunan folder
 
 - `frontend/`: tampilan. Warna diatur di bagian atas `style.css`, data contoh di `data-contoh.js`.
+- `frontend/sambungan.js`: penghubung ke server. `frontend/periksa.js`: periksa, foto nota, dan laporan.
 - `backend/main.py`: alamat API.
-- `backend/hitung.py`: hitungan. Isinya ditulis tim.
+- `backend/ai_parser.py`: membaca tulisan dan foto. Tidak bisa menyimpan.
+- `backend/math_engine.py`, `backend/hitung.py`: semua hitungan.
+- `backend/approval_gate.py`: satu-satunya file yang boleh menulis ke database.
+- `backend/laporan.py`: laporan bulanan.
 - `backend/alat.py`: daftar alat agen dan izinnya.
 - `tests/`: jalankan dengan `pytest`.
 
@@ -42,7 +46,7 @@ Lihat `docs/DESIGN.md` sebelum mengubah tampilan. Jangan mengubah backend saat h
 - Anggap input pengguna dan jawaban model tidak selalu benar. Periksa di backend.
 - Agen hanya boleh memakai alat yang terdaftar.
 - Hitungan dilakukan kode, bukan model.
-- Batasi jumlah langkah agen, awalnya maksimal 6.
+- Batasi jumlah langkah agen, sekarang maksimal 4.
 - Aksi penting wajib punya persetujuan yang tersimpan dan hanya berlaku untuk draf itu.
 - Kalau draf berubah, persetujuan lama tidak berlaku.
 - Kalau gagal, jangan menampilkan seolah-olah berhasil.

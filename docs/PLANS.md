@@ -26,12 +26,12 @@ Peran: **A** agen dan backend, **B** tampilan dan deploy, **C** produk dan dokum
 
 ## Tahap 3: fitur P0 (29 Des - 1 Jan)
 
-- [ ] A: isi `backend/hitung.py` sampai semua tesnya lolos
-- [ ] A: simpan stok dan catatan (F3, F4, F10)
+- [x] A: isi `backend/hitung.py` sampai semua tesnya lolos
+- [x] A: simpan stok dan catatan (F3, F4, F10)
 - [ ] A: agen membaca ketikan dan menyusun saran (F1, F5)
-- [ ] A: persetujuan diperiksa di backend (F6)
+- [x] A: persetujuan diperiksa di backend (F6)
 - [ ] A: baca foto nota (F2), pindah ke P1 kalau 30 Des belum jalan
-- [ ] B: sambungkan Catat, Periksa, dan Belanja ke backend
+- [x] B: sambungkan Catat, Periksa, dan Belanja ke backend
 - [ ] B: laporan, catatan bolong, dan riwayat AI (F7, F8, F9)
 - [ ] C: kerangka proposal, latar belakang, dan solusi
 - [ ] Semua: sambungkan alur utama pada 1 Januari
@@ -93,3 +93,6 @@ Jangan pernah membuang: agen yang memakai alat, persetujuan manusia, dan link on
 | 26 Des | Bentuknya website yang nyaman di HP | Juri tinggal membuka link |
 | 26 Des | Gio memegang tampilan | Pilihan Gio |
 | 26 Des | Kalender masuk F23, sambungan otomatis F24 | Menunggu fitur wajib selesai |
+| 26 Des | F28 sampai F34 masuk draf, menunggu Mario dan Maxi | Supaya berbeda dari aplikasi stok biasa |
+| 27 Des | Tampilan Gio digabung dengan mesin baca buatan anggota tim | Tampilannya lebih lengkap, mesinnya sudah jalan |
+| 26 Des | Tampilan F17, F28, F29, F30, F35, F36 dibuat lebih dulu | Supaya Mario dan Maxi bisa mencoba sebelum memutuskan |

@@ -1,6 +1,7 @@
 # Product: Cek Ombak
 
-> **Draf fitur versi 2**, 26 Desember 2026. Menggabungkan ide stok, laporan modal, dan tawar harga.
+> **Draf fitur versi 3**, 26 Desember 2026. Menggabungkan ide stok, laporan modal, dan tawar harga, ditambah arah baru "cek dulu sebelum deal".
+> Arah baru ini masih menunggu persetujuan Mario dan Maxi. Setiap ide fitur baru dicatat di file ini.
 > Nama aplikasi: [ISI]
 
 ## Inti ide
@@ -22,6 +23,20 @@ Laporan usaha yang setiap angkanya punya bukti
 ```
 
 **Kalimat singkat:** AI yang merapikan, kode yang menghitung, pemilik usaha yang memutuskan.
+
+## Pembeda: cek dulu sebelum deal
+
+Aplikasi catatan usaha biasanya hanya mencatat yang sudah terjadi. Cek Ombak juga membantu **sebelum dan sesudah kesepakatan**, supaya pengguna tidak dirugikan.
+
+```text
+Pilih tempat (F30) -> bandingkan tawaran (F12) -> simpan janji (F28)
+        |
+Barang ditimbang atau diterima -> cek janji ditepati (F28)
+        |
+Hasilnya diingat untuk kesepakatan berikutnya (F29)
+```
+
+**Kalimat jualan:** Cek Ombak, cek dulu sebelum deal.
 
 ## Siapa penggunanya
 
@@ -56,22 +71,22 @@ Pilihan di aplikasi: warung, petani, nelayan, makanan rumahan, klinik dan dokter
 
 ## Daftar fitur
 
-Status: `Belum`, `Prototipe tampilan`, `Dikerjakan`, `Dites`, `Selesai`. `Prototipe tampilan` berarti halamannya bisa dicoba, tetapi AI dan database belum tersambung.
+Status: `Draf`, `Belum`, `Prototipe tampilan`, `Dikerjakan`, `Dites`, `Selesai`. `Prototipe tampilan` berarti halamannya bisa dicoba dan perubahannya tersimpan, tetapi hitungannya masih di browser. `Draf` berarti idenya sudah ditulis, tetapi belum disetujui tim.
 
 ### P0: wajib untuk lomba
 
 | Kode | Fitur | Status | Penanggung jawab |
 | --- | --- | --- | --- |
-| F1 | Catat dengan bahasa biasa | Belum | [ISI] |
-| F2 | Catat dari foto nota | Belum | [ISI] |
-| F3 | Periksa sebelum disimpan | Belum | [ISI] |
-| F4 | Stok berubah otomatis | Belum | [ISI] |
-| F5 | Saran belanja sesuai uang | Belum | [ISI] |
-| F6 | Setuju, Ubah, Tolak | Belum | [ISI] |
-| F7 | Laporan bulanan dengan bukti | Belum | [ISI] |
-| F8 | Penanda catatan bolong | Belum | [ISI] |
-| F9 | Riwayat langkah AI | Belum | [ISI] |
-| F10 | Data contoh dan reset | Belum | [ISI] |
+| F1 | Catat dengan bahasa biasa | Dites | Gio dan backend |
+| F2 | Catat dari foto nota | Dikerjakan, menunggu kunci AI | [ISI] |
+| F3 | Periksa sebelum disimpan | Dites | Gio dan backend |
+| F4 | Stok berubah otomatis | Dites | Gio dan backend |
+| F5 | Saran belanja sesuai uang | Dites | Gio dan backend |
+| F6 | Setuju, Ubah, Tolak | Dites | Gio dan backend |
+| F7 | Laporan bulanan dengan bukti | Dites | Gio dan backend |
+| F8 | Penanda catatan bolong | Dites | Gio dan backend |
+| F9 | Riwayat langkah AI | Dites | Gio dan backend |
+| F10 | Data contoh dan reset | Dites | Gio dan backend |
 | F25 | Sapaan dan nama panggilan | Prototipe tampilan | Gio |
 
 ### P1: kalau semua P0 selesai
@@ -81,24 +96,37 @@ Status: `Belum`, `Prototipe tampilan`, `Dikerjakan`, `Dites`, `Selesai`. `Protot
 | F11 | Pilihan jenis usaha | Prototipe tampilan | Gio |
 | F12 | Bandingkan tawaran pembeli | Prototipe tampilan | Gio |
 | F13 | Laporan per panen atau per trip | Prototipe tampilan | Gio |
-| F14 | Unduh laporan PDF | Belum | [ISI] |
-| F15 | Batalkan atau perbaiki catatan | Belum | [ISI] |
-| F16 | Saran cadangan tanpa AI | Belum | [ISI] |
+| F14 | Unduh laporan PDF | Dites, lewat tombol cetak | Gio |
+| F15 | Batalkan atau perbaiki catatan | Dites | Gio dan backend |
+| F16 | Saran cadangan tanpa AI | Dites | Gio dan backend |
 | F23 | Kalender dan pengingat | Prototipe tampilan | Gio |
 | F26 | Login opsional | Belum | [ISI] |
 | F27 | Bahasa Indonesia dan Inggris | Prototipe tampilan | Gio |
+| **F28** | **Janji vs Kenyataan** (pembeda) | Prototipe tampilan | Gio |
+| **F29** | **Ingatan pembeli dan pemasok** (pembeda) | Prototipe tampilan | Gio |
+| **F30** | **Peta Langganan** (pembeda) | Prototipe tampilan | Gio |
+| F31 | Harga kemarin | Draf | [ISI] |
+| F32 | Bukti deal | Draf | [ISI] |
+| F33 | Latihan nawar | Draf | [ISI] |
+| F35 | Yang perlu diurus hari ini | Prototipe tampilan | Gio |
+| F36 | Tombol "Kenapa?" di setiap saran | Prototipe tampilan | Gio |
+| F17 | Catat dengan suara | Prototipe tampilan | Gio |
+| F37 | Mode gelap | Prototipe tampilan | Gio |
+| F38 | Tambah barang sendiri | Prototipe tampilan | Gio |
+
+F28, F29, dan F30 dikerjakan lebih dulu di antara fitur P1, karena inilah yang membedakan aplikasi ini.
 
 ### P2: rencana setelah lomba
 
 | Kode | Fitur |
 | --- | --- |
-| F17 | Catat dengan suara |
 | F18 | Kulakan bareng beberapa warung |
 | F19 | Catat lewat WhatsApp |
 | F20 | Baca mutasi rekening |
 | F21 | Tetap bisa mencatat tanpa internet |
 | F22 | Catatan utang pelanggan |
 | F24 | Sambungan otomatis ke Google Calendar |
+| F34 | Rute sekali jalan ke beberapa tempat |
 
 ## Detail fitur P0
 
@@ -134,6 +162,12 @@ Selesai kalau:
 - Belanja menambah stok, penjualan dan barang rusak menguranginya.
 - Stok tidak bisa menjadi minus.
 - Setiap perubahan bisa dilihat asal catatannya.
+
+Cara kerja di prototipe:
+- Stok dihitung ulang dari stok awal ditambah semua perubahan, jadi catatan bisa dibatalkan atau diperbaiki (F15) tanpa merusak angka lain.
+- Pembatalan ditolak kalau membuat stok minus di catatan yang lebih baru.
+- Rencana belanja yang disetujui belum menambah stok. Stok baru bertambah setelah pengguna menekan "Barangnya sudah datang" dan memastikan jumlahnya.
+- Rata-rata laku per hari masih angka contoh, belum dihitung dari catatan.
 
 ### F5. Saran belanja sesuai uang
 
@@ -222,6 +256,120 @@ AI menjelaskan perbedaannya dan menyiapkan draf balasan. Pengguna yang memilih, 
 - Nelayan melihat biaya dan pemasukan satu kali melaut.
 
 **Batas keselamatan:** aplikasi tidak pernah menyatakan laut aman atau menyuruh nelayan berangkat. Untuk cuaca, arahkan ke informasi resmi BMKG.
+
+## Detail fitur pembeda
+
+### F28. Janji vs Kenyataan
+
+Pembeli berjanji potongan 2%, tetapi saat ditimbang menjadi 10%. Aplikasi menyimpan janji awal, lalu membandingkannya dengan yang benar-benar terjadi.
+
+```text
+selisih = uang bersih sesuai janji - uang yang diterima
+```
+
+Contoh untuk 100 kg dengan harga Rp11.000 per kg:
+
+| | Potongan | Uang |
+| --- | --- | --- |
+| Janji | 2% | Rp1.078.000 |
+| Kenyataan | 10% | Rp990.000 |
+| **Selisih** | | **Kurang Rp88.000** |
+
+Warung memakainya untuk pemasok, misalnya pesan 40 bungkus tetapi yang datang 36.
+
+Selesai kalau:
+- Janji tersimpan setelah pengguna menekan Setuju, lengkap dengan tanggalnya.
+- Selisih dihitung oleh kode, bukan model AI.
+- Kalau ada selisih, AI menyiapkan pesan yang sopan. Pengguna yang memeriksa dan mengirim sendiri.
+- Kalau janjinya ditepati, itu juga dicatat.
+
+### F29. Ingatan pembeli dan pemasok
+
+Contoh: "3 kali terakhir, potongannya selalu lebih besar dari janji."
+
+Selesai kalau:
+- Peringatan selalu menyebut jumlah kejadian dan tanggalnya, bukan hanya "tidak bisa dipercaya".
+- Kalau catatannya kurang dari 3, tertulis "datanya masih sedikit".
+- Catatan hanya terlihat oleh pemiliknya dan tidak menjadi penilaian umum.
+- Pengguna bisa memperbaiki atau menghapus catatan.
+- Keputusan tetap di tangan pengguna.
+
+**Sifat AI (usulan, masih bisa diganti):** tegas. Prototipe memakai pilihan ini. Kalau pembeli sering ingkar, AI menyarankan kesepakatan tertulis.
+
+### F30. Peta Langganan
+
+Daftar tempat yang biasa didatangi: toko grosir, pasar, pemasok, atau pengepul. Setiap tempat menyimpan lokasi, harga terakhir, dan catatan janjinya.
+
+```text
+total belanja = (harga x jumlah) + ongkos ke sana
+```
+
+Contoh membeli 40 mi:
+
+| Tempat | Harga | Ongkos | Total |
+| --- | --- | --- | --- |
+| Grosir A | Rp2.800 | Rp15.000 | Rp127.000 |
+| Toko B | Rp3.000 | Rp3.000 | **Rp123.000** |
+
+Selesai kalau:
+- Pengguna bisa menambah tempat sendiri dan mengurutkannya dari total termurah.
+- Setiap harga menampilkan tanggal dan asalnya.
+- Lokasi hanya dipakai setelah diizinkan, dan tidak dilacak terus-menerus.
+- Ada tombol "Buka di Maps". Peta di dalam aplikasi menyusul.
+
+### F35. Yang perlu diurus hari ini
+
+Begitu aplikasi dibuka, urusan yang paling mendesak langsung muncul satu per satu: stok hampir habis atau tawaran terbaik, janji yang belum dicek, tagihan dekat, lalu hari yang kosong.
+
+Selesai kalau:
+- Ditampilkan satu urusan dulu, dengan tombol "Nanti" untuk menundanya sampai besok.
+- Setiap urusan punya alasan yang bisa dibuka lewat "Kenapa?".
+- Aplikasi tidak menjalankan apa pun sendiri. Tombolnya hanya membuka halaman yang sesuai.
+
+Saat ini urutannya masih aturan tetap di kode. Nanti AI yang memilih alat mana yang dicek.
+
+### F36. Tombol "Kenapa?"
+
+Menampilkan hitungan di balik saran belanja dan tawaran, misalnya sisa 8, laku 4 per hari, butuh 28 untuk 7 hari, jadi beli 20. Angkanya selalu dari kode.
+
+### F17. Catat dengan suara
+
+Memakai pengubah suara bawaan browser, jadi suara bisa diproses layanan milik pembuat browser. Perlu izin mikrofon, dan tidak semua browser mendukung. Hasilnya tetap teks yang diperiksa pengguna sebelum disimpan.
+
+### F37. Mode gelap
+
+Tombol bulan atau matahari ada di kanan atas, dan pilihannya juga ada di halaman Profil. Awalnya selalu terang. Pilihan disimpan di HP atau laptop itu saja. Semua warna diatur di bagian atas `style.css`, jadi warna baru jangan ditulis langsung di tempat lain.
+
+### F38. Tambah barang sendiri
+
+Selesai kalau:
+- Pengguna mengisi nama, satuan, sisa, perkiraan laku per hari, dan harga beli.
+- Nama yang sama ditolak, sisa harus angka bulat, dan harga tidak boleh kosong.
+- Kalau laku per hari dikosongkan, aplikasi tidak menebak jumlah beli.
+- Barang yang ditambah sendiri bisa diubah atau dihapus. Barang contoh belum bisa.
+- Catatan harian belum bisa menyebut barang baru sampai AI tersambung.
+
+### F31 sampai F34
+
+- **F31 Harga kemarin:** membandingkan harga sekarang dengan catatan sebelumnya, misalnya "Bulan lalu di sini Rp2.700, sekarang naik Rp100."
+- **F32 Bukti deal:** kesepakatan menjadi satu gambar yang bisa dikirim ke WhatsApp oleh pengguna.
+- **F33 Latihan nawar:** AI berperan sebagai pembeli yang menawar rendah. Kode menghitung harga terendah supaya tidak rugi.
+- **F34 Rute sekali jalan:** urutan tempat yang sebaiknya didatangi lebih dulu. Setelah lomba.
+
+### Sumber data
+
+| Data | Sumber | Catatan |
+| --- | --- | --- |
+| Harga tiap toko atau pembeli | Catatan dan nota pengguna | Awalnya kosong, makin lengkap kalau sering dipakai |
+| Harga pembanding bahan pokok | [PIHPS Bank Indonesia](https://www.bi.go.id/hargapangan) | Rata-rata daerah, bukan harga per toko |
+| Harga produsen dan konsumen | Panel Harga Badan Pangan Nasional | Cocok juga untuk petani |
+| Harga ikan | Data pelabuhan perikanan KKP | Halaman yang mudah diambil datanya belum ditemukan |
+| Lokasi | Ditandai pengguna, bisa dibantu OpenStreetMap | Wajib mencantumkan OpenStreetMap. Warung kecil mungkin belum ada |
+
+- API resmi untuk harga pangan belum ditemukan. Untuk lomba, salin beberapa harga secara manual dan tulis sumber serta tanggalnya.
+- Untuk demo: 5 tempat dan sekitar 10 catatan buatan, dengan label "Data contoh".
+
+**Alat tambahan kalau F28-F30 dikerjakan:** `simpan_kesepakatan` butuh persetujuan. `cek_janji`, `lihat_riwayat_pihak`, dan `cari_langganan` tidak, karena hanya membaca dan menghitung.
 
 ## Detail fitur F26: login opsional
 
