@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Cek Ombak</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Asisten AI yang mengubah nota dan catatan usaha menjadi keputusan hari ini dan laporan untuk nanti.">
+<meta name="theme-color" content="#061E2E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A3D62'/%3E%3Cpath d='M4 20c4-6 8-6 12 0s8 6 12 0' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" media="print" id="huruf">
+<link rel="stylesheet" href="/static/styles.css?v={{ version }}">
+<!-- Tailwind dari CDN. Kalau internetnya bermasalah, app.js memuat salinan di /static/tailwind-cadangan.js. -->
+<script async src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js"></script>
+<script defer src="/static/app.js?v={{ version }}"></script>
+<style type="text/tailwindcss">
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --color-laut-950: #061E2E;
+  --color-laut-900: #0A3D62;
+  --color-laut-800: #135D87;
+  --color-laut-700: #0E6BA8;
+  --color-latar: #F2F6F9;
+  --color-es: #E4F0F8;
+  --color-garis: #D5E1E9;
+  --color-tinta: #0B2F4A;
+  --color-redup: #4F6B7E;
+  --color-koral: #F46A42;
+  --color-koral-gelap: #DB5029;
+  --color-koral-tua: #C84321;
+  --color-peach: #FDEAE3;
+  --color-bata: #7E2D14;
+  --color-hijau: #1B7F4B;
+  --color-hijau-muda: #E6F4EC;
+  --color-keluar: #C95A25;
+}
+@layer base {
+  button:not(:disabled), select { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-laut-700); outline-offset: 2px; }
+  .kepala :focus-visible { outline-color: #fff; }
+}
+</style>
+</head>
+<body data-bulan="{{ month }}">
+
+<div id="muat"><b>Cek Ombak</b><span id="muat-teks">Satu catatan kecil, manfaat besar. Menyiapkan warung contoh.</span></div>
+
+<div id="aplikasi" class="layar flex h-full flex-col bg-linear-to-b from-laut-900 to-laut-700">
+
+  <!-- Bar kontrol demo: identitas tim, mode AI, dan tombol reset (F10) -->
+  <div class="z-20 flex shrink-0 items-center justify-between gap-2 bg-laut-950 px-3 py-1 text-white md:px-6">
+    <button id="tombol-tentang" type="button" class="min-h-12 min-w-0 rounded-lg px-1 text-left">
+      <span class="flex items-center gap-1.5 text-[15px] leading-tight font-semibold whitespace-nowrap">Tim Cek Ombak
+        <span class="hidden font-normal text-white/75 lg:inline">Gio, Mario, Maxi. Tech League 2026</span>
+        <svg class="size-4 shrink-0 text-white/75 xl:hidden" aria-hidden="true"><use href="#ikon-info"></use></svg></span>
+      <span class="mt-0.5 flex items-center gap-1.5 text-[13px] leading-tight text-white/85"><i id="mode-titik" class="size-2 shrink-0 rounded-full"></i><span id="mode-ai">Memeriksa mode AI</span></span>
+    </button>
+    <button id="tombol-reset" type="button" class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-white/35 px-3 text-[15px] font-semibold hover:bg-white/10 max-[379px]:px-2.5 max-[379px]:text-[14px]">
+      <svg class="hidden size-4.5 sm:block" aria-hidden="true"><use href="#ikon-ulang"></use></svg>Reset Data Contoh</button>
+  </div>
+
+  <div class="relative flex min-h-0 flex-1 justify-center md:items-center md:p-5 xl:gap-16">
+    <svg class="pointer-events-none absolute inset-x-0 bottom-0 hidden h-[46%] w-full md:block" viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 96c180-58 330-58 520-8s330 66 520 14 270-66 400-34v352H0z" fill="#1C7CB4" opacity=".45"/>
+      <path d="M0 196c200 46 360 40 560-10s360-54 540-6 230 44 340 16v224H0z" fill="#2A8BC0" opacity=".5"/>
+      <path d="M0 306c170-40 340-36 520 4s360 44 560-4 250-36 360-14v128H0z" fill="#0A3D62" opacity=".55"/>
+    </svg>
+
+    <!-- Kolom kiri dan kanan hanya tampil di layar lebar -->
+    <aside class="z-10 hidden w-80 shrink-0 text-white xl:block">
+      <h1 class="text-[40px] leading-[1.1] font-bold">Satu catatan kecil, manfaat besar</h1>
+      <p class="mt-4 text-[17px] leading-relaxed text-white/90">Asisten AI yang mengubah nota dan catatan usaha menjadi keputusan hari ini dan laporan untuk nanti.</p>
+      <div id="fakta-samping" class="mt-6"></div>
+    </aside>
+
+    <!-- HP: di layar kecil tampil penuh, di laptop tampil di dalam bingkai -->
+    <div id="hp" class="relative z-10 flex h-full w-full flex-col overflow-clip bg-latar text-tinta md:max-h-[880px] md:w-full md:max-w-[430px] md:rounded-[46px] md:border-[10px] md:border-laut-950 md:shadow-[0_24px_60px_rgba(4,22,36,0.5)]">
+      <div id="isi" class="flex min-h-0 flex-1 flex-col"></div>
+      <nav id="menu" aria-label="Menu utama" class="grid shrink-0 grid-cols-4 border-t border-garis bg-white px-1 pt-1 pb-1.5"></nav>
+      <div id="kabar" aria-live="polite" class="pointer-events-none absolute inset-x-3 z-50"></div>
+      <div id="lembar"></div>
+    </div>
+
+    <aside class="z-10 hidden w-80 shrink-0 text-white xl:block">
+      <h2 class="mb-3 text-[22px] font-semibold">Coba lima skenario</h2>
+      <div id="skenario-samping"></div>
+      <p class="mt-4 text-[14px] leading-snug text-white/80">AI memahami omongan. Kode menghitung. Pemilik memutuskan.</p>
+    </aside>
+  </div>
+</div>
+
+<!-- Ringkasan 1 halaman. Hanya muncul saat dicetak, lihat @media print di styles.css -->
+<div id="cetak" class="cetak"></div>
+
+<!-- Ikon: Lucide (lisensi ISC) -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="ikon-catat" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></symbol>
+  <symbol id="ikon-belanja" viewBox="0 0 24 24"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></symbol>
+  <symbol id="ikon-laporan" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 18v-1"/><path d="M12 18v-6"/><path d="M16 18v-3"/></symbol>
+  <symbol id="ikon-riwayat" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="ikon-kamera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="ikon-kiri" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="ikon-kanan" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="ikon-bawah" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="ikon-tutup" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="ikon-tambah" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="ikon-kurang" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="ikon-centang" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="ikon-awas" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="ikon-ulang" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="ikon-cetak" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
+  <symbol id="ikon-hapus" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="ikon-tukar" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+  <symbol id="ikon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+</svg>
+<noscript><p style="padding:0 22px;color:#fff">Aplikasi ini butuh JavaScript. Aktifkan dulu di browsermu, ya.</p></noscript>
+</body>
+</html>

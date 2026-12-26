@@ -1,0 +1,67 @@
+/* styles.css: hal-hal yang tidak ditangani Tailwind. Warna dan font ada di @theme, di templates/index.html. */
+
+:root { color-scheme: light; }
+html, body { height: 100%; }
+body { margin: 0; background: #0A3D62; color: #0B2F4A; font: 16px/1.5 "Poppins", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+/* Layar pembuka, tampil sampai Tailwind dan datanya siap */
+#muat { padding: 28px 22px; color: #fff; }
+#muat b { display: block; font-size: 30px; line-height: 1.15; }
+body:not(.siap) #aplikasi { visibility: hidden; position: absolute; inset: 0; overflow: hidden; }
+body.siap #muat { display: none; }
+
+/* Area gulir di dalam HP tidak menampilkan scrollbar, seperti di HP asli */
+.gulir { scrollbar-width: none; }
+.gulir::-webkit-scrollbar { display: none; }
+
+/* Garis ikon */
+use { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Tepi bawah nota bergerigi seperti kertas sobek */
+.kertas {
+  border-radius: 8px 8px 0 0;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+}
+
+/* Gerak halus */
+.lembar { animation: naik .26s cubic-bezier(.2, .8, .2, 1); }
+.tirai { animation: muncul .2s ease-out; }
+.kabar { animation: naik .22s ease-out; }
+@keyframes naik { from { transform: translateY(28px); opacity: 0; } }
+@keyframes muncul { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Ringkasan laporan: dipakai di layar dan saat dicetak                 */
+/* ------------------------------------------------------------------ */
+
+.ringkasan { background: #fff; color: #0B2F4A; font-size: 14px; line-height: 1.375; container-type: inline-size; }
+.ringkasan header { border-bottom: 3px solid #0A3D62; padding-bottom: 12px; }
+.ringkasan h3 { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 700; }
+.ringkasan h4 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+.ringkasan p { margin: 0; }
+.ringkasan .bagian { display: grid; gap: 16px 32px; margin-top: 16px; }
+.ringkasan dl { margin: 0; }
+.ringkasan dl div { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid #D5E1E9; padding: 6px 0; }
+.ringkasan dd { margin: 0; flex-shrink: 0; text-align: right; }
+.ringkasan .tebal { font-weight: 700; }
+.ringkasan .masuk { color: #1B7F4B; }
+.ringkasan .keluar { color: #A8481A; }
+.ringkasan .halus { color: #4F6B7E; }
+.ringkasan footer { margin-top: 16px; font-size: 13px; }
+.ringkasan footer p + p { margin-top: 4px; }
+@container (min-width: 32rem) { .ringkasan .bagian { grid-template-columns: 1fr 1fr; } }
+
+/* Cetak: bar demo, bingkai HP, dan menu disembunyikan. Yang keluar hanya ringkasan 1 halaman. */
+.cetak { display: none; }
+@media print {
+  @page { size: A4; margin: 16mm; }
+  html, body { height: auto; background: #fff; }
+  .layar, #muat { display: none !important; }
+  .cetak { display: block; }
+  .ringkasan .bagian { grid-template-columns: 1fr 1fr; }
+  .ringkasan { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
