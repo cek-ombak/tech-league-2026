@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-en="Welcome">Selamat datang</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-halaman="mulai">
+<div class="aplikasi">
+  <section class="panggung" id="panggung">
+    <h1 id="sapaan">Halo!</h1>
+    <p data-en="Keep your work organised.">Catatan kerja jadi rapi.</p>
+  </section>
+
+  <main class="pembuka lembaran">
+    <form id="form-mulai">
+      <div class="pilihan-bahasa" role="group" aria-label="Bahasa / Language">
+        <button type="button" data-bahasa="id" lang="id">Indonesia</button>
+        <button type="button" data-bahasa="en" lang="en">English</button>
+      </div>
+      <div class="isian">
+        <label for="panggilan" data-en="What should we call you?">Mau dipanggil siapa?</label>
+        <input id="panggilan" type="text" maxlength="24" autocomplete="nickname" placeholder="Boleh dikosongkan" data-en-placeholder="Optional">
+      </div>
+      <fieldset>
+        <legend data-en="What do you do?">Kamu bekerja di bidang apa?</legend>
+        <div class="kotak-pilihan" id="pilihan-usaha"></div>
+      </fieldset>
+      <div class="isian" id="isian-pekerjaan" hidden>
+        <label for="pekerjaan" data-en="Tell us your job or business">Tulis pekerjaan atau usahamu</label>
+        <input id="pekerjaan" type="text" maxlength="30" placeholder="Contoh: salon" data-en-placeholder="Example: a salon">
+      </div>
+      <button type="submit" class="tombol utama" id="mulai">Mulai</button>
+      <p class="kecil" data-en="No sign-up needed. This is a sample, and your records stay on this device.">Tidak perlu daftar. Ini masih contoh, dan catatanmu hanya tersimpan di HP atau laptop ini.</p>
+    </form>
+  </main>
+</div>
+<script src="bahasa.js"></script>
+<script src="data-contoh.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

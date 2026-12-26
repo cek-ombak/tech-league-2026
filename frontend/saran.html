@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-en="What to buy">Saran belanja</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-halaman="saran">
+<div class="aplikasi">
+  <header class="topbar" id="topbar"></header>
+
+  <main>
+    <div class="tajuk">
+      <h1 data-en="What to buy">Saran belanja</h1>
+      <p class="sub" data-en="Enough for 7 days, within the money you have.">Cukup untuk 7 hari, sesuai uang yang ada.</p>
+    </div>
+
+    <div class="dua-kolom">
+      <div class="kolom">
+        <div class="susun">
+          <label for="input-uang" data-en="Money available">Uang tersedia</label>
+          <div class="input-rupiah">
+            <span>Rp</span>
+            <input id="input-uang" type="number" min="0" max="100000000" step="5000" inputmode="numeric">
+          </div>
+          <p id="pesan-uang" class="pesan-inline error" role="status" hidden></p>
+        </div>
+
+        <ul class="daftar" id="barang"></ul>
+      </div>
+
+      <aside class="kolom">
+        <div class="bidang total susun">
+          <div>
+            <div class="kecil" data-en="Total">Total belanja</div>
+            <div class="angka besar" id="total">Rp160.000</div>
+          </div>
+          <div class="batang-latar" aria-hidden="true">
+            <div class="batang" id="meter-anggaran" style="width: 80%"></div>
+          </div>
+          <div class="kecil" id="sisa">Sisa uang Rp40.000</div>
+        </div>
+
+        <p id="pesan" class="pesan-inline" role="status"></p>
+
+        <div id="memilih" class="tombol-baris">
+          <button type="button" class="tombol netral" id="tolak" data-en="Reject">Tolak</button>
+          <button type="button" class="tombol" id="ubah">Ubah</button>
+          <button type="button" class="tombol utama" id="setuju">Setuju</button>
+        </div>
+        <div id="selesai" class="tombol-baris" hidden>
+          <button type="button" class="tombol" id="ulang" data-en="Change again">Ubah lagi</button>
+          <a class="tombol utama" href="kalender.html" data-en="Open calendar">Buka kalender</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <nav id="menu" aria-label="Menu utama" data-en-label="Main menu"></nav>
+</div>
+<script src="bahasa.js"></script>
+<script src="data-contoh.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

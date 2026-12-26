@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-en="Offers">Tawaran</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-halaman="tawaran">
+<div class="aplikasi">
+  <header class="topbar" id="topbar"></header>
+
+  <main>
+    <div class="tajuk">
+      <h1 id="judul-tawaran"></h1>
+      <p class="sub" data-en="The highest price is not always the best deal. Look at the money you actually receive.">Harga paling tinggi belum tentu paling untung. Lihat uang yang benar-benar kamu terima.</p>
+    </div>
+
+    <div class="dua-kolom">
+      <div class="kolom">
+        <div class="susun-rapat">
+          <label for="berat" class="nama" data-en="Weight (kg)">Berat (kg)</label>
+          <input id="berat" type="number" min="1" inputmode="decimal">
+        </div>
+        <div class="kolom" id="daftar-tawaran"></div>
+      </div>
+
+      <aside class="kolom">
+        <p id="alasan" class="pesan-inline" role="status"></p>
+        <section class="bidang susun" id="blok-balasan" hidden>
+          <label for="balasan" class="nama" data-en="Draft reply to the buyer">Draf balasan ke pembeli</label>
+          <textarea id="balasan" rows="5"></textarea>
+          <button type="button" class="tombol utama" id="salin" data-en="Copy reply">Salin balasan</button>
+          <p class="kecil" id="status-salin" role="status"></p>
+        </section>
+        <p class="kecil" id="batas-laut" hidden><span data-en="This app does not judge whether it is safe to go to sea. For weather, see">Aplikasi ini tidak menilai aman atau tidaknya melaut. Untuk cuaca, lihat</span> <a class="link-biru" href="https://www.bmkg.go.id" target="_blank" rel="noopener">BMKG</a>.</p>
+      </aside>
+    </div>
+  </main>
+
+  <nav id="menu" aria-label="Menu utama" data-en-label="Main menu"></nav>
+</div>
+<script src="bahasa.js"></script>
+<script src="data-contoh.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

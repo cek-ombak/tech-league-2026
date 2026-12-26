@@ -1,0 +1,101 @@
+# Design: Cek Ombak
+
+Versi 2, mengikuti prototipe di folder `frontend/`. Folder `desain/` berisi gambar rancangan pertama, jadi tampilannya sudah berbeda.
+
+## Prinsip
+
+1. **Satu layar, satu tujuan.** Pengguna selalu tahu harus menekan apa.
+2. **AI menyarankan, manusia memutuskan.** Yang belum disimpan harus terlihat jelas.
+3. **Bahasa sehari-hari.** Tulis "Stok hampir habis", bukan "Low inventory".
+4. **Nyaman di HP.** Tombol besar, tulisan gelap di latar terang.
+
+## Halaman
+
+| Halaman | File | Tujuan | Tombol utama |
+| --- | --- | --- | --- |
+| Pembuka (F25, F11) | `mulai.html` | Menyapa, lalu memilih nama panggilan dan jenis usaha | Mulai |
+| Catat | `index.html` | Menulis kejadian hari ini | Lanjut |
+| Periksa | `periksa.html` | Membetulkan bacaan AI | Simpan |
+| Belanja | `saran.html` | Memutuskan saran belanja | Setuju |
+| Tawaran (F12) | `tawaran.html` | Membandingkan pembeli, khusus petani dan nelayan | Pilih pembeli |
+| Laporan | `laporan.html` | Melihat uang masuk, keluar, dan bukti | Menjawab hari kosong |
+| Kalender (F23) | `kalender.html` | Melihat 7 hari terdekat, jadwal, dan pengingat. Tampilan sebulan bisa dibuka | Setuju |
+| Riwayat (F9) | `riwayat.html` | Melihat catatan, langkah AI, dan keputusan | Tidak ada |
+
+Foto nota (F2) berupa jendela kecil di halaman Catat. Reset data (F10) ada di halaman Riwayat supaya tidak tertekan tanpa sengaja.
+
+**Istilah tiap usaha** ada di `frontend/data-contoh.js`. Untuk mengubah sapaan, contoh kalimat, atau angka, cukup ubah di sana.
+
+**Nama aplikasi** dan bahasa diatur di `frontend/bahasa.js`. Tulisan baru harus punya dua bahasa: `L("Simpan", "Save")` di JavaScript, atau `data-en="Save"` di HTML.
+
+**Sapaan** mengikuti jam di HP: pagi, siang, sore, atau malam.
+
+## Gambar
+
+- Gambar suasana ada di `frontend/gambar/`: warung, kebun, laut, dapur, klinik, kantor, dan kota. Semuanya SVG buatan sendiri dengan bantuan Claude, bukan salinan dari desain lain.
+- Langit di bagian atas dibiarkan kosong supaya sapaan putih tetap terbaca.
+- Warna cerah sesuai pilihan Gio. Tetap untuk orang dewasa: wajah polos, tanpa konfeti, maskot, atau emoji.
+- Referensi gaya: aplikasi dengan ilustrasi suasana dan lembar putih melengkung. Yang diambil gayanya, bukan gambarnya.
+- Setelah catatan disimpan, muncul layar "Catatan sudah disimpan" supaya pengguna yakin.
+- Animasi mati otomatis kalau pengguna memilih "kurangi gerakan" di HP.
+
+## Mudah dipakai orang tua
+
+- Satu halaman punya satu tombol oranye, yaitu langkah berikutnya.
+- Tombol memakai kata kerja yang jelas: "Simpan", "Setuju", "Lanjut".
+- Ikon selalu ditemani tulisan.
+- Hindari istilah seperti database, browser, prototipe, dan input.
+- Tindakan yang menghapus selalu ditanya lagi.
+
+**Cara mengetes:** minta 2-3 orang tua mencatat satu penjualan, menyetujui belanja, lalu mencari catatan kemarin. Jangan dibantu. Catat di tombol mana mereka berhenti.
+
+## Warna
+
+Diatur di bagian atas `frontend/style.css`.
+
+| Fungsi | Warna |
+| --- | --- |
+| Utama, bagian atas, link | `#0B57F0` biru |
+| Tombol keputusan, hari ini | `#F26A0A` oranye |
+| Label contoh | `#FFC20E` kuning |
+| AI bertanya atau menawarkan | `#FFF0BF` kuning muda |
+| Latar | `#F2F6FF` |
+| Tulisan | `#0B1B3F` |
+
+- Tulisan di atas oranye memakai warna gelap, karena putih kurang terbaca.
+- Jangan mengandalkan warna saja. Tanda kalender juga berbeda bentuk.
+
+**Huruf:** Poppins dari Google Fonts, lisensi SIL Open Font License.
+
+## Ukuran
+
+- Lima ukuran tulisan: 14, 16, 18, 22, dan 28px. Tulisan isi 18px.
+- Tombol 56px, tombol tambah dan kurang 50px.
+- Lebar maksimal 980px. Mulai 760px, isi halaman menjadi dua kolom dan menu pindah ke atas.
+
+## Kondisi tampilan
+
+| Kondisi | Yang ditampilkan |
+| --- | --- |
+| Memuat | "AI sedang membaca catatanmu..." |
+| Kosong | "Belum ada barang. Pakai data contoh?" |
+| Stok aman | "Stok aman, belum perlu belanja." |
+| AI ragu | Pertanyaan singkat, misalnya "Mi tinggal berapa?" |
+| Foto buram | "Bagian ini tidak terbaca. Isi manual, ya." |
+| Uang kurang | "Uangnya belum cukup. Kurangi jumlahnya dulu." |
+| Error AI | "AI belum bisa dihubungi. Coba lagi, ya." |
+| Berhasil | "Rencana tersimpan." |
+| Ditolak | "Saran ditolak. Tidak ada yang disimpan." |
+
+## Poster
+
+- Ukuran 1080 x 1350 piksel.
+- Isi: nama aplikasi, nama tim dan anggota, masalah, fitur utama, gambar aplikasi, dan QR.
+- QR harus membuka aplikasi tanpa login. Tes dari HP yang bukan milik tim.
+
+## Cek sebelum selesai
+
+- [ ] Terbaca di HP kecil dan di tempat terang
+- [ ] Tidak ada istilah teknis untuk pengguna
+- [ ] Semua kondisi tampilan sudah dicoba
+- [ ] Orang di luar tim bisa menyelesaikan alur tanpa dibantu

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-en="Calendar">Kalender</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-halaman="kalender">
+<div class="aplikasi">
+  <header class="topbar" id="topbar"></header>
+
+  <section class="panggung pendek" id="panggung">
+    <h1 id="tanggal-besar"></h1>
+    <p id="ringkas"></p>
+  </section>
+
+  <main class="lembaran">
+    <section class="susun" aria-labelledby="nama-bulan">
+      <div class="baris">
+        <h2 id="nama-bulan"></h2>
+        <button type="button" class="tautan-samar" id="buka-bulan" aria-expanded="false" data-en="Show month">Lihat sebulan</button>
+      </div>
+      <div class="pekan" id="pekan" role="group" aria-label="Pilih tanggal" data-en-label="Choose a date"></div>
+      <div id="sebulan" hidden>
+        <div class="kalender" id="kalender"></div>
+      </div>
+      <div class="keterangan">
+        <span><i class="tanda rencana"></i><span data-isi="kalender.labelRencana"></span></span>
+        <span><i class="tanda jatuh-tempo"></i><span data-en="Due">Jatuh tempo</span></span>
+        <span><i class="tanda kosong"></i><span data-en="Not recorded">Belum dicatat</span></span>
+      </div>
+    </section>
+
+    <section class="bidang tanya susun" id="usulan">
+      <div class="susun-rapat">
+        <div class="nama" data-isi="kalender.usulan.soal"></div>
+        <div class="kecil" data-isi="kalender.usulan.alasan"></div>
+      </div>
+      <div class="tombol-baris">
+        <button type="button" class="tombol" id="tolak" data-en="No thanks">Tidak usah</button>
+        <button type="button" class="tombol utama" id="setuju" data-en="Approve">Setuju</button>
+      </div>
+    </section>
+
+    <section class="bidang baris" id="batal" hidden>
+      <span class="kecil" data-en="No reminder was created.">Pengingat tidak dibuat.</span>
+      <button type="button" class="tombol teks" id="ulang" data-en="Show again">Tampilkan lagi</button>
+    </section>
+
+    <section class="susun" aria-labelledby="judul-jadwal">
+      <div class="baris">
+        <h2 id="judul-jadwal">Jadwalmu</h2>
+        <button type="button" class="tautan-samar" id="semua-jadwal" hidden data-en="Show all">Lihat semua</button>
+      </div>
+      <div class="saringan" id="saringan" role="group" aria-label="Saring jadwal" data-en-label="Filter schedule"></div>
+      <ul class="daftar-kartu" id="jadwal"></ul>
+      <p class="samar" data-en="All schedules are sample data. Changing a reminder here does not change Google Calendar.">Semua jadwal adalah data contoh. Mengubah pengingat di sini tidak mengubah isi Google Calendar.</p>
+    </section>
+  </main>
+
+  <nav id="menu" aria-label="Menu utama" data-en-label="Main menu"></nav>
+</div>
+<script src="bahasa.js"></script>
+<script src="data-contoh.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

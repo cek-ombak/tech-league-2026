@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-en="Check record">Periksa catatan</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-halaman="periksa">
+<div class="aplikasi">
+  <header class="topbar" id="topbar"></header>
+
+  <main id="tunggu" class="tunggu" role="status">
+    <span id="gambar-tunggu" class="foto-bulat"></span>
+    <h1 data-en="Reading your record...">Sedang membaca catatanmu...</h1>
+    <p class="sub" data-en="One moment, please keep this open.">Sebentar ya, jangan ditutup dulu.</p>
+    <div class="titik-tunggu" aria-hidden="true"><i></i><i></i><i></i></div>
+  </main>
+
+  <main id="isi-periksa" hidden>
+    <div class="tajuk">
+      <h1 data-en="Is this right?">Sudah benar belum?</h1>
+      <p class="sub" data-en="Not saved yet. Correct any number that is wrong.">Belum disimpan. Betulkan kalau ada angka yang salah.</p>
+    </div>
+
+    <div class="dua-kolom seimbang">
+      <div class="kolom">
+        <div class="bidang lembut susun-rapat">
+          <div class="samar" data-en="What you wrote">Yang kamu tulis</div>
+          <div class="tebal" id="teks-asli"></div>
+        </div>
+
+        <div class="bidang tanya susun">
+          <label for="jawaban" data-isi="periksa.tanya.soal"></label>
+          <p class="kecil" data-isi="periksa.tanya.alasan"></p>
+          <input id="jawaban" type="number" min="0" max="9999" step="1" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="kolom">
+        <section class="susun">
+          <div class="baris">
+            <h2 data-en="What AI understood">Yang dibaca AI</h2>
+            <span class="samar" data-en="Fixed example">Contoh tetap</span>
+          </div>
+          <ul class="daftar" id="dibaca"></ul>
+          <p class="pesan-inline" id="bukan-contoh" hidden data-en="AI is not connected yet, so this is a fixed example, not a reading of your text.">AI belum tersambung, jadi yang tampil di sini contoh tetap, bukan hasil bacaan tulisanmu.</p>
+        </section>
+
+        <p id="pesan" class="pesan-inline" role="status"></p>
+
+        <div id="sebelum" class="tombol-baris">
+          <a class="tombol netral" href="index.html" data-en="Rewrite">Tulis ulang</a>
+          <button type="button" class="tombol utama" id="simpan" data-en="Save">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <nav id="menu" aria-label="Menu utama" data-en-label="Main menu"></nav>
+</div>
+
+<dialog class="lembar selamat" id="selamat" aria-labelledby="judul-selamat">
+  <div class="lembar-isi tengah">
+    <svg class="centang" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    <h2 id="judul-selamat"></h2>
+    <p class="kecil" data-en="Saved on this device.">Tersimpan di HP atau laptop ini.</p>
+    <ul class="kotak-hasil" id="hasil-catatan"></ul>
+    <a class="tombol utama" id="lanjut" href="saran.html"></a>
+    <a class="tombol netral" href="index.html" data-en="Back to Record">Kembali ke Catat</a>
+  </div>
+</dialog>
+
+<script src="bahasa.js"></script>
+<script src="data-contoh.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

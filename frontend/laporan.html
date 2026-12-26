@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-en="Report">Laporan</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-halaman="laporan">
+<div class="aplikasi">
+  <header class="topbar" id="topbar"></header>
+
+  <main>
+    <div class="tajuk">
+      <h1 data-isi="laporan.judul"></h1>
+      <p class="sub" data-isi="laporan.ket"></p>
+    </div>
+
+    <div class="dua-kolom">
+      <div class="kolom">
+        <div class="bidang susun">
+          <div>
+            <div class="kecil" data-en="Difference">Selisih uang</div>
+            <div class="angka besar" id="selisih"></div>
+            <div class="samar" data-en="This is not net profit.">Ini bukan laba bersih.</div>
+          </div>
+          <div>
+            <div class="baris"><span data-en="Money in">Uang masuk</span><b class="tabular" id="masuk"></b></div>
+            <div class="batang-latar"><div class="batang" id="batang-masuk"></div></div>
+          </div>
+          <div>
+            <div class="baris"><span data-en="Money out">Uang keluar</span><b class="tabular" id="keluar"></b></div>
+            <div class="batang-latar"><div class="batang oranye" id="batang-keluar"></div></div>
+          </div>
+        </div>
+
+        <div class="bidang tanya susun">
+          <div class="susun-rapat">
+            <div class="nama" data-isi="laporan.kosong.judul"></div>
+            <div class="kecil" id="tanya" role="status"></div>
+          </div>
+          <div class="tombol-baris" id="pilihan">
+            <button type="button" class="tombol" id="tutup" data-isi="laporan.kosong.libur"></button>
+            <button type="button" class="tombol" id="lupa" data-en="Forgot to record">Lupa mencatat</button>
+          </div>
+          <button type="button" class="tombol" id="ganti" hidden data-en="Change answer">Ganti jawaban</button>
+        </div>
+      </div>
+
+      <aside class="kolom">
+        <section class="susun">
+          <h2 data-en="Evidence">Bukti catatan</h2>
+          <div class="tabs-garis" role="group" aria-label="Saring bukti" data-en-label="Filter evidence">
+            <button type="button" class="aktif" data-filter="semua" data-en="All">Semua</button>
+            <button type="button" data-filter="foto" data-en="Receipt photo">Foto nota</button>
+            <button type="button" data-filter="ketikan" data-en="Typed">Ketikan</button>
+          </div>
+          <ul class="daftar" id="bukti"></ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <nav id="menu" aria-label="Menu utama" data-en-label="Main menu"></nav>
+</div>
+<script src="bahasa.js"></script>
+<script src="data-contoh.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

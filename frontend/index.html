@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-en="Record">Catat</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-halaman="catat">
+<div class="aplikasi">
+  <header class="topbar" id="topbar"></header>
+
+  <section class="panggung" id="panggung">
+    <h1 id="sapaan">Halo!</h1>
+    <p id="ajakan"></p>
+  </section>
+
+  <main class="lembaran">
+    <div class="dua-kolom">
+      <div class="kolom">
+        <section class="bidang form-catat" aria-label="Tulis catatan" data-en-label="Write a record">
+          <label for="catatan" data-en="Write today's record">Tulis catatan hari ini</label>
+          <textarea id="catatan" rows="4" placeholder=""></textarea>
+          <div class="tombol-baris">
+            <button type="button" class="tombol" id="foto">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+              <span data-en="Photo">Foto nota</span>
+            </button>
+            <a class="tombol utama" id="rapikan" href="periksa.html" data-en="Continue">Lanjut</a>
+          </div>
+          <p id="pesan" class="pesan-inline" role="status" hidden></p>
+          <p id="peringatan" class="pesan-inline" hidden></p>
+        </section>
+
+        <section class="susun" id="blok-aktivitas" hidden aria-label="Baru dicatat" data-en-label="Just recorded">
+          <h2 data-en="Just recorded">Baru dicatat</h2>
+          <ul class="daftar" id="aktivitas-sesi"></ul>
+        </section>
+
+        <nav class="pintasan" id="pintasan" aria-label="Pintasan" data-en-label="Shortcuts"></nav>
+      </div>
+
+      <aside class="kolom">
+        <section class="susun" aria-labelledby="judul-samping">
+          <h2 id="judul-samping"></h2>
+          <ul class="daftar" id="stok"></ul>
+          <a class="link-biru" id="link-samping" href="saran.html"></a>
+          <p class="samar" data-en="All numbers are sample data.">Semua angka adalah data contoh.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <nav id="menu" aria-label="Menu utama" data-en-label="Main menu"></nav>
+</div>
+
+<dialog class="lembar" id="dialog-foto" aria-labelledby="judul-foto">
+  <div class="lembar-kepala">
+    <h2 id="judul-foto" data-en="Receipt photo">Foto nota</h2>
+    <button type="button" class="tombol-tutup" data-tutup="dialog-foto" aria-label="Tutup" data-en-label="Close">&times;</button>
+  </div>
+  <div class="lembar-isi">
+    <p class="kecil" data-en="AI photo reading is not connected yet. The photo is only shown on this device.">Pembaca foto AI belum tersambung. Fotonya hanya ditampilkan di HP atau laptop ini.</p>
+    <label class="area-foto" for="input-foto">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+      <span class="nama" data-en="Choose a receipt photo">Pilih foto nota</span>
+      <span class="samar" data-en="JPG, PNG or WebP · 5 MB max">JPG, PNG, atau WebP · maks. 5 MB</span>
+    </label>
+    <input id="input-foto" type="file" accept="image/*" capture="environment" hidden>
+    <img id="pratinjau-foto" class="pratinjau-foto" alt="" hidden>
+    <p id="status-foto" class="pesan-inline" role="status" hidden></p>
+    <div class="tombol-baris">
+      <button type="button" class="tombol" data-tutup="dialog-foto" data-en="Type it instead">Ketik manual</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="bahasa.js"></script>
+<script src="data-contoh.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
