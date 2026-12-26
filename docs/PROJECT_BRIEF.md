@@ -197,6 +197,7 @@ Nama file: `SoftDev_CekOmbak_NamaKetua_Proposal`, `_Poster`, dan `_Orisinalitas`
 | 26 Des 2026 | Claude | Kerangka `backend/`, tes, dan file pengaturan. Hitungan dan agen AI belum dibuat | [ISI] |
 | 26 Des 2026 | Claude | Mesin baca, hitung, dan persetujuan versi pertama, dipakai anggota tim | [ISI] |
 | 27 Des 2026 | Claude | Penggabungan tampilan dan mesin, server, database, laporan, dan 80 tes | [ISI] |
+| 27 Des 2026 | Claude | Tambahan kata sehari-hari di mesin baca, 17 tes baru, dan pengaturan hosting | [ISI] |
 
 ## 14. Yang belum diputuskan
 

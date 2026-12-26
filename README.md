@@ -84,6 +84,15 @@ pip install -r requirements-tes.txt
 pytest
 ```
 
+## Membuat online
+
+1. Masuk ke https://render.com dengan akun GitHub.
+2. Pilih **New**, lalu **Blueprint**, lalu pilih repo ini. Pengaturannya sudah ada di `render.yaml`.
+3. Isi `GEMINI_API_KEY` saat diminta.
+4. Setelah jadi, tulis alamatnya di bagian atas file ini.
+
+Paket gratisnya tidur setelah 15 menit tidak dibuka dan butuh sekitar satu menit untuk bangun. Database di server juga ikut kosong saat itu. Catatan pengguna dikirim ulang dari browsernya, tetapi hilang kalau data browsernya juga dihapus.
+
 ## Usage Example
 
 1. Pilih **Warung**, lalu tekan **Mulai**. Di halaman Catat, tekan **Lanjut**.
