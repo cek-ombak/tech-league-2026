@@ -1,0 +1,68 @@
+"""Jalur AI dicoba memakai jawaban tiruan, jadi tes ini tidak memerlukan kunci."""
+
+import json
+
+import httpx
+import pytest
+
+from backend import ai_parser
+
+
+@pytest.fixture
+def gemini(monkeypatch):
+    kiriman, jawaban = [], []
+
+    def post(url, headers, json, timeout):
+        kiriman.append((url, headers, json))
+        isi = jawaban.pop(0)
+        return isi if isinstance(isi, httpx.Response) else httpx.Response(200, json={"candidates": [{"finishReason": "STOP", "content": {"parts": isi}}]})
+
+    monkeypatch.setenv("AI_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "kunci-tiruan")
+    monkeypatch.setattr(ai_parser.httpx, "post", post)
+    monkeypatch.setitem(ai_parser._live, "failure", None)
+    monkeypatch.setitem(ai_parser._live, "retry_at", 0.0)
+    return kiriman, jawaban
+
+
+def panggil(nama, **isi):
+    return [{"functionCall": {"name": nama, "args": isi}}]
+
+
+def test_ai_menyusun_draf(gemini, warung):
+    kiriman, jawaban = gemini
+    jawaban += [panggil("susun_catatan", baris=[{"tulisan": "kopi laku 5", "jenis": "laku", "id_barang": "kopi", "nama": "Kopi", "jumlah": 5}]), [{"text": "Kopi laku 5 siap dicatat."}]]
+    d = warung.baca("kopi laku 5")
+    assert d["pembaca"] == "Gemini" and d["baris"][0]["qty"] == 5 and not warung.isi["catatanTersimpan"]
+    url, headers, _ = kiriman[0]
+    assert "kunci-tiruan" not in url and headers["x-goog-api-key"] == "kunci-tiruan"
+
+
+def test_angka_karangan_ai_dibuang(gemini, warung):
+    _, jawaban = gemini
+    jawaban += [panggil("susun_catatan", baris=[{"tulisan": "mi tinggal dikit", "jenis": "laku", "id_barang": "mi", "nama": "Mi", "jumlah": 7}]), [{"text": "Mi laku 7."}]]
+    b = warung.baca("mi tinggal dikit")["baris"][0]
+    assert b["qty"] is None and "qty" in b["kurang"]
+
+
+def test_ai_tidak_bisa_menyimpan_sendiri(gemini, warung):
+    kiriman, jawaban = gemini
+    jawaban += [panggil("simpan_catatan", baris=[]), [{"text": "ok"}]]
+    warung.baca("kopi laku 5")
+    assert "Alat itu tidak ada" in json.dumps(kiriman[1][2])
+    assert not warung.isi["catatanTersimpan"]
+
+
+def test_ai_gagal_pindah_ke_aturan(gemini, warung):
+    _, jawaban = gemini
+    jawaban += [httpx.Response(429, json={})]
+    d = warung.baca("kopi laku 5")
+    assert d["pembaca"] == "aturan bahasa" and d["baris"][0]["qty"] == 5
+
+
+def test_nota_dari_foto(gemini, warung):
+    from tests.conftest import HARI_INI
+    _, jawaban = gemini
+    jawaban += [panggil("susun_catatan", baris=[{"tulisan": "Kopi 10 x 1.500", "jenis": "beli", "id_barang": "kopi", "nama": "Kopi", "jumlah": 10, "harga_satuan": 1500}], total=15000), [{"text": "ok"}]]
+    r = warung.c.post("/api/nota", params=warung.p, data={"hariIni": HARI_INI}, files={"foto": ("a.jpg", b"\xff\xd8\xff" + b"0" * 50)}).json()
+    assert r["asal"] == "foto" and r["nota"]["diff"] == 0 and r["baris"][0]["total"] == 15000

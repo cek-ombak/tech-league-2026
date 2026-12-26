@@ -1,21 +1,17 @@
-"""Daftar alat yang boleh dipakai agen AI. Alat di luar daftar ini harus ditolak.
+"""Daftar alat agen AI. Alat di luar daftar ini ditolak.
 
-"butuh_izin" berarti alat baru boleh jalan setelah pengguna menekan Setuju
-atau Simpan. Izin diperiksa di backend, bukan cuma lewat tombol.
+"butuh_izin" berarti model AI tidak bisa menjalankannya sendiri. Alat itu hanya jalan
+lewat approval_gate, setelah pengguna menekan Setuju atau Simpan.
 """
 
 ALAT = {
-    "baca_catatan": {"fungsi": "Mengubah ketikan menjadi draf catatan", "butuh_izin": False},
-    "baca_nota": {"fungsi": "Mengubah foto menjadi draf catatan", "butuh_izin": False},
-    "lihat_stok": {"fungsi": "Mengambil stok", "butuh_izin": False},
-    "lihat_transaksi": {"fungsi": "Mengambil penjualan dan biaya", "butuh_izin": False},
-    "hitung_belanja": {"fungsi": "Menghitung kebutuhan sesuai uang", "butuh_izin": False},
-    "cari_bolong": {"fungsi": "Mencari tanggal tanpa catatan", "butuh_izin": False},
-    "simpan_catatan": {"fungsi": "Menyimpan catatan", "butuh_izin": True},
+    "lihat_stok": {"fungsi": "Melihat stok dan harga", "butuh_izin": False},
+    "susun_catatan": {"fungsi": "Mengubah tulisan atau foto menjadi draf", "butuh_izin": False},
+    "susun_belanja": {"fungsi": "Menghitung saran belanja sesuai uang", "butuh_izin": False},
+    "simpan_catatan": {"fungsi": "Menyimpan catatan dan mengubah stok", "butuh_izin": True},
     "simpan_rencana": {"fungsi": "Menyimpan rencana belanja", "butuh_izin": True},
 }
 
-MAKS_LANGKAH = 6  # agen berhenti di langkah ini supaya tidak berputar terus
 
-# TODO: hubungkan setiap nama alat ke fungsinya.
-# TODO: tolak alat yang tidak terdaftar atau belum diberi izin.
+def boleh_dipakai_ai(nama):
+    return nama in ALAT and not ALAT[nama]["butuh_izin"]

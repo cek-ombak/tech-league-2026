@@ -1,11 +1,8 @@
-"""Tes ini ditandai xfail karena hitungannya belum dibuat.
-Setelah backend/hitung.py diisi, hapus baris pytestmark lalu jalankan lagi."""
+"""Rumus belanja di backend/hitung.py."""
 
 import pytest
 
 from backend.hitung import jumlah_beli, rata_rata_harian, sisa_hari
-
-pytestmark = pytest.mark.xfail(raises=NotImplementedError, reason="hitung.py belum diisi", strict=True)
 
 
 def test_rata_rata():
