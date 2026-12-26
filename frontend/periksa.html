@@ -6,6 +6,7 @@
   <title data-en="Check record">Periksa catatan</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <script src="tema.js"></script>
 </head>
 <body data-halaman="periksa">
 <div class="aplikasi">
@@ -21,32 +22,32 @@
   <main id="isi-periksa" hidden>
     <div class="tajuk">
       <h1 data-en="Is this right?">Sudah benar belum?</h1>
-      <p class="sub" data-en="Not saved yet. Correct any number that is wrong.">Belum disimpan. Betulkan kalau ada angka yang salah.</p>
+      <p class="sub" data-en="Not saved yet. Correct anything that is wrong.">Belum disimpan. Betulkan kalau ada yang salah.</p>
     </div>
 
     <div class="dua-kolom seimbang">
       <div class="kolom">
         <div class="bidang lembut susun-rapat">
-          <div class="samar" data-en="What you wrote">Yang kamu tulis</div>
+          <div class="samar" id="judul-asli"></div>
           <div class="tebal" id="teks-asli"></div>
         </div>
 
-        <div class="bidang tanya susun">
-          <label for="jawaban" data-isi="periksa.tanya.soal"></label>
-          <p class="kecil" data-isi="periksa.tanya.alasan"></p>
-          <input id="jawaban" type="number" min="0" max="9999" step="1" inputmode="numeric">
-        </div>
+        <div class="kolom rapat" id="pertanyaan"></div>
+        <ul class="susun-rapat daftar-pesan" id="pesan-baca"></ul>
       </div>
 
       <div class="kolom">
         <section class="susun">
           <div class="baris">
-            <h2 data-en="What AI understood">Yang dibaca AI</h2>
-            <span class="samar" data-en="Fixed example">Contoh tetap</span>
+            <h2 data-en="What was understood">Yang terbaca</h2>
+            <span class="samar" id="pembaca"></span>
           </div>
           <ul class="daftar" id="dibaca"></ul>
-          <p class="pesan-inline" id="bukan-contoh" hidden data-en="AI is not connected yet, so this is a fixed example, not a reading of your text.">AI belum tersambung, jadi yang tampil di sini contoh tetap, bukan hasil bacaan tulisanmu.</p>
         </section>
+
+        <div class="bidang susun-rapat" id="kotak-nota" hidden></div>
+
+        <label class="baris bungkus tanggal-catatan"><span class="nama" data-en="Date">Tanggal</span><input type="date" id="hari"></label>
 
         <p id="pesan" class="pesan-inline" role="status"></p>
 
@@ -58,6 +59,12 @@
     </div>
   </main>
 
+  <main id="balasan" class="tunggu" hidden>
+    <span id="gambar-balasan" class="foto-bulat"></span>
+    <h1 id="isi-balasan"></h1>
+    <div class="kolom rapat" id="aksi-balasan"></div>
+  </main>
+
   <nav id="menu" aria-label="Menu utama" data-en-label="Main menu"></nav>
 </div>
 
@@ -65,8 +72,11 @@
   <div class="lembar-isi tengah">
     <svg class="centang" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
     <h2 id="judul-selamat"></h2>
-    <p class="kecil" data-en="Saved on this device.">Tersimpan di HP atau laptop ini.</p>
     <ul class="kotak-hasil" id="hasil-catatan"></ul>
+    <div id="stok-berubah" hidden>
+      <h3 class="nama" data-en="Your stock now">Stokmu sekarang</h3>
+      <ul class="daftar" id="isi-stok-berubah"></ul>
+    </div>
     <a class="tombol utama" id="lanjut" href="saran.html"></a>
     <a class="tombol netral" href="index.html" data-en="Back to Record">Kembali ke Catat</a>
   </div>
@@ -74,6 +84,10 @@
 
 <script src="bahasa.js"></script>
 <script src="data-contoh.js"></script>
+<script src="dasar.js"></script>
+<script src="sambungan.js"></script>
+<script src="langganan.js"></script>
+<script src="periksa.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

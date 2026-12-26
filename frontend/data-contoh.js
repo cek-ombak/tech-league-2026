@@ -1,4 +1,5 @@
-// Semua angka di file ini buatan. Nanti diganti dengan data dari backend.
+// Semua angka di file ini buatan, sebagai isi awal sebelum pengguna punya catatan sendiri.
+// sebutan: nama lain yang dipakai orang. isi: 1 dus berisi berapa. jual: harga jual. kenal: hal yang dicatat tanpa stok.
 // Satu mesin dipakai semua pekerjaan. Yang berbeda hanya istilah, data, dan sarannya.
 // Menambah pekerjaan baru: salin satu blok, ganti isinya, lalu buat gambar/<kode>.svg.
 // Setiap tulisan ditulis dua bahasa: L("Indonesia", "English").
@@ -9,20 +10,13 @@ const DATA_USAHA = {
     pilihan: { nama: L("Warung", "Shop"), ket: L("Stok, penjualan, dan belanja", "Stock, sales and purchases") },
     sapaan: [L("Hari ini ada apa di warung?", "What happened at the shop today?"), L("Apa yang laku hari ini?", "What sold today?"), L("Ada barang yang mulai habis?", "Is anything running low?")],
     contohCatatan: L("Kopi laku 5, telur pecah 2, mi tinggal dikit", "Sold 5 coffees, 2 eggs broke, few noodles left"),
-    periksa: {
-      baca: [
-        { kode: "kopi", nama: L("Kopi sachet", "Coffee sachets"), jenis: L("Terjual", "Sold"), jumlah: 5 },
-        { kode: "telur", nama: L("Telur", "Eggs"), jenis: L("Rusak", "Broken"), jumlah: 2 },
-      ],
-      tanya: { nama: L("Mi instan", "Instant noodles"), soal: L("Mi instan tinggal berapa bungkus?", "How many packs of noodles are left?"), alasan: L("AI tidak menebak arti \"tinggal dikit\". Isi jumlah aslinya dulu.", "AI does not guess what \"few\" means. Enter the actual number."), contoh: 12, satuan: L("bungkus", "packs"), hasil: L("sisa", "left") },
-    },
     uang: 200000,
     kataPakai: L("laku", "sells"),
     judulStok: L("Stok hampir habis", "Running low"),
     barang: [
-      { nama: L("Kopi sachet", "Coffee sachets"), satuan: L("sachet", "sachets"), stok: 8, lakuPerHari: 4, harga: 1500, saran: 20 },
-      { nama: L("Mi instan", "Instant noodles"), satuan: L("bungkus", "packs"), stok: 12, lakuPerHari: 6, harga: 3000, saran: 30 },
-      { nama: L("Telur", "Eggs"), satuan: L("butir", "pcs"), stok: 15, lakuPerHari: 5, harga: 2000, saran: 20 },
+      { id: "kopi", jual: 2000, isi: { renceng: 10, dus: 120 }, sebutan: ["kopi sachet", "kopi saset", "kopi", "kupi", "coffee", "coffees", "coffee sachets"], keterangan: ["hitam", "item", "susu", "instan", "sachet"], nama: L("Kopi sachet", "Coffee sachets"), satuan: L("sachet", "sachets"), stok: 8, lakuPerHari: 4, harga: 1500, saran: 20 },
+      { id: "mi", jual: 3500, isi: { dus: 40 }, sebutan: ["mi instan", "mie instan", "mi goreng", "mie goreng", "mi", "mie", "indomie", "indomi", "noodles", "noodle", "instant noodles"], keterangan: ["goreng", "kuah", "rebus", "soto", "kari", "bawang", "instan"], nama: L("Mi instan", "Instant noodles"), satuan: L("bungkus", "packs"), stok: 12, lakuPerHari: 6, harga: 3000, saran: 30 },
+      { id: "telur", jual: 2500, isi: { tray: 30 }, sebutan: ["telur ayam", "telur", "telor", "endog", "egg", "eggs"], keterangan: ["ayam", "negeri"], nama: L("Telur", "Eggs"), satuan: L("butir", "pcs"), stok: 15, lakuPerHari: 5, harga: 2000, saran: 20 },
     ],
     laporan: {
       judul: L("Laporan November", "November report"),
@@ -49,13 +43,6 @@ const DATA_USAHA = {
     pilihan: { nama: L("Petani", "Farmer"), ket: L("Biaya tanam, panen, dan tawaran", "Growing costs, harvests and offers") },
     sapaan: [L("Hari ini ada apa di kebun?", "What happened on the farm today?"), L("Ada biaya atau panen yang mau dicatat?", "Any costs or harvest to record?"), L("Sudah ada pembeli yang menawar?", "Has a buyer made an offer?")],
     contohCatatan: L("Pupuk 2 karung, upah 3 orang, tomat panen lumayan", "2 sacks of fertiliser, paid 3 workers, decent tomato harvest"),
-    periksa: {
-      baca: [
-        { kode: "pupuk", nama: L("Pupuk", "Fertiliser"), jenis: L("Dibeli, karung", "Bought, sacks"), jumlah: 2 },
-        { kode: "upah", nama: L("Upah kerja", "Wages"), jenis: L("Dibayar, orang", "Paid, workers"), jumlah: 3 },
-      ],
-      tanya: { nama: L("Tomat", "Tomatoes"), soal: L("Tomat panen berapa kg?", "How many kg of tomatoes did you harvest?"), alasan: L("AI tidak menebak arti \"lumayan\". Isi hasil timbangannya dulu.", "AI does not guess what \"decent\" means. Enter the weight."), contoh: 100, satuan: L("kg", "kg"), hasil: L("panen", "harvested") },
-    },
     judulBiaya: L("Biaya musim ini", "Costs this season"),
     biaya: [
       { nama: L("Upah kerja", "Wages"), ket: L("Tanam, rawat, dan panen", "Planting, care and harvest"), jumlah: 1200000 },
@@ -70,6 +57,12 @@ const DATA_USAHA = {
         { nama: L("Pembeli B", "Buyer B"), harga: 11000, potongan: 2, ongkos: 0 },
       ],
     },
+    kenal: [
+      { id: "pupuk", nama: L("Pupuk", "Fertiliser"), satuan: L("karung", "sacks"), biasanya: "purchase", sebutan: ["pupuk", "urea", "npk", "fertiliser", "fertilizer"] },
+      { id: "bibit", nama: L("Bibit", "Seedlings"), satuan: L("buah", "pcs"), biasanya: "purchase", sebutan: ["bibit", "benih", "seedlings"] },
+      { id: "obat", nama: L("Obat tanaman", "Pesticide"), satuan: L("botol", "bottles"), biasanya: "purchase", sebutan: ["obat tanaman", "pestisida", "pesticide"] },
+      { id: "tomat", biasanya: "harvest", nama: L("Tomat", "Tomatoes"), satuan: L("kg", "kg"), sebutan: ["tomat", "tomato", "tomatoes"] },
+    ],
     laporan: {
       judul: L("Laporan musim tanam", "Season report"),
       ket: L("September–Desember, 114 dari 117 hari tercatat", "September–December, 114 of 117 days recorded"),
@@ -95,13 +88,6 @@ const DATA_USAHA = {
     pilihan: { nama: L("Nelayan", "Fisher"), ket: L("Biaya melaut, tangkapan, dan tawaran", "Trip costs, catches and offers") },
     sapaan: [L("Hari ini ada apa di perahu?", "What happened on the boat today?"), L("Dapat apa hari ini?", "What did you catch today?"), L("Ada biaya melaut yang mau dicatat?", "Any trip costs to record?")],
     contohCatatan: L("Es 4 balok, umpan 2 bungkus, kembung dapat banyak", "4 blocks of ice, 2 packs of bait, lots of mackerel"),
-    periksa: {
-      baca: [
-        { kode: "es", nama: L("Es", "Ice"), jenis: L("Dibeli, balok", "Bought, blocks"), jumlah: 4 },
-        { kode: "umpan", nama: L("Umpan", "Bait"), jenis: L("Dibeli, bungkus", "Bought, packs"), jumlah: 2 },
-      ],
-      tanya: { nama: L("Ikan kembung", "Mackerel"), soal: L("Ikan kembung dapat berapa kg?", "How many kg of mackerel did you catch?"), alasan: L("AI tidak menebak arti \"banyak\". Isi hasil timbangannya dulu.", "AI does not guess what \"lots\" means. Enter the weight."), contoh: 40, satuan: L("kg", "kg"), hasil: L("dapat", "caught") },
-    },
     judulBiaya: L("Biaya trip terakhir", "Costs of the last trip"),
     biaya: [
       { nama: L("BBM", "Fuel"), ket: L("Satu kali melaut", "One trip"), jumlah: 450000 },
@@ -116,6 +102,12 @@ const DATA_USAHA = {
         { nama: L("Pembeli B", "Buyer B"), harga: 30000, potongan: 3, ongkos: 0 },
       ],
     },
+    kenal: [
+      { id: "es", nama: L("Es", "Ice"), satuan: L("balok", "blocks"), biasanya: "purchase", sebutan: ["es", "es balok", "ice"] },
+      { id: "umpan", nama: L("Umpan", "Bait"), satuan: L("bungkus", "packs"), biasanya: "purchase", sebutan: ["umpan", "bait"] },
+      { id: "solar", nama: L("Solar", "Diesel"), satuan: L("liter", "litres"), biasanya: "purchase", sebutan: ["solar", "bbm", "diesel"] },
+      { id: "kembung", biasanya: "harvest", nama: L("Ikan kembung", "Mackerel"), satuan: L("kg", "kg"), sebutan: ["ikan kembung", "kembung", "mackerel"] },
+    ],
     laporan: {
       judul: L("Laporan trip 20 Desember", "Trip report, 20 December"),
       ket: L("Satu kali melaut", "One trip"),
@@ -141,20 +133,16 @@ const DATA_USAHA = {
     pilihan: { nama: L("Makanan rumahan", "Home kitchen"), ket: L("Bahan, pesanan, dan penjualan", "Ingredients, orders and sales") },
     sapaan: [L("Hari ini masak apa di dapur?", "What are you cooking today?"), L("Berapa porsi yang laku hari ini?", "How many portions sold today?"), L("Ada pesanan yang masuk?", "Any new orders?")],
     contohCatatan: L("Nasi kuning laku 25, beras kepakai 3 kg, ayam tinggal dikit", "Sold 25 yellow rice, used 3 kg of rice, little chicken left"),
-    periksa: {
-      baca: [
-        { kode: "nasi", nama: L("Nasi kuning", "Yellow rice"), jenis: L("Terjual, porsi", "Sold, portions"), jumlah: 25 },
-        { kode: "beras", nama: L("Beras", "Rice"), jenis: L("Terpakai, kg", "Used, kg"), jumlah: 3 },
-      ],
-      tanya: { nama: L("Ayam", "Chicken"), soal: L("Ayam tinggal berapa kg?", "How many kg of chicken are left?"), alasan: L("AI tidak menebak arti \"tinggal dikit\". Isi beratnya dulu.", "AI does not guess what \"little\" means. Enter the weight."), contoh: 4, satuan: L("kg", "kg"), hasil: L("sisa", "left") },
-    },
     uang: 700000,
     kataPakai: L("terpakai", "uses"),
     judulStok: L("Bahan hampir habis", "Ingredients running low"),
     barang: [
-      { nama: L("Beras", "Rice"), satuan: L("kg", "kg"), stok: 6, lakuPerHari: 3, harga: 15000, saran: 15 },
-      { nama: L("Ayam", "Chicken"), satuan: L("kg", "kg"), stok: 4, lakuPerHari: 2, harga: 38000, saran: 10 },
-      { nama: L("Minyak", "Oil"), satuan: L("liter", "litres"), stok: 3, lakuPerHari: 1, harga: 18000, saran: 4 },
+      { id: "beras", isi: { karung: 25 }, sebutan: ["beras", "rice"], keterangan: ["putih", "pulen"], nama: L("Beras", "Rice"), satuan: L("kg", "kg"), stok: 6, lakuPerHari: 3, harga: 15000, saran: 15 },
+      { id: "ayam", sebutan: ["ayam", "daging ayam", "chicken"], keterangan: ["potong", "fillet"], nama: L("Ayam", "Chicken"), satuan: L("kg", "kg"), stok: 4, lakuPerHari: 2, harga: 38000, saran: 10 },
+      { id: "minyak", sebutan: ["minyak goreng", "minyak", "oil"], keterangan: ["goreng", "sayur"], nama: L("Minyak", "Oil"), satuan: L("liter", "litres"), stok: 3, lakuPerHari: 1, harga: 18000, saran: 4 },
+    ],
+    kenal: [
+      { id: "nasi-kuning", nama: L("Nasi kuning", "Yellow rice"), satuan: L("porsi", "portions"), jual: 12000, sebutan: ["nasi kuning", "naskun", "yellow rice"] },
     ],
     laporan: {
       judul: L("Laporan November", "November report"),
@@ -182,20 +170,13 @@ const DATA_USAHA = {
     peringatan: L("Jangan tulis nama atau penyakit pasien. Aplikasi ini hanya untuk alat, biaya, dan jadwal, bukan untuk diagnosis.", "Do not write patient names or conditions. This app is for supplies, costs and schedules, not diagnosis."),
     sapaan: [L("Ada yang perlu dicatat di klinik?", "Anything to record at the clinic?"), L("Alat apa yang mulai habis?", "Which supplies are running low?"), L("Ada jadwal yang perlu diingat?", "Any schedule to remember?")],
     contohCatatan: L("Masker kepakai 10, sarung tangan rusak 2, kasa tinggal dikit", "Used 10 masks, 2 gloves damaged, little gauze left"),
-    periksa: {
-      baca: [
-        { kode: "masker", nama: L("Masker", "Masks"), jenis: L("Terpakai", "Used"), jumlah: 10 },
-        { kode: "sarung", nama: L("Sarung tangan", "Gloves"), jenis: L("Rusak", "Broken"), jumlah: 2 },
-      ],
-      tanya: { nama: L("Kasa", "Gauze"), soal: L("Kasa tinggal berapa bungkus?", "How many packs of gauze are left?"), alasan: L("AI tidak menebak arti \"tinggal dikit\". Isi jumlah aslinya dulu.", "AI does not guess what \"few\" means. Enter the actual number."), contoh: 8, satuan: L("bungkus", "packs"), hasil: L("sisa", "left") },
-    },
     uang: 500000,
     kataPakai: L("terpakai", "uses"),
     judulStok: L("Alat hampir habis", "Supplies running low"),
     barang: [
-      { nama: L("Masker", "Masks"), satuan: L("lembar", "pcs"), stok: 20, lakuPerHari: 10, harga: 1000, saran: 50 },
-      { nama: L("Kasa", "Gauze"), satuan: L("bungkus", "packs"), stok: 8, lakuPerHari: 4, harga: 8000, saran: 20 },
-      { nama: L("Sarung tangan", "Gloves"), satuan: L("pasang", "pairs"), stok: 30, lakuPerHari: 10, harga: 2500, saran: 40 },
+      { id: "masker", sebutan: ["masker", "mask", "masks"], keterangan: ["medis", "bedah"], nama: L("Masker", "Masks"), satuan: L("lembar", "pcs"), stok: 20, lakuPerHari: 10, harga: 1000, saran: 50 },
+      { id: "kasa", sebutan: ["kasa", "kassa", "kain kasa", "gauze"], keterangan: ["steril"], nama: L("Kasa", "Gauze"), satuan: L("bungkus", "packs"), stok: 8, lakuPerHari: 4, harga: 8000, saran: 20 },
+      { id: "sarung", sebutan: ["sarung tangan", "handscoon", "gloves", "glove"], keterangan: ["lateks", "medis"], nama: L("Sarung tangan", "Gloves"), satuan: L("pasang", "pairs"), stok: 30, lakuPerHari: 10, harga: 2500, saran: 40 },
     ],
     laporan: {
       judul: L("Laporan November", "November report"),
@@ -222,20 +203,13 @@ const DATA_USAHA = {
     pilihan: { nama: L("Administrasi kantor", "Office admin"), ket: L("Perlengkapan, tagihan, dan jadwal", "Supplies, bills and schedule") },
     sapaan: [L("Ada urusan kantor yang perlu dicatat?", "Any office tasks to record?"), L("Perlengkapan apa yang mulai habis?", "Which supplies are running low?"), L("Ada tagihan yang masuk?", "Any new bills?")],
     contohCatatan: L("Kertas kepakai 2 rim, map rusak 3, tinta tinggal dikit", "Used 2 reams of paper, 3 folders damaged, little ink left"),
-    periksa: {
-      baca: [
-        { kode: "kertas", nama: L("Kertas", "Paper"), jenis: L("Terpakai, rim", "Used, reams"), jumlah: 2 },
-        { kode: "map", nama: L("Map", "Folders"), jenis: L("Rusak", "Broken"), jumlah: 3 },
-      ],
-      tanya: { nama: L("Tinta", "Ink"), soal: L("Tinta tinggal berapa botol?", "How many bottles of ink are left?"), alasan: L("AI tidak menebak arti \"tinggal dikit\". Isi jumlah aslinya dulu.", "AI does not guess what \"few\" means. Enter the actual number."), contoh: 2, satuan: L("botol", "bottles"), hasil: L("sisa", "left") },
-    },
     uang: 900000,
     kataPakai: L("terpakai", "uses"),
     judulStok: L("Perlengkapan hampir habis", "Supplies running low"),
     barang: [
-      { nama: L("Kertas", "Paper"), satuan: L("rim", "reams"), stok: 4, lakuPerHari: 2, harga: 55000, saran: 10 },
-      { nama: L("Tinta", "Ink"), satuan: L("botol", "bottles"), stok: 2, lakuPerHari: 1, harga: 45000, saran: 5 },
-      { nama: L("Map", "Folders"), satuan: L("buah", "pcs"), stok: 15, lakuPerHari: 5, harga: 2000, saran: 20 },
+      { id: "kertas", sebutan: ["kertas", "kertas hvs", "hvs", "paper"], keterangan: ["hvs", "putih"], nama: L("Kertas", "Paper"), satuan: L("rim", "reams"), stok: 4, lakuPerHari: 2, harga: 55000, saran: 10 },
+      { id: "tinta", sebutan: ["tinta", "tinta printer", "ink"], keterangan: ["printer", "hitam", "warna"], nama: L("Tinta", "Ink"), satuan: L("botol", "bottles"), stok: 2, lakuPerHari: 1, harga: 45000, saran: 5 },
+      { id: "map", sebutan: ["map", "folder", "folders"], keterangan: ["plastik"], nama: L("Map", "Folders"), satuan: L("buah", "pcs"), stok: 15, lakuPerHari: 5, harga: 2000, saran: 20 },
     ],
     laporan: {
       judul: L("Laporan November", "November report"),
@@ -262,20 +236,16 @@ const DATA_USAHA = {
     pilihan: { nama: L("Pekerjaan lain", "Something else"), ket: L("Tulis sendiri pekerjaanmu", "Tell us your own job") },
     sapaan: [L("Ada yang perlu dicatat hari ini?", "Anything to record today?"), L("Apa yang selesai hari ini?", "What did you finish today?"), L("Ada pengeluaran hari ini?", "Any spending today?")],
     contohCatatan: L("Pesanan selesai 4, kemasan rusak 1, nota tinggal dikit", "Finished 4 orders, 1 package damaged, few receipts left"),
-    periksa: {
-      baca: [
-        { kode: "pesanan", nama: L("Pesanan", "Orders"), jenis: L("Selesai", "Finished"), jumlah: 4 },
-        { kode: "kemasan", nama: L("Kemasan", "Packages"), jenis: L("Rusak", "Broken"), jumlah: 1 },
-      ],
-      tanya: { nama: L("Buku nota", "Receipt books"), soal: L("Buku nota tinggal berapa?", "How many receipt books are left?"), alasan: L("AI tidak menebak arti \"tinggal dikit\". Isi jumlah aslinya dulu.", "AI does not guess what \"few\" means. Enter the actual number."), contoh: 2, satuan: L("buah", "pcs"), hasil: L("sisa", "left") },
-    },
     uang: 200000,
     kataPakai: L("terpakai", "uses"),
     judulStok: L("Kebutuhan hampir habis", "Running low"),
     barang: [
-      { nama: L("Kemasan", "Packages"), satuan: L("buah", "pcs"), stok: 10, lakuPerHari: 5, harga: 2000, saran: 25 },
-      { nama: L("Buku nota", "Receipt books"), satuan: L("buah", "pcs"), stok: 2, lakuPerHari: 1, harga: 8000, saran: 5 },
-      { nama: L("Pulsa", "Phone credit"), satuan: L("paket", "plans"), stok: 3, lakuPerHari: 1, harga: 15000, saran: 4 },
+      { id: "kemasan", sebutan: ["kemasan", "bungkusan", "package", "packages"], keterangan: ["plastik"], nama: L("Kemasan", "Packages"), satuan: L("buah", "pcs"), stok: 10, lakuPerHari: 5, harga: 2000, saran: 25 },
+      { id: "nota", sebutan: ["buku nota", "nota", "receipt books", "receipt book", "receipts", "receipt"], nama: L("Buku nota", "Receipt books"), satuan: L("buah", "pcs"), stok: 2, lakuPerHari: 1, harga: 8000, saran: 5 },
+      { id: "pulsa", sebutan: ["pulsa", "kuota", "paket data", "phone credit"], nama: L("Pulsa", "Phone credit"), satuan: L("paket", "plans"), stok: 3, lakuPerHari: 1, harga: 15000, saran: 4 },
+    ],
+    kenal: [
+      { id: "pesanan", nama: L("Pesanan", "Orders"), satuan: L("buah", "pcs"), sebutan: ["pesanan", "orderan", "orders", "order"] },
     ],
     laporan: {
       judul: L("Laporan November", "November report"),

@@ -1,56 +1,28 @@
-// Prototipe tampilan Cek Ombak (HP & Laptop).
-// AI dan backend belum tersambung: perubahan disimpan sementara di browser
-// (localStorage) agar alur bisa dicoba tanpa server. Semua data angka adalah contoh.
+// Tampilan Cek Ombak (HP dan laptop). Penghubung ke server ada di sambungan.js.
 
-const ambil = (id) => document.getElementById(id);
-const rupiah = (angka) => {
-  const n = Number(angka) || 0;
-  return (n < 0 ? "−Rp" : "Rp") + Math.abs(Math.round(n)).toLocaleString(LOKAL);
-};
 const tampilkan = (id, ya) => {
   const el = ambil(id);
   if (el) el.hidden = !ya;
 };
 
-const BATAS_FOTO_BYTE = 5 * 1024 * 1024; // 5 MB (EDGE_CASES J6)
+const SISI_FOTO = 1600; // foto dikecilkan dulu supaya cepat terkirim
 const BATAS_JUMLAH_WAJAR = 9999; // EDGE_CASES B4
 const BATAS_RIWAYAT = 300;
-
-// ---------- Profil: nama panggilan dan jenis usaha ----------
-const KUNCI_PROFIL = "cek_ombak_profil";
-
-function muatProfil() {
-  try {
-    const p = JSON.parse(localStorage.getItem(KUNCI_PROFIL));
-    return p && Object.hasOwn(DATA_USAHA, p.usaha) ? p : null;
-  } catch {
-    return null;
-  }
-}
-
-function simpanProfil(p) {
-  try { localStorage.setItem(KUNCI_PROFIL, JSON.stringify(p)); return true; } catch { return false; }
-}
-
-// Cadangan lewat alamat (?usaha=petani), kalau browser menolak menyimpan data.
-const usahaDiAlamat = new URLSearchParams(location.search).get("usaha");
-const profil = muatProfil() || (Object.hasOwn(DATA_USAHA, usahaDiAlamat || "") ? { nama: "", usaha: usahaDiAlamat } : null);
-const USAHA = profil ? profil.usaha : "warung";
-const DATA = DATA_USAHA[USAHA];
-const PAKAI_TAWARAN = !!DATA.tawaran; // petani dan nelayan menjual hasil, bukan belanja stok
-
-// Catatan tiap jenis usaha disimpan terpisah, jadi tidak tercampur saat berganti.
-const KUNCI_STATE = "cek_ombak_state_v4_" + USAHA;
 
 function stateAwal() {
   return {
     drafCatatan: null, // null berarti masih memakai contoh
     uang: DATA.uang || 0,
     catatanTersimpan: [],
+    barangBaru: [], // barang yang ditambahkan pengguna
+    perubahanStok: [], // urut dari yang paling lama
     rencana: null,
     tawaran: null,
-    jawabanKosong: null,
+    jawabanKosong: null, // untuk laporan contoh
+    hariKosong: {}, // tanggal yang ditandai tutup atau lupa
     statusKalender: "tawar",
+    ditunda: null, // urusan yang ditunda hari ini
+    langganan: null, // diisi data contoh saat pertama dibuka
     riwayat: [],
   };
 }
@@ -67,6 +39,8 @@ function muatState() {
 
 function simpanState(state) {
   try { localStorage.setItem(KUNCI_STATE, JSON.stringify(state)); } catch {}
+  salinan({ revisi: hubungan.revisi || salinan().revisi || 0, kotor: true });
+  kirimState(state);
 }
 
 // Setiap langkah dan keputusan masuk riwayat, lengkap dengan waktunya.
@@ -119,7 +93,9 @@ function gambarIkon(d) {
   return svg;
 }
 
-const NAMA_ASAL = { ketikan: L("Ketikan", "Typed"), foto: L("Foto nota", "Receipt photo") };
+const NAMA_ASAL = { ketikan: L("Ketikan", "Typed"), foto: L("Foto nota", "Receipt photo"), belanja: L("Belanja", "Purchase") };
+const BATAS_CATATAN = 400;
+const CATATAN_TAMPIL = 3;
 
 function hitungSisaHari(stok, lakuPerHari) {
   if (!lakuPerHari || lakuPerHari <= 0) return null; // EDGE_CASES A2
@@ -135,6 +111,8 @@ const MENU = [
   ["laporan", "laporan.html", L("Laporan", "Report"), "M5 20V11M12 20V4M19 20v-6"],
   ["kalender", "kalender.html", L("Kalender", "Calendar"), "M4 6h16v14H4zM4 10.5h16M8.5 3.5V7M15.5 3.5V7"],
 ];
+const IKON_BULAN = "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z";
+const IKON_MATAHARI = "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4";
 const IKON_OMBAK = "M3 14c2.5-3 5-3 7.5 0s5 3 7.5 0l3-3M3 9c2.5-3 5-3 7.5 0s5 3 7.5 0";
 
 function pasangKerangka(aktif) {
@@ -163,7 +141,16 @@ function pasangKerangka(aktif) {
     if (aktif === "riwayat") linkRiwayat.setAttribute("aria-current", "page");
     const linkGanti = buat("a", "link-polos", L("Profil", "Profile"));
     linkGanti.href = "mulai.html";
-    kanan.append(buat("span", "tag-contoh", L("Data contoh", "Sample data")), linkRiwayat, linkGanti);
+    const tema = buat("button", "tombol-tema");
+    tema.type = "button";
+    const gambarTema = () => {
+      const gelap = temaSekarang() === "gelap";
+      tema.replaceChildren(gambarIkon(gelap ? IKON_MATAHARI : IKON_BULAN));
+      tema.setAttribute("aria-label", gelap ? L("Ganti ke mode terang", "Switch to light mode") : L("Ganti ke mode gelap", "Switch to dark mode"));
+    };
+    tema.onclick = () => { pasangTema(temaSekarang() === "gelap" ? "terang" : "gelap"); gambarTema(); };
+    gambarTema();
+    kanan.append(buat("span", "tag-contoh", L("Data contoh", "Sample data")), linkRiwayat, linkGanti, tema);
 
     isi.append(merek, navAtas, kanan);
     topbar.replaceChildren(isi);
@@ -213,14 +200,18 @@ function bukaDialogReset() {
   batal.onclick = () => d.close();
   const ya = buat("button", "tombol utama", L("Ya, hapus", "Yes, delete"));
   ya.type = "button";
-  ya.onclick = () => {
-    try { localStorage.removeItem(KUNCI_STATE); } catch {}
+  ya.onclick = async () => {
+    ya.disabled = true;
+    try { await api("DELETE", "keadaan"); } catch (e) {
+      if (hubungan.nyala) { ya.disabled = false; ya.textContent = L("Gagal. Coba lagi", "Failed. Try again"); return; }
+    }
+    try { localStorage.removeItem(KUNCI_STATE); localStorage.removeItem(KUNCI_SALINAN); } catch {}
     d.close();
     window.location.reload();
   };
   baris.append(batal, ya);
   isi.replaceChildren(
-    buat("p", "kecil", L("Catatan, keputusan, dan riwayat usaha ini akan dihapus dari HP atau laptop ini. Data usaha lain tidak berubah.", "Records, decisions and history for this job will be deleted from this device. Other jobs are not affected.")),
+    buat("p", "kecil", L("Catatan, keputusan, dan riwayat usaha ini akan dihapus. Data usaha lain tidak berubah.", "Records, decisions and history for this job will be deleted. Other jobs are not affected.")),
     baris
   );
   if (typeof d.showModal === "function") d.showModal();
@@ -232,8 +223,8 @@ const pasangPanggung = (kode) => { ambil("panggung").style.backgroundImage = `ur
 
 function pasangPintasan() {
   const isi = [
+    ["langganan", "langganan.html", L("Langganan", "Regulars")],
     PAKAI_TAWARAN ? ["tawaran", "tawaran.html", L("Tawaran", "Offers")] : ["belanja", "saran.html", L("Belanja", "Supplies")],
-    ["laporan", "laporan.html", L("Laporan", "Report")],
     ["riwayat", "riwayat.html", L("Riwayat", "History")],
   ];
   ambil("pintasan").replaceChildren(...isi.map(([ikon, link, tulisan]) => {
@@ -245,6 +236,403 @@ function pasangPintasan() {
     a.append(img, buat("span", "", tulisan));
     return a;
   }));
+}
+
+// ---------- Dipakai beberapa halaman ----------
+const HARI_BELANJA = 7;
+
+// Tombol "Kenapa?" (F36): semua angka datang dari hitungan kode, bukan tebakan AI.
+function kotakKenapa(baris, tentang, tulisan = L("Kenapa?", "Why?")) {
+  const d = buat("details", "kenapa");
+  const s = buat("summary", "", tulisan);
+  s.setAttribute("aria-label", tulisan + " " + tentang);
+  const isi = buat("dl");
+  baris.forEach(([label, nilai]) => {
+    const b = buat("div");
+    b.append(buat("dt", "", label), buat("dd", "tabular", nilai));
+    isi.append(b);
+  });
+  d.append(s, isi);
+  return d;
+}
+
+// ---------- Stok berubah otomatis (F4) ----------
+// Stok selalu dihitung ulang dari stok awal ditambah semua perubahan, satu per satu.
+// Karena itu catatan bisa dibatalkan atau diperbaiki tanpa merusak angka lain (F15).
+// Isi satu perubahan: { catatan, barang, jenis, waktu } dengan salah satu dari
+//   ubah: ditambah atau dikurangi sekian
+//   jadi: hasil hitung sendiri, stok langsung menjadi angka ini
+function hitungStok(perubahan) {
+  const stok = DATA.barang.map((b) => (b.stokAwal ??= b.stok));
+  const langkah = DATA.barang.map(() => []);
+  let minus = null;
+  perubahan.forEach((p) => {
+    const lama = stok[p.barang];
+    const baru = p.jadi ?? Math.round((lama + p.ubah) * 1000) / 1000;
+    if (baru < 0 && !minus) minus = { barang: p.barang, tersedia: lama, catatan: p.catatan };
+    stok[p.barang] = baru;
+    langkah[p.barang].push({ ...p, lama, baru });
+  });
+  return { stok, langkah, minus };
+}
+
+function segarkanStok(state) {
+  if (!DATA.barang) return;
+  const { stok, langkah } = hitungStok(state.perubahanStok);
+  DATA.barang.forEach((b, i) => { b.stok = Math.max(0, stok[i]); b.langkah = langkah[i]; });
+}
+
+// Mengganti semua perubahan milik satu catatan. Ditolak kalau ada stok yang menjadi minus.
+function gantiPerubahan(state, idCatatan, baru) {
+  const lama = state.perubahanStok;
+  const letak = lama.findIndex((p) => p.catatan === idCatatan);
+  const sisa = lama.filter((p) => p.catatan !== idCatatan);
+  const tempat = letak < 0 ? sisa.length : lama.slice(0, letak).length;
+  const hasil = [...sisa.slice(0, tempat), ...baru, ...sisa.slice(tempat)];
+  const { minus } = hitungStok(hasil);
+  if (minus) return minus;
+  state.perubahanStok = hasil;
+  segarkanStok(state);
+  return null;
+}
+
+// Harga mengikuti catatan terakhir, jadi ikut kembali kalau catatannya dibatalkan.
+function segarkanHarga(state) {
+  const semua = [...(DATA.barang || []), ...(DATA.kenal ??= [])];
+  [...state.catatanTersimpan].reverse().forEach((c) => (c.baris || []).forEach((r) => {
+    if (!r.hargaSatuan) return;
+    let b = semua.find((x) => x.id === r.barang);
+    if (!b && r.jenis === "sale") { // barang yang dijual tapi tidak ada di daftar stok
+      b = { id: "k:" + r.nama.toLowerCase(), nama: r.nama, satuan: r.satuan };
+      if (semua.some((x) => x.id === b.id)) return;
+      semua.push(b);
+      DATA.kenal.push(b);
+    }
+    if (!b || (b.hargaPada && b.hargaPada > c.tanggal)) return; // sudah diubah sendiri sesudah catatan ini
+    if (r.jenis === "purchase") b.harga = Math.round(r.hargaSatuan);
+    else if (r.jenis === "sale" && !b.jual) b.jual = Math.round(r.hargaSatuan);
+  }));
+}
+
+function simpanCatatanBaru(state, catatan) {
+  const ada = state.catatanTersimpan.some((c) => c.id === catatan.id);
+  state.catatanTersimpan = ada
+    ? state.catatanTersimpan.map((c) => (c.id === catatan.id ? catatan : c))
+    : [catatan, ...state.catatanTersimpan].slice(0, BATAS_CATATAN);
+}
+
+// ---------- Tambah barang sendiri (F38) ----------
+const BATAS_BARANG = 50;
+
+// Barang disimpan berdasarkan urutannya, jadi semua yang menunjuk ke urutan ikut digeser.
+function hapusBarang(state, i) {
+  const mulai = DATA.barang.length - state.barangBaru.length;
+  const geser = (n) => (n > i ? n - 1 : n);
+  state.barangBaru.splice(i - mulai, 1);
+  DATA.barang.splice(i, 1);
+  state.perubahanStok = state.perubahanStok.filter((p) => p.barang !== i).map((p) => ({ ...p, barang: geser(p.barang) }));
+  if (state.rencana) state.rencana = null;
+  const l = state.langganan;
+  if (l) {
+    const pindah = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => Number(k) !== i).map(([k, v]) => [geser(Number(k)), v]));
+    l.tempat.forEach((t) => { t.harga = pindah(t.harga); t.tanggalHarga = pindah(t.tanggalHarga); });
+    l.janji = l.janji.filter((j) => j.produk !== i).map((j) => ({ ...j, produk: geser(j.produk) }));
+    l.produk = l.produk === i ? 0 : geser(l.produk);
+  }
+  segarkanStok(state);
+}
+
+function bukaBarang(state, i, sesudah) {
+  const lama = i === null ? null : DATA.barang[i];
+  const kata = DATA.kataPakai[0].toUpperCase() + DATA.kataPakai.slice(1);
+  const nama = isian(L("Nama barang", "Item name"), lama && lama.nama, { teks: true, contoh: L("Contoh: Gula pasir", "Example: Sugar") });
+  const satuan = isian(L("Satuan", "Unit"), lama && lama.satuan, { teks: true, contoh: L("Contoh: kg, bungkus, botol", "Example: kg, packs, bottles") });
+  const stok = isian(L("Sisa sekarang", "Left now"), lama ? lama.stok : "", { maks: BATAS_JUMLAH_WAJAR, contoh: L("Contoh: 3", "Example: 3") });
+  const laku = isian(L(`${kata} per hari, kira-kira. Boleh dikosongkan`, `${kata} per day, roughly. Optional`), lama ? lama.lakuPerHari || "" : "", { maks: BATAS_JUMLAH_WAJAR, wajib: false, contoh: L("Contoh: 1", "Example: 1") });
+  const harga = isian(L("Harga beli satuannya (Rp)", "Cost per unit (Rp)"), lama ? lama.harga : "", { maks: 100000000, contoh: L("Contoh: 15000", "Example: 15000") });
+  nama.input.maxLength = 30;
+  satuan.input.maxLength = 12;
+  const jual = isian(L("Harga jual satuannya (Rp). Boleh dikosongkan", "Selling price per unit (Rp). Optional"), lama ? lama.jual || "" : "", { maks: 100000000, wajib: false, contoh: L("Contoh: 17000", "Example: 17000") });
+  const kolom = [nama, satuan, stok, laku, harga, ...(DATA.barang.some((b) => b.jual) ? [jual] : [])];
+  const isi = kolom.map((k) => k.el);
+  if (lama) {
+    const hapus = buat("button", "tautan-samar", L("Hapus barang ini", "Delete this item"));
+    hapus.type = "button";
+    hapus.onclick = () => bukaDialogYakin(
+      L(`Hapus ${lama.nama}?`, `Delete ${lama.nama}?`),
+      [buat("p", "kecil", L("Stok dan harganya ikut terhapus. Rencana belanja yang belum datang juga dibatalkan.", "Its stock and prices are deleted too. Any plan that has not arrived is cancelled."))],
+      L("Ya, hapus", "Yes, delete"),
+      () => { hapusBarang(state, i); catatJejak(state, "hapus_barang", lama.nama, true); sesudah("hapus", lama); }
+    );
+    isi.push(hapus);
+  }
+  bukaDialogYakin(lama ? L("Ubah barang", "Edit item") : L("Tambah barang", "Add an item"), isi, L("Simpan", "Save"), () => {
+    if (kolom.map((k) => k.baca()).some((h) => !h.benar)) return PESAN_ANGKA;
+    const n = nama.input.value.trim();
+    if (!lama && DATA.barang.length >= BATAS_BARANG) return L(`Paling banyak ${BATAS_BARANG} barang.`, `Up to ${BATAS_BARANG} items.`);
+    if (DATA.barang.some((b, k) => k !== i && b.nama.toLowerCase() === n.toLowerCase())) {
+      nama.input.setAttribute("aria-invalid", "true");
+      return L("Barang ini sudah ada. Pakai nama yang beda, ya.", "This item already exists. Please use a different name.");
+    }
+    if (!Number.isInteger(stok.baca().nilai) && !/^(kg|kilo|liter|litres?)$/i.test(satuan.input.value.trim())) { stok.input.setAttribute("aria-invalid", "true"); return L("Sisa barang harus angka bulat.", "The amount left must be a whole number."); }
+    if (harga.baca().nilai < 1) { harga.input.setAttribute("aria-invalid", "true"); return L("Isi harga belinya dulu.", "Enter the cost first."); }
+    const baru = { nama: n, satuan: satuan.input.value.trim(), lakuPerHari: laku.baca().nilai || 0, harga: Math.round(harga.baca().nilai), jual: Math.round(jual.baca().nilai || 0) || null, hargaPada: new Date().toISOString(), sendiri: true };
+    if (lama) {
+      const stokBaru = stok.baca().nilai;
+      const letak = i - (DATA.barang.length - state.barangBaru.length);
+      Object.assign(state.barangBaru[letak], baru);
+      Object.assign(lama, baru);
+      if (stokBaru !== lama.stok) {
+        const id = idBaru();
+        gantiPerubahan(state, id, [{ catatan: id, barang: i, jenis: L("Dihitung ulang", "Recounted"), jadi: stokBaru, waktu: new Date().toISOString() }]);
+      }
+    } else {
+      baru.id = idBaru();
+      baru.stok = stok.baca().nilai;
+      state.barangBaru.push(baru);
+      DATA.barang.push({ ...baru });
+      segarkanStok(state);
+    }
+    catatJejak(state, lama ? "ubah_barang" : "tambah_barang", `${baru.nama}, ${rupiah(baru.harga)} / ${baru.satuan}`, true);
+    sesudah(lama ? "ubah" : "tambah", baru);
+  });
+}
+
+function tautanUbahBarang(state, i, sesudah) {
+  const el = buat("button", "tautan-samar", L("Ubah barang", "Edit item"));
+  el.type = "button";
+  el.setAttribute("aria-label", L("Ubah barang ", "Edit item ") + DATA.barang[i].nama);
+  el.onclick = () => bukaBarang(state, i, sesudah);
+  return el;
+}
+
+const waktuCatatan = (iso) => new Date(iso).toLocaleString(LOKAL, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const bertanda = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + angka(Math.abs(n));
+
+// Barang datang: stok bertambah setelah jumlahnya dipastikan pengguna.
+function catatBarangDatang(state, daftar) {
+  const isi = daftar.filter((x) => x.jumlah > 0);
+  if (!isi.length) return;
+  const id = idBaru();
+  const waktu = new Date().toISOString();
+  gantiPerubahan(state, id, isi.map((x) => ({ catatan: id, barang: x.barang, jenis: L("Barang datang", "Delivered"), ubah: x.jumlah, waktu })));
+  const ringkas = isi.map((x) => `${DATA.barang[x.barang].nama} +${x.jumlah} ${DATA.barang[x.barang].satuan}`).join(", ");
+  // Uangnya ikut masuk laporan, memakai harga yang tertulis di daftar barang.
+  const baris = isi.map((x) => {
+    const b = DATA.barang[x.barang];
+    return { barang: b.id, nama: b.nama, jenis: "purchase", jumlah: x.jumlah, satuan: b.satuan, hargaSatuan: b.harga, total: Math.round(b.harga * x.jumlah) };
+  });
+  simpanCatatanBaru(state, { id, ringkas, teks: L("Belanja datang", "Purchase arrived"), tanggal: waktu, hari: hariLokal(), asal: "belanja", baris, masuk: 0, keluar: baris.reduce((t, b) => t + b.total, 0) });
+  catatJejak(state, "tambah_stok", ringkas, true);
+}
+
+function bukaDialogYakin(judul, isi, tulisanYa, aksi) {
+  const d = pastikanDialog("dialog-yakin", judul);
+  d.querySelector("h2").textContent = judul;
+  const pesan = buat("p", "pesan-inline error");
+  pesan.setAttribute("role", "alert");
+  pesan.hidden = true;
+  const baris = buat("div", "tombol-baris");
+  const tidak = buat("button", "tombol netral", L("Batal", "Cancel"));
+  tidak.type = "button";
+  tidak.onclick = () => d.close();
+  const ya = buat("button", "tombol utama", tulisanYa);
+  ya.type = "button";
+  ya.onclick = () => {
+    const masalah = aksi();
+    if (masalah) { pesan.textContent = masalah; pesan.hidden = false; } else d.close();
+  };
+  baris.append(tidak, ya);
+  ambil("dialog-yakin-isi").replaceChildren(...isi, pesan, baris);
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+}
+
+// ---------- Yang perlu diurus hari ini (F35) ----------
+// Urutannya: yang paling cepat merugikan lebih dulu. Paling banyak tiga urusan.
+function urusanHariIni(state) {
+  const semua = [];
+  const { hariIni, tagihan, tanda } = DATA.kalender;
+
+  if (PAKAI_TAWARAN) {
+    if (!state.tawaran || state.tawaran.pilihan === null) {
+      const { berat, daftar } = state.tawaran || DATA.tawaran;
+      const nilai = daftar.map((t) => uangBersih(t, berat));
+      const urut = [...nilai].sort((a, b) => b - a);
+      if (urut[0] > urut[1]) {
+        const juara = daftar[nilai.indexOf(urut[0])];
+        semua.push({
+          kode: "tawaran", ikon: "tawaran", link: "tawaran.html", aksi: L("Bandingkan", "See offers"),
+          judul: L(`${juara.nama} lebih untung ${rupiah(urut[0] - urut[1])}`, `${juara.nama} pays ${rupiah(urut[0] - urut[1])} more`),
+          kenapa: daftar.map((t, i) => [t.nama, rupiah(nilai[i])]),
+        });
+      }
+    }
+  } else if (!state.rencana) {
+    const hampir = DATA.barang
+      .map((b) => ({ b, sisa: hitungSisaHari(b.stok, b.lakuPerHari) }))
+      .filter((x) => x.sisa !== null && x.sisa <= 2);
+    if (hampir.length) {
+      const hari = Math.min(...hampir.map((x) => x.sisa));
+      const duluan = hampir.filter((x) => x.sisa === hari); // judul hanya menyebut yang habisnya paling cepat
+      const daftarNama = duluan.map((x, i) => (i ? x.b.nama.toLowerCase() : x.b.nama));
+      const nama = daftarNama.length > 1 ? daftarNama.slice(0, -1).join(", ") + L(" dan ", " and ") + daftarNama.at(-1) : daftarNama[0];
+      semua.push({
+        kode: "stok", ikon: "belanja", link: "saran.html", aksi: L("Lihat saran", "See plan"),
+        judul: hari > 0 ? L(`${nama} habis ${hari} hari lagi`, `${nama} will run out in ${hari} day${hari === 1 ? "" : "s"}`) : duluan.every((x) => x.b.stok <= 0) ? L(`${nama} sudah habis`, `${nama} ran out`) : L(`${nama} habis hari ini`, `${nama} will run out today`),
+        kenapa: hampir.map((x) => [x.b.nama, L(`sisa ${angka(x.b.stok)}, ${DATA.kataPakai} ${x.b.lakuPerHari} per hari`, `${angka(x.b.stok)} left, ${DATA.kataPakai} ${x.b.lakuPerHari} per day`)]),
+      });
+    }
+  }
+
+  if (state.rencana && state.rencana.status === "setuju" && state.rencana.tanggal && state.rencana.tanggal < hariLokal()) semua.push({
+    kode: "datang", ikon: "belanja", link: "saran.html", aksi: L("Cek barang", "Check it"),
+    judul: L("Belanjaanmu sudah datang?", "Has your order arrived?"),
+    kenapa: [[L("Disetujui", "Approved"), tglPendek(state.rencana.tanggal)], [L("Total", "Total"), rupiah(state.rencana.total)]],
+  });
+
+  // Janji dari halaman Langganan yang dibuat sebelum hari ini dan belum dicek (F28).
+  const j = muatLangganan(state).janji.filter((x) => x.tanggal < hariLokal()).sort((x, y) => x.tanggal.localeCompare(y.tanggal))[0];
+  if (j) semua.push({
+    kode: "janji", ikon: "janji", link: "langganan.html", aksi: L("Cek janji", "Check it"),
+    judul: L(`${j.nama} menepati janji?`, `Did ${j.nama} keep the promise?`),
+    kenapa: [[L("Tanggal janji", "Promise date"), tglPendek(j.tanggal)], [L("Yang dijanjikan", "Promised"), rupiah(j.janji)]],
+  });
+
+  const tempo = Object.keys(tanda).find((t) => tanda[t] === "jatuh-tempo" && t >= hariIni);
+  if (tempo) {
+    const hari = Math.round((new Date(tempo + "T00:00:00") - new Date(hariIni + "T00:00:00")) / 86400000);
+    if (hari <= 7) semua.push({
+      kode: "tagihan", ikon: "tagihan", link: "kalender.html", aksi: L("Buka kalender", "Open calendar"),
+      judul: hari ? L(`${tagihan.nama} ${hari} hari lagi`, `${tagihan.nama} in ${hari} days`) : L(`${tagihan.nama} hari ini`, `${tagihan.nama} today`),
+      kenapa: [[L("Jatuh tempo", "Due"), tagihan.tanggal], [L("Jumlah", "Amount"), rupiah(tagihan.jumlah)]],
+    });
+  }
+
+  if (!state.jawabanKosong) semua.push({
+    kode: "kosong", ikon: "kosong", link: "laporan.html", aksi: L("Buka laporan", "Open report"),
+    judul: DATA.laporan.kosong.judul,
+    kenapa: [[L("Akibatnya", "Effect"), L("laporannya belum lengkap", "the report is incomplete")]],
+  });
+  return semua;
+}
+
+function pasangUrusan(state) {
+  const semua = urusanHariIni(state);
+  const ditunda = () => (state.ditunda && state.ditunda.tanggal === hariLokal() ? state.ditunda.kode : []);
+
+  if (!state.riwayat.some((r) => r.alat === "cek_harian" && new Date(r.waktu).toDateString() === new Date().toDateString())) {
+    catatJejak(state, "cek_harian", L(`Memeriksa stok, janji, tagihan, dan hari kosong. ${semua.length} hal ditemukan.`, `Checked stock, promises, bills and missing days. ${semua.length} found.`));
+  }
+
+  function gambar(fokus) {
+    const tampil = semua.filter((u) => !ditunda().includes(u.kode)).slice(0, 3);
+    const tempat = ambil("urusan");
+    if (!tampil.length) {
+      const p = buat("p", "pesan-inline sukses", semua.length ? L("Sisanya ditunda sampai besok.", "The rest can wait until tomorrow.") : L("Semua sudah beres hari ini.", "All done for today."));
+      tempat.replaceChildren(p);
+      if (semua.length) {
+        const lagi = buat("button", "tautan-samar", L("Tampilkan lagi", "Show again"));
+        lagi.type = "button";
+        lagi.onclick = () => { state.ditunda = null; simpanState(state); gambar(true); };
+        tempat.append(lagi);
+      }
+      if (fokus) tempat.querySelector("button")?.focus();
+      return;
+    }
+    const u = tampil[0];
+    const kartu = buat("div", "bidang urusan");
+    const img = buat("img");
+    img.src = `gambar/ikon-${u.ikon}.svg`;
+    img.alt = "";
+    const teks = buat("div", "susun-rapat");
+    teks.append(buat("div", "nama", u.judul), kotakKenapa(u.kenapa, u.judul));
+    const tombol = buat("div", "tombol-baris");
+    const nanti = buat("button", "tombol netral", L("Nanti", "Later"));
+    nanti.type = "button";
+    nanti.onclick = () => {
+      state.ditunda = { tanggal: hariLokal(), kode: [...ditunda(), u.kode] };
+      simpanState(state);
+      gambar(true);
+    };
+    const buka = buat("a", "tombol", u.aksi);
+    buka.href = u.link;
+    tombol.append(nanti, buka);
+    kartu.append(img, teks, tombol);
+    tempat.replaceChildren(kartu);
+    if (tampil.length > 1) tempat.append(buat("p", "samar", L(`Masih ada ${tampil.length - 1} lagi setelah ini.`, `${tampil.length - 1} more after this.`)));
+    if (fokus) buka.focus();
+  }
+  gambar();
+}
+
+// ---------- Catat dengan suara (F17) ----------
+// Memakai pengubah suara bawaan browser. Hasilnya tetap teks biasa yang harus diperiksa.
+function pasangSuara(state) {
+  const Pengenal = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const tombol = ambil("bicara");
+  const tulisan = ambil("tulisan-bicara");
+  const kotak = ambil("catatan");
+  let aktif = null;
+
+  const beri = (teks, kelas = "") => {
+    const p = ambil("pesan");
+    p.className = "pesan-inline " + kelas;
+    p.textContent = teks;
+    p.hidden = false;
+  };
+  const selesai = () => {
+    aktif = null;
+    tombol.classList.remove("merekam");
+    tulisan.textContent = L("Bicara", "Speak");
+  };
+
+  tombol.onclick = () => {
+    if (aktif) { aktif.stop(); return; }
+    if (!Pengenal) {
+      beri(L("Browser ini belum bisa mendengar suara. Pakai tombol mikrofon di papan ketik HP kamu.", "This browser cannot listen yet. Use the microphone key on your keyboard."));
+      kotak.focus();
+      return;
+    }
+    const awal = kotak.value.trim() === DATA.contohCatatan ? "" : kotak.value.trim();
+    let gagal = false;
+    let dapat = false;
+    const p = new Pengenal();
+    p.lang = BAHASA === "en" ? "en-US" : "id-ID";
+    p.continuous = true;
+    p.interimResults = true;
+    p.onresult = (e) => {
+      const ucapan = [...e.results].map((x) => x[0].transcript.trim()).join(" ").trim();
+      if (!ucapan) return;
+      dapat = true;
+      kotak.value = awal ? `${awal}, ${ucapan}` : ucapan;
+      state.drafCatatan = kotak.value;
+      simpanState(state);
+    };
+    p.onerror = (e) => {
+      if (e.error === "aborted") return;
+      gagal = true;
+      beri({
+        "not-allowed": L("Mikrofon belum diizinkan. Izinkan dulu di browser, atau ketik saja.", "The microphone is not allowed yet. Allow it in the browser, or type instead."),
+        "no-speech": L("Suaranya belum terdengar. Coba lagi lebih dekat.", "No voice heard. Try again, a little closer."),
+        network: L("Butuh internet untuk mendengar suara. Ketik dulu, ya.", "Listening needs internet. Please type for now."),
+      }[e.error] || L("Suaranya belum terbaca. Coba lagi, atau ketik saja.", "Could not catch that. Try again, or type instead."), "error");
+    };
+    p.onend = () => {
+      selesai();
+      if (gagal) return;
+      if (dapat) beri(L("Baca lagi tulisannya. Kalau sudah benar, tekan Lanjut.", "Read it again. If it looks right, press Continue."), "sukses");
+      else tampilkan("pesan", false);
+    };
+    try {
+      p.start();
+      aktif = p;
+      tombol.classList.add("merekam");
+      tulisan.textContent = L("Selesai", "Done");
+      beri(L("Silakan bicara. Suaramu diubah jadi tulisan oleh layanan bawaan browser.", "Go ahead. Your voice is turned into text by your browser's own service."));
+    } catch { selesai(); }
+  };
+  window.addEventListener("pagehide", () => { if (aktif) aktif.abort(); });
 }
 
 // ---------- 1. Catat ----------
@@ -261,6 +649,8 @@ function halamanCatat(state) {
     : DATA.sapaan[new Date().getDate() % DATA.sapaan.length];
   ambil("peringatan").textContent = DATA.peringatan || "";
   tampilkan("peringatan", !!DATA.peringatan);
+  pasangUrusan(state);
+  pasangSuara(state);
   ambil("judul-samping").textContent = PAKAI_TAWARAN ? DATA.judulBiaya : DATA.judulStok;
   ambil("link-samping").href = PAKAI_TAWARAN ? "tawaran.html" : "saran.html";
   ambil("link-samping").textContent = PAKAI_TAWARAN ? L("Bandingkan tawaran pembeli →", "Compare buyer offers →") : L("Lihat saran belanja →", "See what to buy →");
@@ -285,36 +675,75 @@ function halamanCatat(state) {
       kiri.append(
         buat("div", "nama", b.nama),
         buat("div", "kecil tabular", sisa === null
-          ? L(`Sisa ${b.stok} ${b.satuan} · belum ${DATA.kataPakai}`, `${b.stok} ${b.satuan} left · not used yet`)
-          : L(`Sisa ${b.stok} ${b.satuan}`, `${b.stok} ${b.satuan} left`))
+          ? L(`Sisa ${angka(b.stok)} ${b.satuan} · belum ${DATA.kataPakai}`, `${angka(b.stok)} ${b.satuan} left · not used yet`)
+          : L(`Sisa ${angka(b.stok)} ${b.satuan}`, `${angka(b.stok)} ${b.satuan} left`))
       );
 
       let kelas = "status";
       let bentuk = "titik kotak";
-      let teks = L(`${sisa} hari lagi`, `${sisa} days left`);
+      const hariLagi = sisa === 0 ? L("Habis hari ini", "Out today") : L(`${sisa} hari lagi`, sisa === 1 ? "1 day left" : `${sisa} days left`);
+      let teks = hariLagi;
       if (b.stok <= 0) { kelas = "status bahaya"; bentuk = "titik"; teks = L("Habis", "Out"); }
       else if (sisa === null) { kelas = "status netral"; bentuk = "titik kotak"; teks = L("Baru", "New"); }
-      else if (sisa <= 2) { kelas = "status oranye"; bentuk = "titik"; teks = L(`${sisa} hari lagi`, `${sisa} days left`); }
-      else if (sisa <= 4) { kelas = "status kuning"; bentuk = "titik segitiga"; teks = L(`${sisa} hari lagi`, `${sisa} days left`); }
+      else if (sisa <= 2) { kelas = "status oranye"; bentuk = "titik"; teks = hariLagi; }
+      else if (sisa <= 4) { kelas = "status kuning"; bentuk = "titik segitiga"; teks = hariLagi; }
 
       const badge = buat("span", kelas);
       const t = buat("span", bentuk);
       t.setAttribute("aria-hidden", "true");
       badge.append(t, document.createTextNode(teks));
       li.append(kiri, badge);
+      if (b.langkah && b.langkah.length) {
+        li.append(kotakKenapa([
+          [L("Stok awal", "Starting stock"), angka(b.stokAwal)],
+          ...b.langkah.slice(-5).map((p) => [`${JENIS[p.jenis] || p.jenis}, ${waktuCatatan(p.waktu)}`, p.ubah === undefined ? `= ${angka(p.jadi)}` : bertanda(p.ubah)]),
+          [L("Sekarang", "Now"), `${angka(b.stok)} ${b.satuan}`],
+        ], b.nama, L("Lihat perubahan", "See changes")));
+      }
       return li;
     }));
   }
 
-  // Tampilkan "Baru dicatat" hanya bila sudah ada catatan 
-  const blokAktivitas = ambil("blok-aktivitas");
-  const daftarAktivitas = ambil("aktivitas-sesi");
-  if (blokAktivitas && daftarAktivitas && state.catatanTersimpan.length) {
-    blokAktivitas.hidden = false;
-    daftarAktivitas.replaceChildren(...state.catatanTersimpan.map((c) => {
+  if (!PAKAI_TAWARAN) {
+    tampilkan("tambah-barang-catat", true);
+    ambil("tambah-barang-catat").onclick = () => bukaBarang(state, null, () => location.reload());
+  }
+
+  // Tampilkan "Baru dicatat" hanya bila sudah ada catatan
+  if (state.catatanTersimpan.length) {
+    ambil("blok-aktivitas").hidden = false;
+    ambil("aktivitas-sesi").replaceChildren(...state.catatanTersimpan.slice(0, CATATAN_TAMPIL).map((c) => {
       const li = buat("li", "baris");
       const kiri = buat("div", "susun-rapat");
-      kiri.append(buat("div", "nama", c.ringkas), buat("div", "samar tabular", c.waktu));
+      kiri.append(buat("div", "nama", c.ringkas), buat("div", "samar tabular", c.hari && c.hari !== hariLokal(new Date(c.tanggal)) ? L(`Untuk ${tglPendek(c.hari)}`, `For ${tglPendek(c.hari)}`) : waktuCatatan(c.tanggal)));
+      if (c.id) {
+        const aksi = buat("div", "tautan-baris");
+        if (c.baris && c.asal !== "belanja") {
+          const perbaiki = buat("a", "tautan-samar", L("Perbaiki", "Fix"));
+          const alamat = new URLSearchParams(location.search);
+          alamat.set("ubah", c.id);
+          perbaiki.href = "periksa.html?" + alamat;
+          perbaiki.setAttribute("aria-label", L("Perbaiki ", "Fix ") + c.ringkas);
+          aksi.append(perbaiki);
+        }
+        const batal = buat("button", "tautan-samar", L("Batalkan", "Undo"));
+        batal.type = "button";
+        batal.setAttribute("aria-label", L("Batalkan ", "Undo ") + c.ringkas);
+        batal.onclick = () => bukaDialogYakin(
+          L("Batalkan catatan ini?", "Undo this record?"),
+          [buat("p", "", c.ringkas), buat("p", "kecil", DATA.barang ? L("Stoknya dikembalikan seperti sebelum catatan ini.", "Stock goes back to what it was without this record.") : L("Catatan ini dihapus dari daftar.", "This record is removed from the list."))],
+          L("Ya, batalkan", "Yes, undo"),
+          () => {
+            const minus = DATA.barang && gantiPerubahan(state, c.id, []);
+            if (minus) return L(`Belum bisa dibatalkan, stok ${DATA.barang[minus.barang].nama.toLowerCase()} jadi minus. Batalkan dulu catatan yang lebih baru.`, `Cannot undo yet, ${DATA.barang[minus.barang].nama.toLowerCase()} would go below zero. Undo the newer record first.`);
+            state.catatanTersimpan = state.catatanTersimpan.filter((x) => x.id !== c.id);
+            catatJejak(state, "batal_catatan", c.ringkas, true);
+            location.reload();
+          }
+        );
+        aksi.append(batal);
+        kiri.append(aksi);
+      }
       li.append(kiri, buat("span", "status netral", NAMA_ASAL[c.asal]));
       return li;
     }));
@@ -338,7 +767,7 @@ function halamanCatat(state) {
       return;
     }
     state.drafCatatan = isi === DATA.contohCatatan ? null : isi;
-    catatJejak(state, "baca_catatan", L(`Menyiapkan draf dari ketikan: "${isi.slice(0, 60)}${isi.length > 60 ? "…" : ""}"`, `Prepared a draft from: "${isi.slice(0, 60)}${isi.length > 60 ? "…" : ""}"`));
+    simpanState(state);
   });
 
   const dlgFoto = ambil("dialog-foto");
@@ -348,143 +777,31 @@ function halamanCatat(state) {
     ambil("foto").onclick = () => dlgFoto.showModal();
   }
 
-  const inputFoto = ambil("input-foto");
-  if (inputFoto) {
-    let urlFoto = null;
-    inputFoto.onchange = () => {
-      const file = inputFoto.files && inputFoto.files[0];
-      const status = ambil("status-foto");
-      if (!file) return;
-      if (!file.type.startsWith("image/")) {
-        status.className = "pesan-inline error";
-        status.textContent = L("File harus berupa gambar (JPG, PNG, atau WebP).", "The file must be an image (JPG, PNG or WebP).");
-        status.hidden = false;
-        inputFoto.value = "";
-        return;
-      }
-      if (file.size > BATAS_FOTO_BYTE) {
-        status.className = "pesan-inline error";
-        status.textContent = L("Ukuran foto terlalu besar (maksimal 5 MB).", "The photo is too large (5 MB maximum).");
-        status.hidden = false;
-        inputFoto.value = "";
-        return;
-      }
-      if (urlFoto) URL.revokeObjectURL(urlFoto);
-      urlFoto = URL.createObjectURL(file);
-      const img = ambil("pratinjau-foto");
-      img.src = urlFoto;
-      img.hidden = false;
-      status.className = "pesan-inline";
-      status.textContent = L(`"${file.name}" dimuat lokal. Pembaca foto AI belum tersambung.`, `"${file.name}" opened on this device. AI photo reading is not connected yet.`);
-      status.hidden = false;
-    };
-  }
-
-}
-
-// ---------- 2. Periksa ----------
-function halamanPeriksa(state) {
-  const { baca, tanya } = DATA.periksa;
-
-  // Contoh tampilan menunggu. Nanti lamanya mengikuti jawaban AI yang sebenarnya.
-  ambil("gambar-tunggu").style.backgroundImage = `url("${gambarUsaha(USAHA)}")`;
-  setTimeout(() => {
-    tampilkan("tunggu", false);
-    tampilkan("isi-periksa", true);
-  }, 900);
-  const jumlah = Object.fromEntries(baca.map((b) => [b.kode, b.jumlah]));
-  let tersimpan = false;
-
-  ambil("dibaca").replaceChildren(...baca.map((b) => {
-    const li = buat("li", "baris");
-    const kiri = buat("div", "susun-rapat");
-    kiri.append(buat("div", "nama", b.nama), buat("div", "kecil", b.jenis));
-    const angka = buat("b", "", b.jumlah);
-    const geser = (n) => () => {
-      if (tersimpan) return;
-      jumlah[b.kode] = Math.min(BATAS_JUMLAH_WAJAR, Math.max(0, jumlah[b.kode] + n));
-      angka.textContent = jumlah[b.kode];
-    };
-    const pengatur = buat("div", "pengatur");
-    pengatur.append(tombolBulat("−", L("Kurangi ", "Decrease ") + b.nama, geser(-1)), angka, tombolBulat("+", L("Tambah ", "Increase ") + b.nama, geser(1)));
-    li.append(kiri, pengatur);
-    return li;
-  }));
-
-  const kotakAsli = ambil("teks-asli");
-  kotakAsli.textContent = state.drafCatatan ?? DATA.contohCatatan;
-
-  // Selama AI belum tersambung, hasil bacaan selalu contoh yang sama.
-  tampilkan("bukan-contoh", state.drafCatatan !== null);
-
-  const inputJawab = ambil("jawaban");
-  inputJawab.placeholder = L("Contoh: ", "Example: ") + tanya.contoh;
-  const PESAN_ISI = L(`Isi jumlah ${tanya.nama.toLowerCase()} dulu, baru bisa disimpan.`, `Enter the number for ${tanya.nama.toLowerCase()} before saving.`);
-  const pesan = ambil("pesan");
-  pesan.textContent = PESAN_ISI;
-  inputJawab.oninput = () => {
-    const raw = inputJawab.value.trim();
-    if (raw === "") {
-      pesan.className = "pesan-inline";
-      pesan.textContent = PESAN_ISI;
-    } else if (!/^\d+$/.test(raw) || Number(raw) > BATAS_JUMLAH_WAJAR) {
-      pesan.className = "pesan-inline error";
-      pesan.textContent = L(`Masukkan angka bulat antara 0 sampai ${BATAS_JUMLAH_WAJAR}.`, `Enter a whole number from 0 to ${BATAS_JUMLAH_WAJAR}.`);
-    } else {
-      pesan.className = "pesan-inline sukses";
-      pesan.textContent = L("Sudah lengkap. Tekan Simpan kalau angkanya benar.", "All filled in. Press Save if the numbers are right.");
-    }
-  };
-
-  ambil("simpan").onclick = () => {
-    if (tersimpan) return;
-    const raw = inputJawab.value.trim();
-    if (raw === "" || !/^\d+$/.test(raw) || Number(raw) > BATAS_JUMLAH_WAJAR) {
-      pesan.className = "pesan-inline error";
-      pesan.textContent = L(`Jumlah ${tanya.nama.toLowerCase()} harus angka bulat 0–${BATAS_JUMLAH_WAJAR}.`, `The number for ${tanya.nama.toLowerCase()} must be a whole number, 0–${BATAS_JUMLAH_WAJAR}.`);
-      inputJawab.focus();
-      return;
-    }
-
-    tersimpan = true;
-    ambil("simpan").disabled = true;
-    document.querySelectorAll("#dibaca button, #jawaban").forEach((el) => { el.disabled = true; });
-
-    const ringkas = [
-      ...baca.map((b) => {
-        const [aksi, satuan] = b.jenis.split(", ");
-        return `${b.nama} ${aksi.toLowerCase()} ${jumlah[b.kode]}${satuan ? " " + satuan : ""}`;
-      }),
-      `${tanya.nama} ${tanya.hasil} ${Number(raw)} ${tanya.satuan}`,
-    ].join(", ");
-    const waktu = new Date().toLocaleTimeString(LOKAL, { hour: "2-digit", minute: "2-digit" });
-    state.catatanTersimpan = [{ ringkas, waktu: L(`Hari ini · ${waktu}`, `Today · ${waktu}`), asal: "ketikan" }, ...state.catatanTersimpan].slice(0, 5);
-    catatJejak(state, "simpan_catatan", ringkas, true);
-
-    pesan.className = "pesan-inline sukses";
-    pesan.textContent = L("Sudah disimpan di HP atau laptop ini. Angka contoh belum berubah.", "Saved on this device. Sample numbers have not changed.");
-    ambil("lanjut").href = PAKAI_TAWARAN ? "tawaran.html" : "saran.html";
-    ambil("lanjut").textContent = PAKAI_TAWARAN ? L("Bandingkan tawaran", "Compare offers") : L("Lihat saran belanja", "See what to buy");
-    tampilkan("sebelum", false);
-    ambil("judul-selamat").textContent = L("Catatan sudah disimpan", "Record saved");
-    const hasil = [
-      ...baca.map((b) => [jumlah[b.kode], b.nama, b.jenis.split(", ")[0]]),
-      [`${Number(raw)} ${tanya.satuan}`, tanya.nama, tanya.hasil[0].toUpperCase() + tanya.hasil.slice(1)],
-    ];
-    ambil("hasil-catatan").replaceChildren(...hasil.map(([angka, namaBarang, ket]) => {
-      const li = buat("li");
-      li.append(buat("b", "", angka), buat("span", "", `${namaBarang} ${ket.toLowerCase()}`));
-      return li;
-    }));
-    ambil("selamat").showModal();
-  };
+  pasangFoto(state);
 }
 
 // ---------- 3. Saran belanja ----------
+const kebutuhan = (b) => (b.lakuPerHari > 0 ? Math.max(0, Math.ceil(b.lakuPerHari * HARI_BELANJA - b.stok)) : 0);
+
+// Yang paling cepat habis dibelikan dulu, totalnya tidak pernah melebihi uang (F5).
+function sesuaiUang(uang) {
+  const hasil = DATA.barang.map(() => 0);
+  let sisa = uang;
+  DATA.barang
+    .map((b, i) => ({ b, i, hari: hitungSisaHari(b.stok, b.lakuPerHari) ?? Infinity }))
+    .sort((x, y) => x.hari - y.hari)
+    .forEach(({ b, i }) => {
+      hasil[i] = Math.min(kebutuhan(b), Math.floor(sisa / b.harga));
+      sisa -= hasil[i] * b.harga;
+    });
+  return hasil;
+}
+
 function halamanSaran(state) {
   const jumlah = state.rencana && state.rencana.jumlah
-    ? [...state.rencana.jumlah]
-    : DATA.barang.map((b) => b.saran);
+    ? DATA.barang.map((_, i) => state.rencana.jumlah[i] || 0) // barang yang baru ditambah belum ada di rencana lama
+    : sesuaiUang(state.uang);
+  let diubahSendiri = false; // sekali pengguna mengubah jumlah, angkanya tidak ditimpa lagi
   let sedangUbah = false;
   let keputusan = state.rencana ? state.rencana.status : "";
   const PESAN_AWAL = L("Belum disimpan sebelum kamu menekan Setuju.", "Nothing is saved until you press Approve.");
@@ -503,6 +820,10 @@ function halamanSaran(state) {
       }
       ambil("pesan-uang").hidden = true;
       state.uang = Math.floor(val);
+      if (!diubahSendiri && keputusan !== "tolak") {
+        sesuaiUang(state.uang).forEach((n, i) => { jumlah[i] = n; });
+        pesanAwal();
+      }
       if (keputusan === "setuju") {
         keputusan = "";
         state.rencana = null;
@@ -513,6 +834,30 @@ function halamanSaran(state) {
       simpanState(state);
       gambar();
     });
+  }
+
+  const terbuka = new Set(); // "Kenapa?" yang sedang dibuka
+  function sesudahBarang(aksi, b) {
+    if (aksi === "tambah" && diubahSendiri) jumlah.push(kebutuhan(DATA.barang.at(-1)));
+    else { diubahSendiri = false; jumlah.splice(0, jumlah.length, ...sesuaiUang(state.uang)); }
+    terbuka.clear();
+    pesanAwal();
+    gambar();
+    if (aksi === "hapus") return;
+    const p = ambil("pesan");
+    if (!b.lakuPerHari) p.textContent = L(`${b.nama} sudah disimpan. Tekan Ubah untuk mengisi jumlah belinya.`, `${b.nama} is saved. Press Edit to set how many to buy.`);
+    ambil("barang").lastElementChild.scrollIntoView({ block: "center" });
+  }
+  ambil("tambah-barang").onclick = () => bukaBarang(state, null, sesudahBarang);
+
+  // Barang yang tidak kebagian uang tetap disebutkan.
+  function pesanAwal() {
+    const p = ambil("pesan");
+    const kurang = DATA.barang.filter((b, i) => jumlah[i] < kebutuhan(b));
+    p.className = "pesan-inline";
+    p.textContent = !DATA.barang.some((b) => kebutuhan(b) > 0) ? L(`Belum perlu belanja. Stoknya cukup untuk ${HARI_BELANJA} hari.`, `No need to buy yet. You have enough for ${HARI_BELANJA} days.`)
+      : kurang.length && !diubahSendiri ? L(`Uangnya belum cukup untuk semua. Yang kurang: ${kurang.map((b) => b.nama.toLowerCase()).join(", ")}.`, `The money does not cover everything. Still short: ${kurang.map((b) => b.nama.toLowerCase()).join(", ")}.`)
+      : PESAN_AWAL;
   }
 
   function gambar() {
@@ -526,7 +871,7 @@ function halamanSaran(state) {
       const kiri = buat("div", "susun-rapat");
       kiri.append(
         buat("div", "nama", b.nama),
-        buat("div", "kecil tabular", L(`Sisa ${b.stok} ${b.satuan} · ${DATA.kataPakai} ±${b.lakuPerHari}/hari`, `${b.stok} ${b.satuan} left · ${DATA.kataPakai} ±${b.lakuPerHari}/day`))
+        buat("div", "kecil tabular", L(`Sisa ${angka(b.stok)} ${b.satuan}`, `${angka(b.stok)} ${b.satuan} left`) + (b.lakuPerHari ? L(` · ${DATA.kataPakai} ±${b.lakuPerHari}/hari`, ` · ${DATA.kataPakai} ±${b.lakuPerHari}/day`) : ""))
       );
       atas.append(kiri, buat("span", "nama tabular", rupiah(b.harga * jumlah[i])));
 
@@ -535,8 +880,8 @@ function halamanSaran(state) {
       if (sedangUbah && !keputusan) {
         const geser = (n) => () => {
           jumlah[i] = Math.min(BATAS_JUMLAH_WAJAR, Math.max(0, jumlah[i] + n));
-          ambil("pesan").className = "pesan-inline";
-          ambil("pesan").textContent = PESAN_AWAL;
+          diubahSendiri = true;
+          pesanAwal();
           gambar();
           ambil("barang").children[i]?.querySelectorAll("button")[n < 0 ? 0 : 1]?.focus();
         };
@@ -548,9 +893,23 @@ function halamanSaran(state) {
         );
         bawah.append(pengatur);
       } else {
-        bawah.append(buat("span", "status", L(`Beli ${jumlah[i]} ${b.satuan}`, `Buy ${jumlah[i]} ${b.satuan}`)));
+        bawah.append(!jumlah[i] && !kebutuhan(b)
+          ? buat("span", "status netral", b.lakuPerHari ? L("Masih cukup", "Enough for now") : L("Belum tahu", "Not sure yet"))
+          : buat("span", "status", L(`Beli ${jumlah[i]} ${b.satuan}`, `Buy ${jumlah[i]} ${b.satuan}`)));
       }
+      const perlu = kebutuhan(b);
+      const kenapa = kotakKenapa([
+        [L("Sisa sekarang", "Left now"), `${angka(b.stok)} ${b.satuan}`],
+        [L(`${DATA.kataPakai[0].toUpperCase() + DATA.kataPakai.slice(1)} per hari`, `${DATA.kataPakai[0].toUpperCase() + DATA.kataPakai.slice(1)} per day`), `${b.lakuPerHari} ${b.satuan}`],
+        [L(`Butuh untuk ${HARI_BELANJA} hari`, `Needed for ${HARI_BELANJA} days`), `${angka(b.lakuPerHari * HARI_BELANJA)} ${b.satuan}`],
+        [L("Jadi perlu beli", "So you need"), `${perlu} ${b.satuan}`],
+        ...(jumlah[i] !== perlu ? [[diubahSendiri || keputusan ? L("Yang dipilih", "Chosen") : L("Cukup uangnya untuk", "Budget covers"), `${jumlah[i]} ${b.satuan}`]] : []),
+      ], b.nama);
+      kenapa.open = terbuka.has(i);
+      kenapa.ontoggle = () => { if (kenapa.open) terbuka.add(i); else terbuka.delete(i); };
       li.append(atas, bawah);
+      if (b.lakuPerHari) li.append(kenapa);
+      if (b.sendiri && !keputusan) li.append(tautanUbahBarang(state, i, sesudahBarang));
       return li;
     }));
 
@@ -565,6 +924,8 @@ function halamanSaran(state) {
     ambil("setuju").textContent = L(`Setuju ${rupiah(total)}`, `Approve ${rupiah(total)}`);
     tampilkan("memilih", !keputusan);
     tampilkan("selesai", !!keputusan);
+    tampilkan("tambah-barang", !keputusan);
+    tampilkan("datang", keputusan === "setuju");
   }
 
   function putuskan(hasil, pesan, kelas) {
@@ -574,7 +935,7 @@ function halamanSaran(state) {
     p.className = "pesan-inline " + (kelas || "");
     p.textContent = pesan;
     if (hasil === "setuju" || hasil === "tolak") {
-      state.rencana = { status: hasil, jumlah: [...jumlah], total: hitungTotal() };
+      state.rencana = { status: hasil, jumlah: [...jumlah], total: hitungTotal(), tanggal: hariLokal() };
       catatJejak(
         state,
         "simpan_rencana",
@@ -592,7 +953,30 @@ function halamanSaran(state) {
 
   ambil("ubah").onclick = () => { sedangUbah = !sedangUbah; gambar(); };
   ambil("tolak").onclick = () => putuskan("tolak", L("Saran ditolak. Tidak ada yang disimpan.", "Suggestion rejected. Nothing was saved."));
-  ambil("ulang").onclick = () => putuskan("", PESAN_AWAL);
+  ambil("ulang").onclick = () => { putuskan("", PESAN_AWAL); pesanAwal(); };
+  ambil("datang").onclick = () => {
+    const dipesan = DATA.barang.map((b, i) => ({ b, i })).filter(({ i }) => jumlah[i] > 0);
+    const kolom = dipesan.map(({ b, i }) => ({ i, ...isian(`${b.nama} (${b.satuan})`, jumlah[i], { maks: BATAS_JUMLAH_WAJAR }) }));
+    bukaDialogYakin(
+      L("Yang datang berapa?", "How many arrived?"),
+      [buat("p", "kecil", L("Betulkan kalau jumlahnya beda dari pesanan.", "Correct it if the amount differs from your order.")), ...kolom.map((k) => k.el)],
+      L("Tambah stok", "Add to stock"),
+      () => {
+        const hasil = kolom.map((k) => ({ barang: k.i, ...k.baca() }));
+        if (hasil.some((h) => !h.benar)) return PESAN_ANGKA;
+        if (!hasil.some((h) => h.nilai > 0)) return L("Isi minimal satu barang yang datang.", "Enter at least one item that arrived.");
+        state.rencana = null;
+        catatBarangDatang(state, hasil.map((h) => ({ barang: h.barang, jumlah: h.nilai })));
+        keputusan = "";
+        diubahSendiri = false;
+        sesuaiUang(state.uang).forEach((n, i) => { jumlah[i] = n; });
+        gambar();
+        const p = ambil("pesan");
+        p.className = "pesan-inline sukses";
+        p.textContent = L("Stok sudah bertambah. Kalau salah, bisa dibatalkan di halaman Catat.", "Stock updated. If something is wrong, you can undo it on the Record page.");
+      }
+    );
+  };
   ambil("setuju").onclick = () => {
     if (keputusan === "setuju") return;
     const total = hitungTotal();
@@ -610,7 +994,7 @@ function halamanSaran(state) {
         : L(`Uang belum cukup (kurang ${rupiah(total - state.uang)}). Kurangi jumlah barang dulu.`, `Not enough money (${rupiah(total - state.uang)} short). Reduce the items first.`);
       return;
     }
-    putuskan("setuju", L("Rencana belanja sudah disimpan di HP atau laptop ini.", "Purchase plan saved on this device."), "sukses");
+    putuskan("setuju", L("Rencana belanja sudah disimpan. Stok baru bertambah setelah barangnya datang.", "Purchase plan saved. Stock goes up once the goods arrive."), "sukses");
   };
 
   const p = ambil("pesan");
@@ -620,18 +1004,26 @@ function halamanSaran(state) {
     : keputusan === "tolak"
     ? L("Saran ditolak. Tidak ada yang disimpan.", "Suggestion rejected. Nothing was saved.")
     : PESAN_AWAL;
+  if (!keputusan) pesanAwal();
   gambar();
 }
 
 // ---------- 4. Laporan ----------
-function halamanLaporan(state) {
+function laporanContoh(state) {
   const { masuk, keluar, bukti, kosong } = DATA.laporan;
   const selisih = masuk - keluar;
   const terbesar = Math.max(masuk, keluar, 1);
 
   const elSelisih = ambil("selisih");
   elSelisih.textContent = rupiah(selisih);
-  if (selisih < 0) elSelisih.classList.add("minus");
+  elSelisih.classList.toggle("minus", selisih < 0);
+  tampilkan("kotak-kosong", true);
+  tampilkan("saring-bukti", true);
+  tampilkan("bagian-laku", false);
+  ambil("judul-laporan").textContent = DATA.laporan.judul;
+  ambil("ket-laporan").textContent = L("Data contoh. ", "Sample data. ") + DATA.laporan.ket;
+  ambil("judul-kosong").textContent = kosong.judul;
+  ambil("tutup").textContent = kosong.libur;
 
   ambil("masuk").textContent = rupiah(masuk);
   ambil("keluar").textContent = rupiah(keluar);
@@ -890,8 +1282,15 @@ function halamanTawaran(state) {
       hitung();
       ambil("balasan").focus();
     };
-    el.append(judul, kotak, bawah, pilih);
-    return { el, t, tanda, bersih, pilih };
+    // Ingatan dari halaman Langganan ikut tampil kalau pembelinya pernah dicatat (F29).
+    const dikenal = muatLangganan(state).tempat.find((x) => x.nama === t.nama);
+    const ingat = dikenal && pesanIngatan(dikenal);
+    const kotakIngat = buat("div", "ingatan");
+    if (ingat) kotakIngat.append(buat("span", "status " + ingat.kelas, ingat.label), buat("p", "kecil", ingat.isi));
+    kotakIngat.hidden = !ingat;
+    const tempatKenapa = buat("div");
+    el.append(judul, kotak, bawah, tempatKenapa, kotakIngat, pilih);
+    return { el, t, tanda, bersih, pilih, tempatKenapa };
   });
   ambil("daftar-tawaran").replaceChildren(...kartu.map((k) => k.el));
   pasangInput(ambil("berat"), isi.berat, 100000, (n) => { isi.berat = n; });
@@ -906,6 +1305,16 @@ function halamanTawaran(state) {
       k.bersih.classList.toggle("minus", !ada && nilai[i] < 0);
       k.tanda.hidden = ada || seri || nilai[i] !== terbesar || terbesar <= 0;
       k.pilih.disabled = ada;
+      const buka = !!k.tempatKenapa.querySelector("details[open]");
+      const kotor = Math.round(k.t.harga * isi.berat);
+      const kenapa = kotakKenapa([
+        [`${rupiah(k.t.harga)} × ${isi.berat} kg`, rupiah(kotor)],
+        [L(`Potongan ${k.t.potongan}%`, `Deduction ${k.t.potongan}%`), rupiah(-kotor * k.t.potongan / 100)],
+        [L("Ongkos", "Transport"), rupiah(-k.t.ongkos)],
+        [L("Uang yang diterima", "You receive"), rupiah(nilai[i])],
+      ], k.t.nama);
+      kenapa.open = buka;
+      k.tempatKenapa.replaceChildren(...(ada ? [] : [kenapa]));
       k.pilih.className = "tombol" + (isi.pilihan === i ? " sekunder" : "");
       k.pilih.textContent = (isi.pilihan === i ? L("Dipilih: ", "Chosen: ") : L("Pilih ", "Choose ")) + k.t.nama;
     });
@@ -941,26 +1350,60 @@ function halamanTawaran(state) {
       ambil("status-salin").textContent = L("Tulisannya sudah ditandai. Salin manual, ya.", "The text is selected. Please copy it manually.");
     }
   };
+
+  // Menyimpan janji pembeli yang dipilih, supaya bisa dicek setelah dibayar (F28).
+  ambil("simpan-janji").onclick = () => {
+    const t = isi.pilihan === null ? null : isi.daftar[isi.pilihan];
+    if (!t || salah.size) return;
+    const data = muatLangganan(state);
+    let tempat = data.tempat.find((x) => x.nama === t.nama);
+    if (!tempat) {
+      tempat = { id: idBaru(), nama: t.nama, alamat: "", harga: {}, tanggalHarga: {}, catatan: [] };
+      data.tempat.push(tempat);
+    }
+    const janji = uangBersih(t, isi.berat);
+    const sama = data.janji.some((j) => j.tempat === tempat.id && j.janji === janji && j.jumlah === isi.berat && j.tanggal === hariLokal());
+    if (!sama) {
+      tempat.harga[0] = t.harga;
+      tempat.tanggalHarga[0] = hariLokal();
+      tempat.potongan = t.potongan;
+      tempat.ongkos = t.ongkos;
+      data.janji.unshift({ id: idBaru(), tempat: tempat.id, nama: t.nama, produk: 0, jumlah: isi.berat, harga: t.harga, janji, tanggal: hariLokal() });
+      catatJejak(state, "simpan_kesepakatan", L(`${t.nama}: ${hasil} ${isi.berat} kg, ${rupiah(janji)}.`, `${t.nama}: ${isi.berat} kg of ${hasil}, ${rupiah(janji)}.`), true);
+    }
+    location.href = "langganan.html" + location.search;
+  };
   hitung();
 }
 
 // ---------- 7. Riwayat ----------
 const NAMA_LANGKAH = {
-  baca_catatan: L("Tulisan dirapikan", "Text organised"),
+  baca_catatan: L("Tulisan dibaca", "Text read"),
   simpan_catatan: L("Catatan disimpan", "Record saved"),
   simpan_rencana: L("Keputusan belanja", "Purchase decision"),
   pilih_tawaran: L("Tawaran dipilih", "Offer chosen"),
   jawab_kosong: L("Hari kosong dijawab", "Missing day answered"),
+  perbaiki_catatan: L("Catatan diperbaiki", "Record fixed"),
+  batal_catatan: L("Catatan dibatalkan", "Record undone"),
+  tambah_stok: L("Barang datang", "Goods arrived"),
+  tambah_barang: L("Barang ditambahkan", "Item added"),
+  ubah_barang: L("Barang diubah", "Item edited"),
+  hapus_barang: L("Barang dihapus", "Item deleted"),
+  cek_harian: L("Urusan hari ini diperiksa", "Today's tasks checked"),
+  simpan_tempat: L("Data langganan diubah", "Regular updated"),
+  simpan_kesepakatan: L("Kesepakatan disimpan", "Deal saved"),
+  cek_janji: L("Janji dicek", "Promise checked"),
   simpan_pengingat: L("Keputusan pengingat", "Reminder decision"),
 };
 
 function halamanRiwayat(state) {
+  const CATATAN = ["simpan_catatan", "perbaiki_catatan", "batal_catatan", "tambah_stok"];
   let filter = "semua";
   const tanggal = (iso) => new Date(iso).toLocaleDateString(LOKAL, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
   function gambar() {
     const cocok = state.riwayat.filter((r) =>
-      filter === "semua" || (filter === "catatan" ? r.alat === "simpan_catatan" : r.izin && r.alat !== "simpan_catatan"));
+      filter === "semua" || (filter === "catatan" ? CATATAN.includes(r.alat) : r.izin && !CATATAN.includes(r.alat)));
     if (!cocok.length) {
       ambil("isi-riwayat").replaceChildren(buat("p", "daftar-kosong", L("Belum ada riwayat di sini. Coba buat catatan dulu.", "No history here yet. Try making a record first.")));
       return;
@@ -979,7 +1422,8 @@ function halamanRiwayat(state) {
         const kiri = buat("div", "susun-rapat");
         const jam = new Date(r.waktu).toLocaleTimeString(LOKAL, { hour: "2-digit", minute: "2-digit" });
         kiri.append(buat("div", "nama", NAMA_LANGKAH[r.alat] || r.alat), buat("div", "kecil", r.detail), buat("div", "samar tabular", jam));
-        li.append(kiri, buat("span", "status " + (r.izin ? "oranye" : ""), r.izin ? L("Keputusanmu", "Your decision") : L("Langkah AI", "AI step")));
+        if (r.hitungan && r.hitungan.length) kiri.append(kotakKenapa(r.hitungan, r.detail, L("Lihat hitungan", "See the maths")));
+        li.append(kiri, buat("span", "status " + (r.izin ? "oranye" : ""), r.izin ? L("Keputusanmu", "Your decision") : L("Otomatis", "Automatic")));
         return li;
       }));
       bagian.append(buat("h2", "", t), ul);
@@ -1017,6 +1461,11 @@ function halamanMulai() {
       if (simpanBahasa(btn.dataset.bahasa)) location.href = "mulai.html";
       else location.href = "mulai.html?bahasa=" + btn.dataset.bahasa;
     };
+  });
+  document.querySelectorAll("[data-tema-pilih]").forEach((btn, _, semua) => {
+    const tandai = () => semua.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.temaPilih === temaSekarang())));
+    btn.onclick = () => { pasangTema(btn.dataset.temaPilih); tandai(); };
+    tandai();
   });
   ambil("sapaan").textContent = sapaanWaktu(profil && profil.nama);
   ambil("panggilan").value = (profil && profil.nama) || "";
@@ -1059,6 +1508,7 @@ const HALAMAN = {
   laporan: halamanLaporan,
   kalender: halamanKalender,
   riwayat: halamanRiwayat,
+  langganan: halamanLangganan,
 };
 
 const nama = document.body.dataset.halaman;
@@ -1075,5 +1525,21 @@ if (nama === "mulai") {
 } else {
   isiTulisan();
   pasangKerangka(nama === "periksa" ? "catat" : nama);
-  HALAMAN[nama](muatState());
+  bukaHalaman();
+}
+
+async function bukaHalaman() {
+  const state = muatState();
+  await sambung(state);
+  if (DATA.barang) DATA.barang.push(...state.barangBaru.map((b) => ({ ...b })));
+  segarkanStok(state);
+  segarkanHarga(state);
+  if (hubungan.perluKirim) kirimState(state);
+  try {
+    const pesan = sessionStorage.getItem(KUNCI_PESAN);
+    if (pesan) document.querySelector("main").prepend(buat("p", "pesan-inline", pesan));
+    sessionStorage.removeItem(KUNCI_PESAN);
+  } catch {}
+  document.body.classList.remove("memuat");
+  HALAMAN[nama](state);
 }

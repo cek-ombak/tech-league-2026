@@ -6,6 +6,7 @@
   <title data-en="What to buy">Saran belanja</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <script src="tema.js"></script>
 </head>
 <body data-halaman="saran">
 <div class="aplikasi">
@@ -29,6 +30,8 @@
         </div>
 
         <ul class="daftar" id="barang"></ul>
+        <button type="button" class="tombol" id="tambah-barang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-en="Add an item">Tambah barang</span></button>
+        <a class="link-biru" href="langganan.html" data-en="Compare where to buy →">Bandingkan tempat belanja →</a>
       </div>
 
       <aside class="kolom">
@@ -51,8 +54,9 @@
           <button type="button" class="tombol utama" id="setuju">Setuju</button>
         </div>
         <div id="selesai" class="tombol-baris" hidden>
+          <button type="button" class="tombol utama" id="datang" data-en="It has arrived">Barangnya sudah datang</button>
           <button type="button" class="tombol" id="ulang" data-en="Change again">Ubah lagi</button>
-          <a class="tombol utama" href="kalender.html" data-en="Open calendar">Buka kalender</a>
+          <a class="tombol" href="kalender.html" data-en="Open calendar">Buka kalender</a>
         </div>
       </aside>
     </div>
@@ -62,6 +66,10 @@
 </div>
 <script src="bahasa.js"></script>
 <script src="data-contoh.js"></script>
+<script src="dasar.js"></script>
+<script src="sambungan.js"></script>
+<script src="langganan.js"></script>
+<script src="periksa.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -6,6 +6,7 @@
   <title data-en="Report">Laporan</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <script src="tema.js"></script>
 </head>
 <body data-halaman="laporan">
 <div class="aplikasi">
@@ -13,9 +14,14 @@
 
   <main>
     <div class="tajuk">
-      <h1 data-isi="laporan.judul"></h1>
-      <p class="sub" data-isi="laporan.ket"></p>
+      <h1 id="judul-laporan"></h1>
+      <p class="sub" id="ket-laporan"></p>
     </div>
+    <div class="saringan" role="group" aria-label="Pilih laporan" data-en-label="Choose report">
+      <button type="button" data-laporan="asli" data-en="My records">Catatanku</button>
+      <button type="button" data-laporan="contoh" data-en="Sample">Contoh</button>
+    </div>
+    <p class="pesan-inline" id="pesan-laporan" role="status" hidden></p>
 
     <div class="dua-kolom">
       <div class="kolom">
@@ -35,13 +41,13 @@
           </div>
         </div>
 
-        <div class="bidang tanya susun">
+        <div class="bidang tanya susun" id="kotak-kosong">
           <div class="susun-rapat">
-            <div class="nama" data-isi="laporan.kosong.judul"></div>
+            <div class="nama" id="judul-kosong"></div>
             <div class="kecil" id="tanya" role="status"></div>
           </div>
           <div class="tombol-baris" id="pilihan">
-            <button type="button" class="tombol" id="tutup" data-isi="laporan.kosong.libur"></button>
+            <button type="button" class="tombol" id="tutup"></button>
             <button type="button" class="tombol" id="lupa" data-en="Forgot to record">Lupa mencatat</button>
           </div>
           <button type="button" class="tombol" id="ganti" hidden data-en="Change answer">Ganti jawaban</button>
@@ -49,14 +55,19 @@
       </div>
 
       <aside class="kolom">
+        <section class="susun" id="bagian-laku" hidden>
+          <h2 data-en="Best sellers">Paling laku</h2>
+          <ul class="daftar" id="paling-laku"></ul>
+        </section>
         <section class="susun">
           <h2 data-en="Evidence">Bukti catatan</h2>
-          <div class="tabs-garis" role="group" aria-label="Saring bukti" data-en-label="Filter evidence">
+          <div class="tabs-garis" id="saring-bukti" role="group" aria-label="Saring bukti" data-en-label="Filter evidence">
             <button type="button" class="aktif" data-filter="semua" data-en="All">Semua</button>
             <button type="button" data-filter="foto" data-en="Receipt photo">Foto nota</button>
             <button type="button" data-filter="ketikan" data-en="Typed">Ketikan</button>
           </div>
           <ul class="daftar" id="bukti"></ul>
+          <button type="button" class="tombol" id="cetak" data-en="Print or save as PDF">Cetak atau simpan PDF</button>
         </section>
       </aside>
     </div>
@@ -66,6 +77,10 @@
 </div>
 <script src="bahasa.js"></script>
 <script src="data-contoh.js"></script>
+<script src="dasar.js"></script>
+<script src="sambungan.js"></script>
+<script src="langganan.js"></script>
+<script src="periksa.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

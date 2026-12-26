@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-en="Regulars">Langganan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="tema.js"></script>
+</head>
+<body data-halaman="langganan">
+<div class="aplikasi">
+  <header class="topbar" id="topbar"></header>
+
+  <main>
+    <div class="tajuk">
+      <h1 data-en="Regulars">Langganan</h1>
+      <p class="sub" id="ket-langganan"></p>
+    </div>
+
+    <div class="dua-kolom">
+      <div class="kolom">
+        <section class="susun" id="blok-janji" hidden aria-labelledby="judul-janji">
+          <h2 id="judul-janji" data-en="Promises to check">Janji yang perlu dicek</h2>
+          <ul class="daftar-kartu" id="daftar-janji"></ul>
+        </section>
+
+        <section class="susun" aria-labelledby="judul-tempat">
+          <h2 id="judul-tempat"></h2>
+          <div class="kolom rapat" id="daftar-tempat"></div>
+        </section>
+      </div>
+
+      <aside class="kolom" id="hitung-langganan">
+        <div class="bidang susun">
+          <label class="isian-dialog"><span data-en="Item">Barang</span><select id="produk"></select></label>
+          <label class="isian-dialog"><span id="label-jumlah"></span><input id="jumlah" type="number" min="1" max="100000" step="any" inputmode="decimal"></label>
+        </div>
+        <button type="button" class="tombol" id="tambah-tempat"></button>
+        <p class="samar" data-en="Names, prices and records here are sample data until you change them. Prices come from your own records, not from the internet.">Nama, harga, dan catatan di sini data contoh sampai kamu ubah. Harganya dari catatanmu sendiri, bukan dari internet.</p>
+      </aside>
+    </div>
+  </main>
+
+  <nav id="menu" aria-label="Menu utama" data-en-label="Main menu"></nav>
+</div>
+<script src="bahasa.js"></script>
+<script src="data-contoh.js"></script>
+<script src="dasar.js"></script>
+<script src="sambungan.js"></script>
+<script src="langganan.js"></script>
+<script src="periksa.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
