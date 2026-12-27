@@ -105,7 +105,7 @@ Status: `Draf`, `Belum`, `Prototipe tampilan`, `Dikerjakan`, `Dites`, `Selesai`.
 | **F28** | **Janji vs Kenyataan** (pembeda) | Prototipe tampilan | Gio |
 | **F29** | **Ingatan pembeli dan pemasok** (pembeda) | Prototipe tampilan | Gio |
 | **F30** | **Peta Langganan** (pembeda) | Prototipe tampilan | Gio |
-| F31 | Harga kemarin | Draf | [ISI] |
+| F31 | Harga kemarin | Dites | Gio dan backend |
 | F32 | Bukti deal | Draf | [ISI] |
 | F33 | Latihan nawar | Draf | [ISI] |
 | F35 | Yang perlu diurus hari ini | Prototipe tampilan | Gio |
@@ -348,7 +348,7 @@ Memakai pengubah suara bawaan browser, jadi suara bisa diproses layanan milik pe
 
 ### F37. Mode gelap
 
-Tombol bulan atau matahari ada di kanan atas, dan pilihannya juga ada di halaman Profil. Awalnya selalu terang. Pilihan disimpan di HP atau laptop itu saja. Semua warna diatur di bagian atas `style.css`, jadi warna baru jangan ditulis langsung di tempat lain.
+Otomatis ikut pengaturan HP atau laptop, jadi tidak ada tombolnya di halaman utama. Kalau mau dikunci terang atau gelap, pilihannya ada di bagian bawah halaman Profil dan disimpan di browser itu saja. Semua warna diatur di bagian atas `style.css`, jadi warna baru jangan ditulis langsung di tempat lain.
 
 ### F38. Tambah barang sendiri
 
@@ -361,7 +361,7 @@ Selesai kalau:
 
 ### F31 sampai F34
 
-- **F31 Harga kemarin:** membandingkan harga sekarang dengan catatan sebelumnya, misalnya "Bulan lalu di sini Rp2.700, sekarang naik Rp100."
+- **F31 Harga kemarin (sudah jadi):** di halaman Periksa, harga beli dibandingkan dengan catatan sebelumnya, misalnya "26 Des beli Rp2.000 per butir, sekarang naik Rp100". Kalau belum pernah dibeli, tidak ada yang ditampilkan.
 - **F32 Bukti deal:** kesepakatan menjadi satu gambar yang bisa dikirim ke WhatsApp oleh pengguna.
 - **F33 Latihan nawar:** AI berperan sebagai pembeli yang menawar rendah. Kode menghitung harga terendah supaya tidak rugi.
 - **F34 Rute sekali jalan:** urutan tempat yang sebaiknya didatangi lebih dulu. Setelah lomba.
