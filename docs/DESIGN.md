@@ -77,7 +77,7 @@ Diatur di bagian atas `frontend/style.css`.
 | Yang perlu diurus, uang di laporan | `#123B3D` hijau tua ke `#5A6843` zaitun |
 | Tombol langkah berikutnya | `#EBE28E` kuning lembut |
 | Pilihan yang aktif | `#FBFBE3` krem |
-| Label | `#C6EBAE` hijau muda, `#EBE28E` kuning, `#FFCB94` oranye muda |
+| Label | `#C6EBAE` hijau muda, `#EBE28E` kuning, `#FFCB94` oranye muda, `#FFB4AB` merah muda, `#34403F` abu |
 | Tulisan | `#F4F7F2` |
 
 Gambar suasana versi malam ada di `frontend/gambar/malam/`.

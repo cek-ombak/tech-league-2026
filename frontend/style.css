@@ -1101,6 +1101,8 @@ main .daftar > li:last-child { border-bottom: 0; }
 [data-tema="gelap"] .status { background: #C6EBAE; color: #17321F; }
 [data-tema="gelap"] .status.oranye { background: #FFCB94; color: #43260A; }
 [data-tema="gelap"] .status.kuning { background: #EBE28E; color: #33300F; }
+[data-tema="gelap"] .status.bahaya { background: #FFB4AB; color: #4A0E0A; }
+[data-tema="gelap"] .status.netral { background: #34403F; color: #DCE4E1; }
 [data-tema="gelap"] .bulat.hari-ini > span:first-child,
 [data-tema="gelap"] .tanggal.hari-ini > span:first-child,
 [data-tema="gelap"] .saringan button[aria-pressed="true"],
