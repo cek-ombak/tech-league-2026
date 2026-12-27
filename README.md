@@ -17,6 +17,7 @@ Membantu usaha kecil dan pekerjaan sehari-hari mencatat dengan bahasa sehari-har
 - Stok, uang, dan satuan seperti dus dan renceng dihitung kode, bukan AI
 - Utang pelanggan: "Bu Ani ngutang kopi 2" mengurangi stok, tetapi baru dihitung uang masuk setelah dibayar
 - Peringatan kalau catatan atau nota yang sama tersimpan dua kali, dan perbandingan dengan harga beli terakhir
+- Tanya catatanmu: "minggu ini yang paling laku apa?" dijawab dari catatan sendiri, lengkap dengan buktinya
 - Kalender per bulan dengan jadwal dan tagihan sendiri
 - Laporan per bulan dari catatan sendiri, lengkap dengan bukti kalimat aslinya, dan bisa dicetak atau disimpan sebagai PDF
 - Hari yang kosong ditanyakan, tidak diisi sendiri
@@ -35,7 +36,7 @@ Tulisan atau foto
   -> pengguna menekan Simpan   semuanya dihitung ulang, baru stok dan laporan berubah
 ```
 
-Model AI hanya bisa memanggil tiga alat: melihat stok, menyusun catatan, dan menyusun belanja. Tidak ada alat untuk menyimpan (`backend/alat.py`). Angka dari AI yang tidak ada di tulisan aslinya dibuang.
+Model AI hanya bisa memanggil empat alat: melihat stok, mencari jawaban di catatan, menyusun catatan, dan menyusun belanja. Tidak ada alat untuk menyimpan (`backend/alat.py`). Angka dari AI yang tidak ada di tulisan aslinya dibuang.
 
 ## Tech Stack
 

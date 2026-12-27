@@ -55,7 +55,7 @@ Ini satu-satunya alur yang wajib mulus dari awal sampai akhir.
 
 Lomba mewajibkan agen yang bertindak, bukan chatbot tanya-jawab.
 
-Agen memakai 8 alat. Dua di antaranya, `simpan_catatan` dan `simpan_rencana`, butuh persetujuan. Daftar lengkap ada di `PRODUCT.md` dan `backend/alat.py`.
+Agen mengenal 6 alat. Dua di antaranya, `simpan_catatan` dan `simpan_rencana`, butuh persetujuan. Daftar lengkap ada di `PRODUCT.md` dan `backend/alat.py`.
 
 **Aturan agen:**
 
@@ -202,6 +202,7 @@ Nama file: `SoftDev_CekOmbak_NamaKetua_Proposal`, `_Poster`, dan `_Orisinalitas`
 | 27 Des 2026 | Claude | Mencari dan membetulkan bug, peringatan catatan dobel, F31 harga kemarin, kabar koneksi putus, mode gelap ikut perangkat, cara membaca angka di kotak isian, dan 15 tes baru | [ISI] |
 | 27 Des 2026 | Claude | F22 utang pelanggan, F40 kalender per bulan dan jadwal sendiri, laporan bulan lalu, tanda data contoh, dan 23 tes baru | [ISI] |
 | 27 Des 2026 | Claude | 34 tes untuk AI mati, jawaban rusak, database gagal, dan isian salah, serta melengkapi README | [ISI] |
+| 27 Des 2026 | Claude | F41 tanya catatanmu dan 29 tes baru | [ISI] |
 
 ## 14. Yang belum diputuskan
 

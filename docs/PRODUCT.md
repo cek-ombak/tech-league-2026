@@ -115,6 +115,7 @@ Status: `Draf`, `Belum`, `Prototipe tampilan`, `Dikerjakan`, `Dites`, `Selesai`.
 | F38 | Tambah barang sendiri | Prototipe tampilan | Gio |
 | F22 | Catatan utang pelanggan | Dites | Gio dan backend |
 | F40 | Kalender per bulan dan jadwal sendiri | Dites | Gio |
+| F41 | Tanya catatanmu | Dites, menunggu kunci AI | Gio dan backend |
 
 F28, F29, dan F30 dikerjakan lebih dulu di antara fitur P1, karena inilah yang membedakan aplikasi ini.
 
@@ -378,6 +379,15 @@ Tidak ada di klinik dan kantor, karena nama pasien tidak boleh dicatat.
 - Tanggal yang dipilih juga menampilkan catatan yang sudah disimpan di hari itu.
 - Jadwal hari ini dan tagihan yang sudah dekat muncul di "Yang perlu kamu urus hari ini".
 - Laporan juga bisa dibuka per bulan, sampai bulan catatan pertama.
+
+### F41. Tanya catatanmu
+
+Pelengkap, bukan fitur utama. Agen utamanya tetap menyusun catatan dan belanja, karena lomba meminta agen yang bertindak.
+
+- Ditulis di kotak Catat yang sama, misalnya "minggu ini yang paling laku apa" atau "siapa yang masih ngutang".
+- AI hanya memilih soal dan rentang waktunya lewat alat `cari_catatan`. Kode yang menghitung jawabannya (`backend/tanya.py`).
+- Jawaban menampilkan catatan yang menjadi buktinya. Kalau tidak ada catatannya, dijawab belum ada.
+- Pertanyaan umum tetap dijawab tanpa AI, memakai aturan bahasa.
 
 ### F31 sampai F34
 
