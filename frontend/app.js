@@ -689,6 +689,18 @@ function halamanCatat(state) {
   catatanEl.value = state.drafCatatan ?? DATA.contohCatatan;
   catatanEl.placeholder = L("Contoh: ", "Example: ") + DATA.contohCatatan;
 
+  // Contoh pertanyaan (F41). Menekan salah satunya sama dengan menuliskannya lalu menekan Lanjut.
+  ambil("contoh-tanya").replaceChildren(...[
+    ...(PAKAI_UTANG ? [L("Minggu ini yang paling laku apa?", "What sold the most this week?")] : []),
+    L("Uang keluar bulan ini berapa?", "How much money out this month?"),
+    PAKAI_UTANG ? L("Siapa yang masih ngutang?", "Who still owes me?") : L("Apa yang mau habis?", "What is running low?"),
+  ].map((soal) => {
+    const t = buat("button", "", soal);
+    t.type = "button";
+    t.onclick = () => { catatanEl.value = soal; catatanEl.dispatchEvent(new Event("input", { bubbles: true })); ambil("rapikan").click(); };
+    return t;
+  }));
+
   pasangPanggung(USAHA);
   pasangPintasan();
   ambil("sapaan").textContent = sapaanWaktu(profil && profil.nama);

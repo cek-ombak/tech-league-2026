@@ -38,6 +38,43 @@ async function halamanPeriksa(state) {
     tampilkan("balasan", true);
   }
 
+  // Jawaban pertanyaan (F41). Angkanya dihitung server, dan catatan yang menjadi buktinya bisa dibuka.
+  function tampilkanJawaban(j) {
+    const pertanyaan = state.drafCatatan;
+    ambil("yang-ditanya").textContent = pertanyaan;
+    tampilkan("yang-ditanya", !!pertanyaan);
+    const isi = [];
+    if (j.rincian.length) {
+      const dl = buat("dl", "bidang rincian-jawaban");
+      j.rincian.forEach(([label, nilai]) => {
+        const baris = buat("div");
+        baris.append(buat("dt", "", /^\d{4}-\d{2}-\d{2}$/.test(label) ? tglPendek(label) : label), buat("dd", "tabular", nilai));
+        dl.append(baris);
+      });
+      isi.push(dl);
+    }
+    if (j.bukti.length) {
+      const bukti = kotakKenapa(j.bukti.map((b) => [tglPendek(b.hari), b.ringkas]), j.teks, L(`Dari ${j.jumlahBukti} catatan`, `From ${j.jumlahBukti} record${j.jumlahBukti > 1 ? "s" : ""}`));
+      bukti.classList.add("bukti-jawaban");
+      isi.push(bukti);
+    }
+    isi.push(buat("p", "samar", L(`Pertanyaannya dibaca ${j.pembaca}, angkanya dihitung dari catatanmu.`, `Question read by ${j.pembaca}, numbers counted from your records.`)));
+    ambil("jawaban").replaceChildren(...isi);
+    tampilkan("jawaban", true);
+    const TUJUAN = { laporan: ["laporan.html", L("Buka laporan", "Open report")], utang: ["utang.html", L("Buka utang", "Open debts")], saran: ["saran.html", L("Lihat saran belanja", "See what to buy")] };
+    const tujuan = TUJUAN[j.halaman];
+    const aksi = [];
+    if (tujuan && !(j.halaman === "saran" && PAKAI_TAWARAN) && !(j.halaman === "utang" && !PAKAI_UTANG)) {
+      const a = buat("a", "tombol utama", tujuan[1]);
+      a.href = denganPilihan(tujuan[0]);
+      aksi.push(a);
+    }
+    balas(j.teks, ...aksi);
+    state.drafCatatan = null;
+    simpanState(state);
+    history.replaceState(null, "", denganPilihan("index.html")); // memuat ulang tidak membaca catatan contoh
+  }
+
   const simpanUang = async (n) => {
     state.uang = Math.floor(n);
     state.rencana = null;
@@ -60,6 +97,7 @@ async function halamanPeriksa(state) {
     return;
   }
 
+  if (hasil.jawaban) { tampilkanJawaban(hasil.jawaban); return; }
   if (hasil.jawab) { balas(hasil.jawab); return; }
   if (hasil.uang) {
     if (PAKAI_TAWARAN) { balas(L("Saran belanja ada untuk pekerjaan yang punya daftar stok.", "Shopping suggestions are for jobs with a stock list.")); return; }
