@@ -1,4 +1,4 @@
-# [NAMA APLIKASI]
+# Cek Ombak
 
 Membantu usaha kecil dan pekerjaan sehari-hari mencatat dengan bahasa sehari-hari, lalu memakai catatannya untuk keputusan harian dan laporan usaha.
 
@@ -7,7 +7,7 @@ Membantu usaha kecil dan pekerjaan sehari-hari mencatat dengan bahasa sehari-har
 **Aplikasi:** [LINK]
 **Video demo:** [LINK]
 
-> **Status:** bagian utamanya sudah jalan dari tulisan sampai laporan. Data awalnya contoh, lalu berubah sesuai catatan pengguna. Jalur AI sudah ditulis dan dites dengan jawaban tiruan, tetapi belum dites dengan kunci sungguhan. Bagian [ISI] dilengkapi sebelum dikumpulkan.
+> **Status:** bagian utamanya sudah jalan dari tulisan sampai laporan. Data awalnya contoh, lalu berubah sesuai catatan pengguna. Jalur AI sudah ditulis dan dites dengan jawaban tiruan, tetapi belum dites dengan kunci sungguhan. Hasil tes ada di `docs/EDGE_CASES.md`. Bagian [ISI] dan [LINK] dilengkapi sebelum dikumpulkan.
 
 ## Key Features
 
@@ -15,7 +15,10 @@ Membantu usaha kecil dan pekerjaan sehari-hari mencatat dengan bahasa sehari-har
 - Foto nota dibaca AI, lalu dicocokkan dengan totalnya
 - Tidak ada catatan dari AI yang tersimpan sebelum pengguna menekan Simpan. Aturan ini diperiksa di server
 - Stok, uang, dan satuan seperti dus dan renceng dihitung kode, bukan AI
-- Laporan bulan ini dari catatan sendiri, lengkap dengan bukti kalimat aslinya, dan bisa dicetak atau disimpan sebagai PDF
+- Utang pelanggan: "Bu Ani ngutang kopi 2" mengurangi stok, tetapi baru dihitung uang masuk setelah dibayar
+- Peringatan kalau catatan atau nota yang sama tersimpan dua kali, dan perbandingan dengan harga beli terakhir
+- Kalender per bulan dengan jadwal dan tagihan sendiri
+- Laporan per bulan dari catatan sendiri, lengkap dengan bukti kalimat aslinya, dan bisa dicetak atau disimpan sebagai PDF
 - Hari yang kosong ditanyakan, tidak diisi sendiri
 - Saran belanja sesuai uang yang ada
 - Langganan, Janji vs Kenyataan, dan peringatan kalau pemasok atau pembeli sering tidak menepati janji
@@ -42,7 +45,7 @@ Model AI hanya bisa memanggil tiga alat: melihat stok, menyusun catatan, dan men
 | Backend | Python, FastAPI |
 | Model AI | Gemini atau Claude, dipilih lewat `.env` |
 | Database | SQLite |
-| Hosting | [ISI] |
+| Hosting | Render, pengaturannya di `render.yaml` |
 
 ## Prerequisites
 
@@ -60,6 +63,7 @@ Salin `.env.example` menjadi `.env`, lalu isi salah satu kunci. Jangan di-commit
 | `ANTHROPIC_API_KEY` | Kunci Claude | Tidak |
 | `GEMINI_MODEL`, `ANTHROPIC_MODEL` | Mengganti model | Tidak |
 | `AI_DAILY_LIMIT` | Batas catatan yang dibaca AI per hari | Tidak |
+| `BATAS_BACA_PER_MENIT` | Batas satu orang membaca catatan per menit, awalnya 20 | Tidak |
 | `DATABASE_PATH` | Letak file database | Tidak |
 
 ## Getting Started
@@ -99,7 +103,9 @@ Paket gratisnya tidur setelah 15 menit tidak dibuka dan butuh sekitar satu menit
 2. Isi jumlah mi yang ditanyakan, lalu tekan **Simpan**.
 3. Buka saran belanja, ubah jumlahnya kalau perlu, lalu tekan **Setuju**.
 
-[ISI screenshot tampilan terbaru]
+Contoh lain: tulis "Bu Ani ngutang kopi 2" lalu simpan, dan buka halaman **Utang**.
+
+![Halaman Catat, Periksa, Utang, dan Laporan](docs/tampilan.png)
 
 ## Demo Credentials
 

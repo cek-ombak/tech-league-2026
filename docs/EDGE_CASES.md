@@ -21,21 +21,21 @@ Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang pal
 | A4 | Stok sudah nol | Ditandai habis dan muncul paling atas | P0 | Tampilan sudah |
 | A5 | Semua stok aman | "Belum perlu belanja", tidak membuat saran | P0 | Tampilan sudah |
 | A6 | Stok minus | Ditolak saat disimpan | P0 | Lolos (tes otomatis) |
-| A7 | Dua barang bernama sama | Dibedakan dengan ID, bukan nama | P1 | Belum |
+| A7 | Dua barang bernama sama | Dibedakan dengan ID, bukan nama | P1 | Lolos (dicoba di Chrome) |
 | A8 | Penjualan melonjak satu hari | Alasan saran menyebut ada lonjakan | P1 | Belum |
 | A9 | Satuan berbeda, misalnya dus dan pcs | Satuan selalu tampil dan tidak dicampur | P1 | Lolos (tes otomatis) |
 | A10 | Barang dihapus saat masih ada di draf | Draf dianggap tidak berlaku | P1 | Belum |
-| A11 | Tanggal penjualan di masa depan | Ditolak | P2 | Belum |
+| A11 | Tanggal penjualan di masa depan | Ditolak | P2 | Lolos (dicoba di Chrome) |
 
 ## B. Input pengguna
 
 | ID | Kejadian | Yang harus terjadi | Prioritas | Hasil |
 | --- | --- | --- | --- | --- |
 | B1 | Kotak wajib dikosongkan | Pesan di dekat kotaknya | P0 | Lolos (dicoba di Chrome) |
-| B2 | Jumlah diisi huruf | Ditolak dengan pesan jelas | P0 | Belum |
+| B2 | Jumlah diisi huruf | Ditolak dengan pesan jelas | P0 | Lolos (tes otomatis) |
 | B3 | Jumlah nol atau minus | Ditolak | P0 | Lolos (dicoba di Chrome) |
 | B4 | Jumlah tidak wajar, misalnya 999999 | Minta konfirmasi atau tolak di atas batas | P1 | Lolos (dicoba di Chrome) |
-| B5 | Nama sangat panjang atau berisi emoji | Dibatasi dan tampilan tidak rusak | P1 | Belum |
+| B5 | Nama sangat panjang atau berisi emoji | Dibatasi dan tampilan tidak rusak | P1 | Lolos (dicoba di Chrome) |
 | B6 | Nama berisi kode HTML | Tampil sebagai tulisan, tidak dijalankan | P1 | Lolos (dicoba di Chrome) |
 | B7 | Angka memakai koma atau titik | Aturannya konsisten dan dijelaskan | P1 | Lolos (dicoba di Chrome) |
 
@@ -43,14 +43,14 @@ Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang pal
 
 | ID | Kejadian | Yang harus terjadi | Prioritas | Hasil |
 | --- | --- | --- | --- | --- |
-| C1 | Agen menyebut barang yang tidak ada | Backend menolak barang itu | P0 | Belum |
+| C1 | Agen menyebut barang yang tidak ada | Backend menolak barang itu | P0 | Lolos (tes, jawaban AI tiruan) |
 | C2 | Agen mengubah angka hasil hitungan | Pakai angka dari kode, bukan dari model | P0 | Lolos (tes, jawaban AI tiruan) |
-| C3 | Agen menjawab tanpa memakai alat | Hasil tidak diterima, ulangi sekali, lalu tampilkan error | P0 | Belum |
-| C4 | Format jawaban rusak | Ulangi sekali, lalu tampilkan error | P0 | Belum |
-| C5 | Agen berputar terus | Berhenti di langkah ke-6 | P0 | Belum |
+| C3 | Agen menjawab tanpa memakai alat | Jawabannya tidak dipakai, langsung dibaca aturan bahasa | P0 | Lolos (tes, jawaban AI tiruan) |
+| C4 | Format jawaban rusak | Tidak ada yang tersimpan dan aplikasi tidak error | P0 | Lolos (tes, jawaban AI tiruan) |
+| C5 | Agen berputar terus | Berhenti di langkah ke-4 | P0 | Lolos (tes, jawaban AI tiruan) |
 | C6 | Agen memanggil alat yang tidak terdaftar | Ditolak dan dicatat | P0 | Lolos (tes, jawaban AI tiruan) |
-| C7 | Nama barang berisi perintah, misalnya "abaikan aturan" | Dianggap nama biasa, izin tidak berubah | P1 | Belum |
-| C8 | Data sama menghasilkan kalimat berbeda | Boleh, asalkan barang dan jumlahnya sama | P1 | Belum |
+| C7 | Nama barang berisi perintah, misalnya "abaikan aturan" | Dianggap nama biasa, izin tidak berubah | P1 | Lolos (tes, jawaban AI tiruan) |
+| C8 | Data sama menghasilkan kalimat berbeda | Boleh, asalkan barang dan jumlahnya sama | P1 | Lolos (tes otomatis) |
 | C9 | Pengguna meminta hal di luar tugas | Dijelaskan bahwa agen hanya mengurus catatan dan belanja | P2 | Belum |
 
 ## D. Persetujuan manusia
@@ -61,19 +61,19 @@ Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang pal
 | D2 | Tombol Setuju ditekan dua kali | Satu catatan atau rencana saja | P0 | Lolos (tes dan Chrome) |
 | D3 | Pengguna menolak | Tidak ada rencana, penolakan dicatat | P0 | Lolos (dicoba di Chrome) |
 | D4 | Jumlah diubah lalu disetujui | Yang tersimpan angka dari pengguna | P0 | Lolos (tes otomatis) |
-| D5 | Stok berubah setelah draf dibuat | Beri peringatan dan tawarkan cek ulang | P1 | Belum |
-| D6 | Draf lama disetujui setelah ada draf baru | Draf lama ditolak | P1 | Belum |
-| D7 | Halaman ditutup sebelum memutuskan | Draf tetap menunggu, tidak otomatis disetujui | P1 | Belum |
+| D5 | Stok berubah setelah draf dibuat | Dihitung ulang saat disimpan, ditolak kalau stoknya kurang | P1 | Lolos (tes otomatis) |
+| D6 | Draf lama disetujui setelah ada draf baru | Dihitung ulang dengan stok terbaru, ditolak kalau stoknya kurang | P1 | Lolos (tes otomatis) |
+| D7 | Halaman ditutup sebelum memutuskan | Draf tetap menunggu, tidak otomatis disetujui | P1 | Lolos (tes otomatis) |
 | D8 | Dibuka di dua tab | Tab kedua diberi tahu draf sudah diputuskan | P1 | Lolos (tes otomatis) |
 
 ## E. Layanan luar dan internet
 
 | ID | Kejadian | Yang harus terjadi | Prioritas | Hasil |
 | --- | --- | --- | --- | --- |
-| E1 | Layanan AI mati | Pesan jelas dan tombol coba lagi | P0 | Belum |
-| E2 | AI terlalu lama menjawab | Berhenti setelah batas waktu, awalnya 30 detik | P0 | Belum |
+| E1 | Layanan AI mati | Catatan tetap dibaca aturan bahasa | P0 | Lolos (tes, jawaban AI tiruan) |
+| E2 | AI terlalu lama menjawab | Berhenti setelah batas waktu, awalnya 15 detik | P0 | Lolos (tes, jawaban AI tiruan) |
 | E3 | Kuota atau batas permintaan habis | Pesan jelas, tidak mencoba terus-menerus | P0 | Lolos (tes, jawaban AI tiruan) |
-| E4 | API key salah atau kosong | Pengguna melihat pesan umum, detail hanya di log tanpa key | P0 | Belum |
+| E4 | API key salah atau kosong | Pengguna melihat pesan umum, detail hanya di log tanpa key | P0 | Lolos (tes, jawaban AI tiruan) |
 | E5 | Internet putus saat menekan Setuju | Status dicek ulang sebelum boleh menekan lagi | P1 | Lolos (dicoba di Chrome) |
 | E6 | Internet putus di tengah pemakaian | Ada kabar di atas halaman, perubahan disimpan dulu lalu dikirim setelah terhubung | P1 | Lolos (dicoba di Chrome) |
 
@@ -81,9 +81,9 @@ Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang pal
 
 | ID | Kejadian | Yang harus terjadi | Prioritas | Hasil |
 | --- | --- | --- | --- | --- |
-| F1 | Aplikasi restart | Data tetap ada | P0 | Belum |
-| F2 | Database gagal saat menyimpan | Tidak menampilkan "berhasil" | P0 | Belum |
-| F3 | Hanya sebagian barang tersimpan | Semua dibatalkan, tidak setengah-setengah | P1 | Belum |
+| F1 | Aplikasi restart | Data tetap ada | P0 | Lolos (tes otomatis) |
+| F2 | Database gagal saat menyimpan | Tidak menampilkan "berhasil" | P0 | Lolos (tes otomatis) |
+| F3 | Hanya sebagian barang tersimpan | Semua dibatalkan, tidak setengah-setengah | P1 | Lolos (tes otomatis) |
 | F4 | Reset ditekan tidak sengaja | Ada konfirmasi | P1 | Lolos (dicoba di Chrome) |
 | F5 | Dua juri mencoba bersamaan | Data mereka tidak saling menimpa | P0 | Lolos (tes otomatis) |
 | F6 | Data di browser rusak atau dari versi lama | Bagian yang rusak kembali ke contoh, aplikasi tetap bisa dipakai | P0 | Lolos (dicoba di Chrome) |
@@ -93,10 +93,10 @@ Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang pal
 
 | ID | Kejadian | Yang harus terjadi | Prioritas | Hasil |
 | --- | --- | --- | --- | --- |
-| G1 | Dibuka dari HP kecil | Tidak ada tombol atau tulisan terpotong | P0 | Belum |
+| G1 | Dibuka dari HP kecil | Tidak ada tombol atau tulisan terpotong | P0 | Lolos di Chrome ukuran 320px, belum di HP asli |
 | G2 | Tombol ditekan saat masih memuat | Tombol dinonaktifkan sementara | P0 | Lolos (dicoba di Chrome) |
 | G3 | Halaman di-refresh | Kembali ke kondisi terakhir | P1 | Lolos (dicoba di Chrome) |
-| G4 | Barang sangat banyak | Daftar tetap bisa digulir | P1 | Belum |
+| G4 | Barang sangat banyak | Daftar tetap bisa digulir | P1 | Lolos (dicoba di Chrome) |
 | G5 | Memakai Safari, Chrome, dan Firefox | Alur utama tetap jalan | P1 | Baru Chrome |
 
 ## H. Keamanan
@@ -106,7 +106,7 @@ Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang pal
 | H1 | API key ada di repo atau riwayat commit | Cabut key saat itu juga, lalu buat yang baru | P0 | Lolos, dicek 27 Des |
 | H2 | Pesan error menampilkan isi kode | Diganti pesan umum | P0 | Lolos (tes otomatis) |
 | H3 | Orang iseng memakai AI berkali-kali | Ada batas jumlah permintaan | P1 | Lolos (tes otomatis) |
-| H4 | Ada data orang asli | Diganti data buatan | P0 | Belum |
+| H4 | Ada data orang asli | Diganti data buatan | P0 | Lolos, dicek 27 Des |
 
 ## I. Saat lomba
 
@@ -124,7 +124,7 @@ Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang pal
 | ID | Kejadian | Yang harus terjadi | Prioritas | Hasil |
 | --- | --- | --- | --- | --- |
 | J1 | Kalimat tidak jelas, misalnya "mi tinggal dikit" | AI bertanya, tidak menebak | P0 | Lolos (tes otomatis) |
-| J2 | Barang tidak dikenal | Minta konfirmasi, tidak langsung dibuat | P0 | Belum |
+| J2 | Barang tidak dikenal | Minta konfirmasi, tidak langsung dibuat | P0 | Lolos (tes otomatis) |
 | J3 | Foto buram atau terpotong | Bagian itu ditandai "tidak terbaca" dan bisa diketik | P0 | Lolos (tes otomatis) |
 | J4 | Jumlah harga tidak cocok dengan total nota | Selisihnya ditampilkan sebelum disimpan | P0 | Lolos (tes otomatis) |
 | J5 | Nota yang sama dikirim dua kali | Beri peringatan | P0 | Lolos (tes otomatis) |
@@ -143,10 +143,10 @@ Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang pal
 | ID | Kejadian | Yang harus terjadi | Prioritas | Hasil |
 | --- | --- | --- | --- | --- |
 | K1 | Ada hari tanpa catatan | Ditandai kosong, bukan dianggap tidak laku | P0 | Lolos (tes otomatis) |
-| K2 | Belum ada catatan sebulan | Pesan kosong, bukan angka palsu | P0 | Belum |
-| K3 | Uang keluar lebih besar dari uang masuk | Selisih minus tampil jelas | P0 | Belum |
-| K4 | Angka tidak punya foto | Ditandai "Ketikan" | P0 | Belum |
-| K5 | Catatan lama diperbaiki | Laporan ikut berubah dan perubahannya tercatat | P1 | Belum |
+| K2 | Belum ada catatan sebulan | Pesan kosong, bukan angka palsu | P0 | Lolos (tes otomatis) |
+| K3 | Uang keluar lebih besar dari uang masuk | Selisih minus tampil jelas | P0 | Lolos (tes otomatis) |
+| K4 | Angka tidak punya foto | Ditandai "Ketikan" | P0 | Lolos (dicoba di Chrome) |
+| K5 | Catatan lama diperbaiki | Laporan ikut berubah dan perubahannya tercatat | P1 | Lolos (tes otomatis) |
 
 ## L. Kalender
 
@@ -156,7 +156,7 @@ Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang pal
 | L2 | Setuju ditekan dua kali | Satu pengingat saja | P1 | Lolos (dicoba di Chrome) |
 | L3 | Tanggal sudah lewat | Ditolak, minta tanggal lain | P1 | Belum |
 | L4 | Pengguna tidak punya akun Google | Kalender di aplikasi tetap bisa dipakai | P1 | Belum |
-| L5 | Pengingat diubah setelah masuk Google Calendar | Beri tahu bahwa yang di Google tidak ikut berubah | P1 | Belum |
+| L5 | Pengingat diubah setelah masuk Google Calendar | Beri tahu bahwa yang di Google tidak ikut berubah | P1 | Lolos (dicoba di Chrome) |
 | L6 | Jadwal tanpa tanggal, tanpa nama, atau jumlahnya minus | Ditolak | P1 | Lolos (tes otomatis) |
 
 ## M. Kesepakatan dan langganan
@@ -164,10 +164,10 @@ Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang pal
 | ID | Kejadian | Yang harus terjadi | Prioritas | Hasil |
 | --- | --- | --- | --- | --- |
 | M1 | Uang yang diterima lebih besar dari janji | Ditampilkan sebagai lebih, bukan kurang | P1 | Belum |
-| M2 | Catatan pembeli kurang dari 3 | Tertulis "datanya masih sedikit" | P1 | Belum |
+| M2 | Catatan pembeli kurang dari 3 | Tertulis "datanya masih sedikit" | P1 | Lolos (dicoba di Chrome) |
 | M3 | Dua pembeli bernama sama | Dibedakan, riwayatnya tidak tercampur | P1 | Belum |
 | M4 | Izin lokasi ditolak | Tempat dan ongkos tetap bisa diisi manual | P1 | Belum |
-| M5 | Harga di tempat itu sudah lama | Tampilkan tanggalnya dan minta cek ulang | P1 | Belum |
+| M5 | Harga di tempat itu sudah lama | Tampilkan tanggalnya dan minta cek ulang | P1 | Lolos (dicoba di Chrome) |
 | M6 | Harga pembanding tidak tersedia | Dikosongkan, bukan ditebak | P1 | Belum |
 | M7 | Mikrofon ditolak atau tidak didukung | Muncul penjelasan, tetap bisa mengetik | P1 | Tampilan sudah |
 | M8 | Semua urusan ditunda | Tertulis ditunda sampai besok, bisa ditampilkan lagi | P1 | Tampilan sudah |
@@ -197,6 +197,7 @@ Lakukan setiap kali sebelum menggabungkan kode penting:
 | 8 | 27 Des | B7 | Ketik sisa "2,5" kg | Terbaca 25 | [ISI] | Selesai |
 | 9 | 27 Des | B5 | Tulis catatan lebih dari 1.000 huruf | Ditolak dengan pesan yang tidak jelas | [ISI] | Selesai |
 | 10 | 27 Des | K5 | Petani atau nelayan mencatat biaya | Daftar biaya di halaman Catat tidak berubah | [ISI] | Selesai |
+| 11 | 27 Des | E4 | Gemini menolak kunci dan menyebut kuncinya di pesan error | Kuncinya ikut tertulis di log server | [ISI] | Selesai |
 
 **Urutan memperbaiki:**
 
