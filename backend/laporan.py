@@ -2,6 +2,8 @@
 
 from datetime import date, timedelta
 
+from backend.utang import saldo
+
 
 def rentang(hari):
     """Tanggal yang berurutan digabung: [[mulai, selesai], ...]."""
@@ -14,7 +16,8 @@ def rentang(hari):
     return hasil
 
 
-def susun(isi, hari_ini):
+def susun(isi, hari_ini, bulan_selesai=False):
+    """bulan_selesai: `hari_ini` adalah hari terakhir bulan yang sudah lewat, jadi hari itu ikut dicek kosong atau tidak."""
     awal_bulan = hari_ini.replace(day=1)
     semua = [c for c in (isi or {}).get("catatanTersimpan", []) if c.get("baris")]
     catatan = [c for c in semua if awal_bulan.isoformat() <= c["hari"] <= hari_ini.isoformat()]
@@ -22,7 +25,7 @@ def susun(isi, hari_ini):
     # Hari kosong dihitung sejak catatan pertama, supaya hari sebelum memakai aplikasi tidak dianggap lupa.
     pertama = min((date.fromisoformat(c["hari"]) for c in semua), default=hari_ini)
     mulai = max(awal_bulan, pertama)
-    rentang_hari = [mulai + timedelta(days=n) for n in range((hari_ini - mulai).days)]
+    rentang_hari = [mulai + timedelta(days=n) for n in range((hari_ini - mulai).days + bulan_selesai)]
     tanda = (isi or {}).get("hariKosong") or {}
     masuk, keluar = sum(c["masuk"] for c in catatan), sum(c["keluar"] for c in catatan)
 
@@ -35,6 +38,8 @@ def susun(isi, hari_ini):
                 r["total"] += b["total"]
     return {
         "masuk": masuk, "keluar": keluar, "selisih": masuk - keluar, "tercatat": len(tercatat),
+        "utang": sum(o["sisa"] for o in saldo(isi or {"catatanTersimpan": []}).values() if o["sisa"] > 0),
+        "bulanPertama": pertama.isoformat()[:7],
         "tutup": sum(tanda.get(h.isoformat()) == "tutup" for h in rentang_hari if h not in tercatat),
         "kosong": rentang(h for h in rentang_hari if h not in tercatat and h.isoformat() not in tanda),
         "laku": sorted(laku.values(), key=lambda r: -r["total"])[:5],

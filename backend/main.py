@@ -25,7 +25,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from backend import ai_parser, approval_gate, database, laporan
+from backend import ai_parser, approval_gate, database, laporan, utang
 from backend.ai_parser import MAX_DAYS_BACK, T
 from backend.approval_gate import GateError
 
@@ -148,7 +148,7 @@ def konteks(orang, usaha, hari_ini):
         isi, _ = database.ambil_keadaan(conn, orang, usaha)
     if not isi:
         raise GateError(409, T("Datanya belum siap. Muat ulang halamannya.", "The data is not ready. Please reload the page."), "revisi")
-    return {"products": approval_gate.daftar_barang(isi), "usaha": USAHA[usaha]["sebutan"], "period": {"today": hari_ini, **USAHA[usaha]}}
+    return {"debtors": [o["nama"] for o in utang.saldo(isi).values() if o["sisa"] > 0], "products": approval_gate.daftar_barang(isi), "usaha": USAHA[usaha]["sebutan"], "period": {"today": hari_ini, **USAHA[usaha]}}
 
 
 # ---------- Bentuk kiriman ----------
@@ -161,7 +161,7 @@ class Tulisan(BaseModel):
 class IsianBaris(BaseModel):
     id: str = Field(max_length=8)
     hapus: bool = False
-    type: Optional[Literal["sale", "purchase", "damaged", "expense", "used", "harvest", "done"]] = None
+    type: Optional[Literal["sale", "purchase", "damaged", "expense", "used", "harvest", "done", "repay"]] = None
     product_id: Optional[str] = Field(None, max_length=60)
     name: str = Field("", max_length=60)
     is_new: bool = False
@@ -173,6 +173,7 @@ class IsianBaris(BaseModel):
     price_mode: Literal["catalog", "unit", "total"] = "total"
     price_ok: bool = False
     approx: bool = False
+    debtor: Optional[str] = Field(None, max_length=40)
 
 
 class Isian(BaseModel):
@@ -221,18 +222,19 @@ def hapus_keadaan(usaha: Usaha, orang: Orang):
 
 def tampilan(nomor, draf, isi):
     cek = approval_gate.hitung(draf, isi)
+    berutang = utang.saldo(isi, draf.get("menggantikan"))
     baris = []
     for r in cek["rows"]:
         b, produk = r["line"], r["product"]
         baris.append({
-            **{k: b[k] for k in ("id", "type", "product_id", "name", "is_new", "qty", "unit", "unit_size", "basis", "left", "price", "price_mode", "approx", "general", "unreadable", "amount_hint", "note")},
+            **{k: b[k] for k in ("id", "type", "product_id", "name", "is_new", "qty", "unit", "unit_size", "basis", "left", "price", "price_mode", "approx", "debtor", "general", "unreadable", "amount_hint", "note")},
             "tertulis": b["raw"], "satuan": approval_gate._satuan(r), "eceran": (produk or {}).get("unit_label") or (produk or {}).get("base_unit"),
             "mirip": (b.get("unsure_product") or {}).get("typed"), "jumlah": r["base_qty"], "total": r["total"], "hargaSatuan": r["unit_price"], "stok": (produk or {}).get("current_stock"),
-            "kurang": r["missing"], "tersedia": r["available"], "hargaLalu": approval_gate.harga_terakhir(r, draf, isi), "peringatan": [{k: v for k, v in w.items() if k != "trace"} for w in r["warnings"]],
+            "kurang": r["missing"], "tersedia": r["available"], "utangnya": berutang.get(utang.kunci_orang(b["debtor"]), {}).get("sisa", 0) if b.get("debtor") else None, "hargaLalu": approval_gate.harga_terakhir(r, draf, isi), "peringatan": [{k: v for k, v in w.items() if k != "trace"} for w in r["warnings"]],
             "pas": cek["receipt"]["diff"] + (r["total"] or 0) if cek["receipt"] else None,
         })
     return {"draf": nomor, "hari": draf["hari"], "teks": draf["teks"], "asal": draf["asal"], "pesan": draf["pesan"], "pembaca": draf["pembaca"], "baris": baris,
-            "masuk": cek["money_in"], "keluar": cek["money_out"], "nota": cek["receipt"], "ditulis": cek["stated"], "masalah": approval_gate._masalah(cek),
+            "masuk": cek["money_in"], "keluar": cek["money_out"], "utang": cek["money_owed"], "nota": cek["receipt"], "ditulis": cek["stated"], "masalah": approval_gate._masalah(cek),
             "kembar": approval_gate.catatan_kembar(draf, cek, isi)}
 
 
@@ -241,7 +243,7 @@ def jadikan_draf(orang, usaha, baca, teks, asal, hari):
     draf = {"asal": asal, "teks": teks, "hari": hari, "baris": baca["lines"], "total_nota": baca.get("total"), "total_ditulis": baca.get("stated_total"),
             "pesan": baca["notices"], "pembaca": pembaca}
     pendek = teks if len(teks) <= 80 else teks[:80] + "…"
-    nomor, isi, revisi = approval_gate.ajukan(orang, usaha, draf, T(f"Dibaca {pembaca}: \"{pendek}\"", f"Read by {pembaca}: \"{pendek}\""))
+    nomor, isi, revisi = approval_gate.ajukan(orang, usaha, draf, T(f"Dibaca {pembaca}: \"{pendek}\"", f"Read by {pembaca}: \"{pendek}\"") if pembaca else pendek)
     return {**tampilan(nomor, draf, isi), "isi": isi, "revisi": revisi}
 
 
@@ -314,6 +316,20 @@ def baca_nota_contoh(kode: Literal["jelas", "buram", "grosir"], usaha: Usaha, or
     return jadikan_draf(orang, usaha, {**hasil, "pembaca": T("aturan bahasa", "built-in rules")}, T("Contoh nota", "Sample receipt") + ": " + ", ".join(tulisan), "foto", hari)
 
 
+class BayarUtang(BaseModel):
+    orang: str = Field(min_length=1, max_length=40)
+    jumlah: float = Field(gt=0, le=1e10, allow_inf_nan=False)
+    hariIni: Hari
+
+
+@app.post("/api/utang/bayar")
+def bayar_utang(body: BayarUtang, usaha: Usaha, orang: Orang, _: Annotated[str, Depends(bahasa)]):
+    """Tombol "Dibayar" di halaman Utang. Tetap menjadi draf yang harus diperiksa dan disimpan."""
+    baris = ai_parser.new_line(id="L1", type="repay", debtor=body.orang.strip(), price=ai_parser.tidy(body.jumlah), name=T("Bayar utang", "Debt payment"))
+    teks = T(f"{body.orang.strip()} bayar utang {ai_parser.rupiah(body.jumlah)}", f"{body.orang.strip()} paid {ai_parser.rupiah(body.jumlah)} of debt")
+    return jadikan_draf(orang, usaha, {"lines": [baris], "notices": [], "pembaca": ""}, teks, "ketikan", hari_benar(body.hariIni))
+
+
 # ---------- Pengguna memeriksa dan memutuskan ----------
 
 @app.post("/api/draf/{nomor}/periksa")
@@ -344,10 +360,14 @@ def perbaiki(kunci: str, usaha: Usaha, orang: Orang, _: Annotated[str, Depends(b
 
 
 @app.get("/api/laporan")
-def baca_laporan(usaha: Usaha, orang: Orang, hariIni: Hari, _: Annotated[str, Depends(bahasa)]):
+def baca_laporan(usaha: Usaha, orang: Orang, hariIni: Hari, _: Annotated[str, Depends(bahasa)], bulanLalu: bool = False):
     with database.connect() as conn:
         isi, _r = database.ambil_keadaan(conn, orang, usaha)
-    return laporan.susun(isi, date.fromisoformat(hari_benar(hariIni)))
+    try:
+        hari = date.fromisoformat(hariIni)
+    except ValueError:
+        raise HTTPException(400, T("Tanggalnya tidak benar.", "That date is not valid.")) from None
+    return laporan.susun(isi, hari, bulan_selesai=bulanLalu)
 
 
 @app.api_route("/api/{sisa:path}", methods=["GET", "POST", "PUT", "DELETE"], include_in_schema=False)

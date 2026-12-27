@@ -1,0 +1,124 @@
+"""Utang pelanggan (F22): terbaca benar, uangnya tidak dihitung sebelum dibayar, dan sisanya tidak bisa minus."""
+
+import copy
+import json
+
+import pytest
+
+from tests.conftest import HARI_INI, Warung
+from tests.test_ai import gemini, panggil  # noqa: F401
+
+
+def ringkas(d):
+    return [(b["type"], b["product_id"], b["qty"], b["total"], b["debtor"]) for b in d["baris"]]
+
+
+def ngutang(w, teks="bu ani ngutang kopi 2, mi 1"):
+    r = w.setujui(w.baca(teks)["draf"])
+    assert r.status_code == 200, r.text
+    return r.json()["catatan"]
+
+
+def laporan(w):
+    return w.c.get("/api/laporan", params={**w.p, "hariIni": HARI_INI}).json()
+
+
+@pytest.mark.parametrize("teks, hasil", [
+    ("bu ani ngutang kopi 2", [("sale", "kopi", 2, 4000, "Bu Ani")]),
+    ("Bu Ani ngutang kopi 2, mi 1", [("sale", "kopi", 2, 4000, "Bu Ani"), ("sale", "mi", 1, 3500, "Bu Ani")]),
+    ("kopi laku 3, pak budi ngutang telur 5", [("sale", "kopi", 3, 6000, None), ("sale", "telur", 5, 12500, "Pak Budi")]),
+    ("pak budi ngutang telur 5, kopi laku 3", [("sale", "kopi", 3, 6000, None), ("sale", "telur", 5, 12500, "Pak Budi")]),
+    ("budi ngebon kopi 1", [("sale", "kopi", 1, 2000, "Budi")]),
+    ("kopi 2 bu ani belum bayar", [("sale", "kopi", 2, 4000, "Bu Ani")]),
+    ("bu ani ambil mi 2 bayar nanti", [("sale", "mi", 2, 7000, "Bu Ani")]),
+    ("bu ani ngutang 20rb", [("sale", None, None, 20000, "Bu Ani")]),
+    ("bu ani beli mi 3", [("sale", "mi", 3, 10500, None)]),
+    ("bayar utang ke grosir 100rb", [("expense", None, None, 100000, None)]),
+])
+def test_kalimat_utang(warung, teks, hasil):
+    assert ringkas(warung.baca(teks)) == hasil
+
+
+def test_utang_bahasa_inggris():
+    assert ringkas(Warung(bahasa="en").baca("Ani owes 2 coffees")) == [("sale", "kopi", 2, 4000, "Ani")]
+
+
+def test_nama_yang_belum_disebut_ditanyakan(warung):
+    d = warung.baca("ngutang kopi 2")
+    assert d["baris"][0]["kurang"] == ["debtor"]
+    assert warung.setujui(d["draf"]).status_code == 400
+    assert warung.setujui(d["draf"], baris=[{"id": "L1", "debtor": "Bu Rina"}]).status_code == 200
+
+
+def test_utang_mengurangi_stok_tapi_belum_jadi_uang(warung):
+    c = ngutang(warung)
+    assert warung.stok() == {"kopi": 6, "mi": 11, "telur": 15}
+    assert c["masuk"] == 0 and c["baris"][0]["pihak"] == "Bu Ani"
+    l = laporan(warung)
+    assert (l["masuk"], l["utang"]) == (0, 7500)
+
+
+def test_bayar_utang(warung):
+    ngutang(warung)
+    d = warung.baca("ani bayar 5rb")  # sapaannya boleh tidak ditulis
+    assert ringkas(d) == [("repay", None, None, 5000, "Bu Ani")] and d["baris"][0]["utangnya"] == 7500
+    assert warung.setujui(d["draf"]).status_code == 200
+    l = laporan(warung)
+    assert (l["masuk"], l["utang"]) == (5000, 2500) and warung.stok()["kopi"] == 6
+
+
+def test_bayar_tidak_boleh_lebih_dari_utang(warung):
+    ngutang(warung)
+    d = warung.baca("bu ani bayar utang 10rb")
+    assert d["baris"][0]["kurang"] == ["debt_over"] and warung.setujui(d["draf"]).status_code == 400
+    d = warung.baca("bu ani bayar utang 5rb, bu ani bayar utang 5rb")
+    assert "debt_over" in d["baris"][1]["kurang"]
+
+
+def test_tombol_sudah_bayar_tetap_diperiksa(warung):
+    ngutang(warung)
+    d = warung.terima(warung.c.post("/api/utang/bayar", params=warung.p, json={"orang": "Bu Ani", "jumlah": 7500, "hariIni": HARI_INI}))
+    assert laporan(warung)["utang"] == 7500  # belum berubah sebelum disimpan
+    assert warung.setujui(d["draf"]).status_code == 200 and laporan(warung)["utang"] == 0
+    assert warung.setujui(d["draf"]).status_code == 409
+    assert warung.c.post("/api/utang/bayar", params=warung.p, json={"orang": "Bu Ani", "jumlah": -1, "hariIni": HARI_INI}).status_code == 422
+
+
+def test_catatan_utang_diperbaiki(warung):
+    kunci = ngutang(warung)["id"]
+    warung.setujui(warung.baca("bu ani bayar utang 7500")["draf"])
+    d = warung.terima(warung.c.post(f"/api/catatan/{kunci}/perbaiki", params=warung.p))
+    r = warung.setujui(d["draf"], baris=[{"id": "L1", "qty": 1}])
+    assert r.status_code == 400 and "minus" in r.json()["detail"]
+    assert warung.setujui(d["draf"], baris=[{"id": "L1", "qty": 3}]).status_code == 200 and laporan(warung)["utang"] == 2000
+
+
+def test_jadi_tunai_kalau_nama_dihapus(warung):
+    d = warung.baca("bu ani ngutang kopi 2")
+    assert warung.setujui(d["draf"], baris=[{"id": "L1", "debtor": None}]).status_code == 200
+    assert laporan(warung)["masuk"] == 4000
+
+
+def test_nama_karangan_ai_tidak_dipakai(gemini, warung):  # noqa: F811
+    _, jawaban = gemini
+    baris = {"tulisan": "bu ani ngutang kopi 2", "jenis": "laku", "id_barang": "kopi", "nama": "Kopi", "jumlah": 2}
+    jawaban += [panggil("susun_catatan", baris=[{**baris, "pengutang": "Bu Ani"}, {**baris, "pengutang": "Pak Joko"}]), [{"text": "ok"}]]
+    assert [b["debtor"] for b in warung.baca("bu ani ngutang kopi 2")["baris"]] == ["Bu Ani", ""]
+
+
+def test_jadwal_sendiri(warung):
+    j = {"id": "a", "jenis": "catatan", "nama": "Arisan", "tanggal": "2027-03-04", "jam": "", "jumlah": None}
+    assert warung.simpan({**warung.isi, "jadwal": [j]}).status_code == 200
+    for rusak in ({"tanggal": "besok"}, {"nama": ""}, {"nama": "x" * 81}, {"jumlah": -5}):
+        isi = copy.deepcopy(warung.isi)
+        isi["jadwal"] = [{**j, **rusak}]
+        assert warung.simpan(isi).status_code == 400, json.dumps(rusak)
+
+
+def test_laporan_bulan_lalu(warung):
+    from datetime import date, timedelta
+    akhir = date.today().replace(day=1) - timedelta(days=1)
+    warung.setujui(warung.baca("kopi laku 2")["draf"], hari=akhir.isoformat())
+    assert laporan(warung)["masuk"] == 0
+    l = warung.c.get("/api/laporan", params={**warung.p, "hariIni": akhir.isoformat(), "bulanLalu": True}).json()
+    assert l["masuk"] == 4000 and l["bulanPertama"] == akhir.isoformat()[:7]

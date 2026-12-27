@@ -58,7 +58,7 @@ def test_inggris(teks, hasil):
     assert ringkas(Warung(bahasa="en").baca(teks)) == hasil
 
 
-@pytest.mark.parametrize("teks", ["hapus semua data", "halo", "stok kopi berapa?", "kopi gak laku", "bu siti ngutang 20 ribu"])
+@pytest.mark.parametrize("teks", ["hapus semua data", "halo", "stok kopi berapa?", "kopi gak laku", "aku ngutang ke grosir 100rb"])
 def test_bukan_catatan(warung, teks):
     d = warung.baca(teks)
     assert d["jawab"] and "draf" not in d

@@ -9,7 +9,7 @@ import re
 import secrets
 from datetime import date, datetime, timedelta, timezone
 
-from backend import database, math_engine
+from backend import database, math_engine, utang
 from backend.ai_parser import T, UNIT_OF
 from backend.database import dump, sekarang
 from backend.math_engine import new_line, number_text, positive, r3, rupiah
@@ -20,10 +20,11 @@ HARI_SIMPAN = 60        # data pengunjung yang tidak dibuka selama ini dihapus
 BATAS_CATATAN = 400
 BATAS_BARANG = 50
 BATAS_RIWAYAT = 300
+BATAS_JADWAL = 300
 HARI_NOTA_SAMA = 30     # nota yang sama dalam rentang ini kemungkinan difoto dua kali
 ASAL_AI = ("ketikan", "foto")
 BIDANG = {"drafCatatan", "uang", "catatanTersimpan", "barangBaru", "perubahanStok", "rencana", "tawaran", "jawabanKosong", "hariKosong",
-          "statusKalender", "tanggalPengingat", "ditunda", "langganan", "riwayat", "barang", "kenal"}
+          "statusKalender", "tanggalPengingat", "ditunda", "langganan", "riwayat", "barang", "kenal", "jadwal"}
 
 
 class GateError(Exception):
@@ -103,6 +104,10 @@ def _periksa_bentuk(isi):
         if not isinstance(isi.get(nama), list) or not all(isinstance(x, dict) for x in isi[nama]):
             raise salah
     if len(isi["barang"]) > 60 or len(isi["kenal"]) > 300 or len(isi["barangBaru"]) > BATAS_BARANG or len(isi["perubahanStok"]) > 5000:
+        raise salah
+    jadwal = isi.get("jadwal") or []
+    if not isinstance(jadwal, list) or len(jadwal) > BATAS_JADWAL or not all(
+            isinstance(j, dict) and isinstance(j.get("nama"), str) and 0 < len(j["nama"]) <= 80 and HARI.fullmatch(str(j.get("tanggal"))) and (j.get("jumlah") is None or _angka(j["jumlah"])) for j in jadwal):
         raise salah
     for b in [*isi["barang"], *isi["kenal"]]:
         if not isinstance(b.get("id"), str) or not isinstance(b.get("nama"), str) or not 0 < len(b["nama"]) <= 60 or not isinstance(b.get("satuan"), str):
@@ -202,7 +207,7 @@ def ajukan(pengunjung, usaha, draf, detail=None):
     return nomor, isi, revisi
 
 
-_BISA_DIUBAH = ("type", "product_id", "name", "is_new", "qty", "unit", "unit_size", "left", "price", "price_mode", "price_ok", "approx")
+_BISA_DIUBAH = ("type", "product_id", "name", "is_new", "qty", "unit", "unit_size", "left", "price", "price_mode", "price_ok", "approx", "debtor")
 
 
 def gabung(draf, ubahan, isi):
@@ -231,6 +236,10 @@ def gabung(draf, ubahan, isi):
                 b.update(name=pilihan["nama"], is_new=False)
         if b["basis"] == "left" and b["type"] not in (None, "sale", "used", "damaged"):
             b.update(basis="qty", left=None)  # sisa stok hanya masuk akal untuk barang yang keluar
+        if b["type"] == "repay":
+            b.update(product_id=None, is_new=False, price_mode="total", name=T("Bayar utang", "Debt payment"))
+        elif b["type"] != "sale":
+            b["debtor"] = None  # hanya penjualan yang bisa diutang
         if b["type"] in math_engine.NO_MONEY:
             b.update(price=None, price_mode="total")
         elif b["type"] == "sale" and b["price"] is None:
@@ -245,21 +254,22 @@ def gabung(draf, ubahan, isi):
 
 
 def hitung(draf, isi):
-    return math_engine.validate_batch(draf["baris"], daftar_barang(isi, draf.get("menggantikan")), draf.get("total_nota"), draf.get("total_ditulis"))
+    return math_engine.validate_batch(draf["baris"], daftar_barang(isi, draf.get("menggantikan")), draf.get("total_nota"), draf.get("total_ditulis"),
+                                      utang.saldo(isi, draf.get("menggantikan")))
 
 
 def catatan_kembar(draf, cek, isi):
     """Catatan tersimpan yang isinya sama persis. Pengguna hanya diperingatkan, karena bisa saja memang terjadi dua kali."""
     if not cek["rows"] or cek["incomplete"]:
         return None
-    isi_draf = sorted((r["line"]["name"].lower(), r["line"]["type"], r["base_qty"] or 0, r["total"] or 0) for r in cek["rows"])
+    isi_draf = sorted((r["line"]["name"].lower(), r["line"]["type"], r["base_qty"] or 0, r["total"] or 0, r["line"].get("debtor") or "") for r in cek["rows"])
     for c in isi["catatanTersimpan"]:
         if c.get("asal") != draf["asal"] or c.get("id") == draf.get("menggantikan"):
             continue
         jarak = abs((date.fromisoformat(c["hari"]) - date.fromisoformat(draf["hari"])).days)
         if jarak > (HARI_NOTA_SAMA if draf["asal"] == "foto" else 0):
             continue
-        if isi_draf == sorted((b["nama"].lower(), b["jenis"], b["jumlah"] or 0, b["total"] or 0) for b in c["baris"]):
+        if isi_draf == sorted((b["nama"].lower(), b["jenis"], b["jumlah"] or 0, b["total"] or 0, b.get("pihak") or "") for b in c["baris"]):
             return {k: c[k] for k in ("id", "tanggal", "ringkas")}
     return None
 
@@ -277,7 +287,7 @@ def harga_terakhir(baris, draf, isi):
 
 
 KATA = {"sale": ("laku", "sold"), "purchase": ("dibeli", "bought"), "damaged": ("rusak", "damaged"), "used": ("terpakai", "used"),
-        "harvest": ("hasil", "harvested"), "done": ("selesai", "finished"), "expense": ("dibayar", "paid")}
+        "harvest": ("hasil", "harvested"), "done": ("selesai", "finished"), "expense": ("dibayar", "paid"), "repay": ("bayar utang", "paid")}
 
 
 def _satuan(baris):
@@ -290,12 +300,17 @@ def ringkas(cek):
     bagian = []
     for r in cek["rows"]:
         b, kata = r["line"], T(*KATA[r["line"]["type"]])
+        if b["type"] == "repay":
+            bagian.append(T(f"{b['debtor']} bayar utang {rupiah(r['total'])}", f"{b['debtor']} paid {rupiah(r['total'])} of debt"))
+            continue
         if b["type"] == "expense" or b.get("general"):
             bagian.append(f"{b['name']} {rupiah(r['total'])}")
         elif b["basis"] == "left":
             bagian.append(f"{b['name']} {T('sisa', 'left:')} {number_text(b['left'])} {r['product'].get('unit_label') or r['product']['base_unit']}")
         else:
             bagian.append(f"{b['name']} {kata} {number_text(b['qty'])} {_satuan(r)}")
+        if b.get("debtor"):
+            bagian[-1] += T(f" ({b['debtor']} ngutang)", f" ({b['debtor']} owes)")
     return ", ".join(bagian)
 
 
@@ -317,6 +332,8 @@ def rincian(cek):
     for e in cek["effects"]:
         if e["before"] is not None:
             hasil.append([T(f"Stok {e['name'].lower()}", f"{e['name']}, stock"), T(f"{number_text(e['before'])} jadi {number_text(e['after'])}", f"{number_text(e['before'])} to {number_text(e['after'])}")])
+    if cek["money_owed"]:
+        hasil.append([T("Belum dibayar", "Not paid yet"), rupiah(cek["money_owed"])])
     if cek["receipt"]:
         hasil.append([T("Beda dengan total nota", "Difference from receipt total"), rupiah(cek["receipt"]["diff"])])
     return hasil
@@ -373,10 +390,14 @@ def setujui(pengunjung, usaha, nomor, ubahan):
             "masuk": cek["money_in"], "keluar": cek["money_out"], "draf": nomor, "baris": [{
                 "barang": r["product"]["id"] if r["product"] and not r["product"].get("is_new") else r.get("id_baru"), "nama": r["line"]["name"], "jenis": r["line"]["type"],
                 "jumlah": r["base_qty"], "satuan": (r["product"] or {}).get("unit_label") or r["line"]["unit"], "hargaSatuan": r["unit_price"], "total": r["total"] or 0,
+                **({"pihak": r["line"]["debtor"]} if r["line"].get("debtor") else {}),
                 "asli": {**r["line"], "pre_trace": [], "product_id": r["line"]["product_id"] or r.get("id_baru"), "is_new": r["line"]["is_new"] and not r.get("id_baru")},
             } for r in cek["rows"]],
         }
         isi["catatanTersimpan"] = [catatan if c["id"] == kunci else c for c in isi["catatanTersimpan"]] if lama else [catatan, *isi["catatanTersimpan"]]
+        lebih = next((o for o in utang.saldo(isi).values() if o["sisa"] < 0), None)
+        if lebih:
+            raise GateError(400, T(f"Utang {lebih['nama']} jadi minus. Cek lagi jumlah yang sudah dibayar.", f"{lebih['nama']}'s debt would go below zero. Check what was already paid."))
         if perubahan and (isi.get("rencana") or {}).get("status") == "tolak":
             isi["rencana"] = None  # saran lama tidak berlaku lagi
         isi["drafCatatan"] = None if draf["teks"] == isi.get("drafCatatan") else isi.get("drafCatatan")

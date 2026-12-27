@@ -9,6 +9,7 @@ Aturan main modul ini:
 import math
 
 from backend.hitung import jumlah_beli, sisa_hari
+from backend.utang import kunci_orang
 
 # Target stok: cukup untuk sekian hari ke depan. Barang di bawah target disarankan untuk dibeli.
 COVER_DAYS = 7
@@ -176,6 +177,7 @@ EMPTY_LINE = {
     "basis": "qty", "left": None,                       # basis "left": yang disebut sisa stok, bukan jumlah laku
     "price_mode": "total", "price": None, "sell_price": None, "price_ok": False,
     "unsure_product": None, "unreadable": False, "general": False, "amount_hint": None,
+    "debtor": None,                                     # nama yang berutang. "" berarti berutang tapi namanya belum disebut
     "approx": False,                                    # ditulis kira-kira, jadi harus dipastikan pemilik
     "raw": "", "note": "", "pre_trace": [],
 }
@@ -252,12 +254,12 @@ def _check_price(line, product, unit_price, factor):
 # Periksa satu draf catatan
 # ----------------------------------------------------------------------
 
-def validate_batch(lines, products, receipt_total=None, stated_total=None):
+def validate_batch(lines, products, receipt_total=None, stated_total=None, debts=None):
     """
     Hitung dan periksa semua baris sekaligus.
     Dipanggil dua kali: saat pemilik memeriksa (F3), lalu dihitung ulang oleh approval_gate sebelum menyimpan.
     """
-    trace = []
+    trace, paid = [], {}
     rows = [{
         "id": line["id"], "line": line, "product": product_of(line, products),
         "base_qty": None, "factor": 1, "unit_price": None, "total": None,
@@ -267,6 +269,21 @@ def validate_batch(lines, products, receipt_total=None, stated_total=None):
     # 1. Lengkap atau tidak, lalu ubah jumlah ke satuan eceran
     for row in rows:
         line, product = row["line"], row["product"]
+        if line.get("debtor") == "" or (line["type"] == "repay" and not line.get("debtor")):
+            row["missing"].append("debtor")
+        if line["type"] == "repay":  # pelanggan membayar utangnya: uang masuk, stok tidak berubah
+            row["product"] = None
+            if not positive(line["price"], MAX_MONEY):
+                row["missing"].append("price")
+                continue
+            row["total"] = money(line["price"])
+            if debts is not None and line.get("debtor"):  # yang dibayar tidak boleh lebih dari utangnya
+                key = kunci_orang(line["debtor"])
+                owed = debts.get(key, {}).get("sisa", 0) - paid.get(key, 0)
+                paid[key] = paid.get(key, 0) + row["total"]
+                if row["total"] > owed:
+                    row["missing"].append("debt_over")
+            continue
         if line["type"] == "expense" or line.get("general"):  # biaya, atau "uang masuk 150 ribu" tanpa menyebut barang
             if line["type"] == "expense" and not line["name"]:
                 row["missing"].append("name")
@@ -331,7 +348,7 @@ def validate_batch(lines, products, receipt_total=None, stated_total=None):
     # 3. Uang per baris
     for row in rows:
         line, product = row["line"], row["product"]
-        if not product or line["type"] in ("expense", None) or line.get("general"):
+        if not product or line["type"] in ("expense", "repay", None) or line.get("general"):
             continue
         if line["type"] in NO_MONEY:
             if row["base_qty"] is not None:
@@ -386,7 +403,9 @@ def validate_batch(lines, products, receipt_total=None, stated_total=None):
         effect["before"], effect["after"] = before, after
 
     # 5. Total uang
-    ins = [r["total"] for r in rows if r["line"]["type"] == "sale" and positive(r["total"])]
+    # Yang masih utang belum dihitung uang masuk. Uangnya baru masuk saat dibayar.
+    ins = [r["total"] for r in rows if (r["line"]["type"] == "repay" or (r["line"]["type"] == "sale" and r["line"].get("debtor") is None)) and positive(r["total"])]
+    owed_now = sum(r["total"] for r in rows if r["line"]["type"] == "sale" and r["line"].get("debtor") is not None and positive(r["total"]))
     outs = [r["total"] for r in rows if r["line"]["type"] in ("purchase", "expense") and positive(r["total"])]
     money_in, money_out = sum(ins), sum(outs)
     if ins:
@@ -404,14 +423,14 @@ def validate_batch(lines, products, receipt_total=None, stated_total=None):
     # 7. Cocokkan dengan total yang ditulis pemilik: "..., totalnya 27 ribu"
     stated = None
     if positive(stated_total, MAX_MONEY):
-        total, counted = money(stated_total), money_in if money_in > 0 else money_out
+        total, counted = money(stated_total), money_in + owed_now if money_in + owed_now > 0 else money_out
         stated = {"total": total, "counted": counted, "diff": total - counted}
         trace.append(f"stated_total: {total} - {counted} = {total - counted}")
 
     incomplete = [r["id"] for r in rows if r["missing"]]
     useful = [r for r in rows if not r["missing"] and not r["noop"]]
     return {
-        "rows": rows, "effects": effects, "money_in": money_in, "money_out": money_out,
+        "rows": rows, "effects": effects, "money_in": money_in, "money_out": money_out, "money_owed": owed_now,
         "receipt": receipt, "stated": stated, "trace": trace,
         "incomplete": incomplete, "blocking": bool(incomplete) or not useful,
     }

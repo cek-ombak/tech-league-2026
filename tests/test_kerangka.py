@@ -11,7 +11,7 @@ def test_server_jalan():
     assert client.get("/api/status").json()["server"] == "jalan"
 
 
-@pytest.mark.parametrize("alamat", ["/", "/mulai.html", "/tawaran.html", "/riwayat.html", "/periksa.html", "/saran.html", "/laporan.html", "/kalender.html", "/langganan.html", "/langganan.js", "/app.js", "/bahasa.js", "/dasar.js", "/sambungan.js", "/periksa.js", "/style.css"])
+@pytest.mark.parametrize("alamat", ["/", "/mulai.html", "/tawaran.html", "/riwayat.html", "/periksa.html", "/saran.html", "/laporan.html", "/kalender.html", "/langganan.html", "/langganan.js", "/app.js", "/bahasa.js", "/dasar.js", "/sambungan.js", "/utang.html", "/utang.js", "/periksa.js", "/style.css"])
 def test_halaman_bisa_dibuka(alamat):
     assert client.get(alamat).status_code == 200
 
