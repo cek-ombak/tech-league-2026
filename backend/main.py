@@ -3,8 +3,12 @@
 Alurnya: ai_parser membaca, math_engine menghitung, approval_gate menyimpan setelah pengguna setuju.
 """
 
+import logging
 import mimetypes
+import os
 import re
+import time
+from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -25,6 +29,7 @@ from backend import ai_parser, approval_gate, database, laporan
 from backend.ai_parser import MAX_DAYS_BACK, T
 from backend.approval_gate import GateError
 
+log = logging.getLogger("cek_ombak")
 COOKIE = "cek_ombak"
 MAKS_FOTO = 5 * 1024 * 1024
 MAKS_KIRIM = MAKS_FOTO + 200_000
@@ -83,6 +88,13 @@ def tidak_sesuai(_, e):
     return JSONResponse({"detail": T("Ada isian yang belum sesuai. Coba cek lagi.", "Something is not filled in correctly. Please check again."), "kode": "isian"}, status_code=422)
 
 
+@app.exception_handler(Exception)
+def tidak_terduga(_, e):
+    """Isi kesalahan hanya masuk log. Pengguna mendapat pesan biasa."""
+    log.error("Kesalahan tidak terduga", exc_info=e)
+    return JSONResponse({"detail": T("Ada yang tidak beres di server. Catatanmu tidak berubah, coba lagi.", "Something went wrong on the server. Your records did not change, please try again."), "kode": "server"}, status_code=500)
+
+
 # ---------- Siapa yang membuka ----------
 
 def bahasa(bahasa: Literal["id", "en"] = "id"):
@@ -98,6 +110,19 @@ def pengunjung(request: Request):
         if nomor:
             return nomor
     raise GateError(401, T("Muat ulang halamannya dulu.", "Please reload the page first."), "kenalan")
+
+
+_terakhir_baca = defaultdict(deque)
+
+
+def tidak_terlalu_sering(orang: Annotated[int, Depends(pengunjung)]):
+    """Satu orang tidak bisa menghabiskan jatah AI milik semua orang."""
+    batas, sekarang, catatan = int(os.getenv("BATAS_BACA_PER_MENIT") or 20), time.monotonic(), _terakhir_baca[orang]
+    while catatan and sekarang - catatan[0] > 60:
+        catatan.popleft()
+    if len(catatan) >= batas:
+        raise GateError(429, T("Terlalu sering. Tunggu sebentar, lalu coba lagi.", "Too many tries. Wait a moment, then try again."), "sering")
+    catatan.append(sekarang)
 
 
 Usaha = Literal["warung", "petani", "nelayan", "makanan", "klinik", "kantor", "umum"]
@@ -203,11 +228,12 @@ def tampilan(nomor, draf, isi):
             **{k: b[k] for k in ("id", "type", "product_id", "name", "is_new", "qty", "unit", "unit_size", "basis", "left", "price", "price_mode", "approx", "general", "unreadable", "amount_hint", "note")},
             "tertulis": b["raw"], "satuan": approval_gate._satuan(r), "eceran": (produk or {}).get("unit_label") or (produk or {}).get("base_unit"),
             "mirip": (b.get("unsure_product") or {}).get("typed"), "jumlah": r["base_qty"], "total": r["total"], "hargaSatuan": r["unit_price"], "stok": (produk or {}).get("current_stock"),
-            "kurang": r["missing"], "tersedia": r["available"], "peringatan": [{k: v for k, v in w.items() if k != "trace"} for w in r["warnings"]],
+            "kurang": r["missing"], "tersedia": r["available"], "hargaLalu": approval_gate.harga_terakhir(r, draf, isi), "peringatan": [{k: v for k, v in w.items() if k != "trace"} for w in r["warnings"]],
             "pas": cek["receipt"]["diff"] + (r["total"] or 0) if cek["receipt"] else None,
         })
     return {"draf": nomor, "hari": draf["hari"], "teks": draf["teks"], "asal": draf["asal"], "pesan": draf["pesan"], "pembaca": draf["pembaca"], "baris": baris,
-            "masuk": cek["money_in"], "keluar": cek["money_out"], "nota": cek["receipt"], "ditulis": cek["stated"], "masalah": approval_gate._masalah(cek)}
+            "masuk": cek["money_in"], "keluar": cek["money_out"], "nota": cek["receipt"], "ditulis": cek["stated"], "masalah": approval_gate._masalah(cek),
+            "kembar": approval_gate.catatan_kembar(draf, cek, isi)}
 
 
 def jadikan_draf(orang, usaha, baca, teks, asal, hari):
@@ -224,7 +250,7 @@ def dibaca_oleh(baca):
     return nama["label"] if nama["mode"] == "live" and baca["live"] else T("aturan bahasa", "built-in rules")
 
 
-@app.post("/api/baca")
+@app.post("/api/baca", dependencies=[Depends(tidak_terlalu_sering)])
 def baca(body: Tulisan, usaha: Usaha, orang: Orang, _: Annotated[str, Depends(bahasa)]):
     teks, hari_ini = body.teks.strip(), hari_benar(body.hariIni)
     if not teks:
@@ -254,7 +280,7 @@ def jenis_foto(data):
     return None
 
 
-@app.post("/api/nota")
+@app.post("/api/nota", dependencies=[Depends(tidak_terlalu_sering)])
 def baca_nota(usaha: Usaha, orang: Orang, _: Annotated[str, Depends(bahasa)], hariIni: Annotated[str, Form()], foto: Annotated[UploadFile, File()]):
     """Foto dibaca lalu dibuang. Tidak ada foto yang disimpan di server."""
     hari = hari_benar(hariIni)

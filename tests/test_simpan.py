@@ -150,3 +150,58 @@ def test_hari_kosong():
     c = lambda hari: {"id": hari, "hari": hari, "tanggal": hari, "teks": "", "ringkas": "", "asal": "ketikan", "masuk": 1, "keluar": 0, "baris": [{"jenis": "done", "total": 0}]}
     l = susun({"catatanTersimpan": [c("2026-12-03"), c("2026-12-08")], "hariKosong": {"2026-12-05": "tutup"}}, date(2026, 12, 10))
     assert l["kosong"] == [["2026-12-04", "2026-12-04"], ["2026-12-06", "2026-12-07"], ["2026-12-09", "2026-12-09"]] and l["tutup"] == 1
+
+
+def test_sisa_diganti_jadi_biaya(warung):
+    """Dulu membuat server error."""
+    d = warung.baca("mi tinggal dikit")
+    for jenis in ("expense", "purchase", "done"):
+        r = warung.c.post(f"/api/draf/{d['draf']}/periksa", params=warung.p, json={"baris": [{"id": "L1", "type": jenis, "price": 500}]})
+        assert r.status_code == 200 and r.json()["baris"][0]["basis"] == "qty"
+
+
+def nota(warung, kode="jelas"):
+    return warung.terima(warung.c.post(f"/api/nota-contoh/{kode}", params={**warung.p, "hariIni": HARI_INI}))
+
+
+def test_nota_yang_sama_diperingatkan(warung):
+    d = nota(warung)
+    assert d["kembar"] is None
+    warung.setujui(d["draf"])
+    d = nota(warung)
+    assert d["kembar"]["id"] == warung.isi["catatanTersimpan"][0]["id"]
+    assert nota(warung, "grosir")["kembar"] is None
+    assert warung.setujui(d["draf"]).status_code == 200  # hanya peringatan, tetap boleh disimpan
+
+
+def test_ketikan_yang_sama_diperingatkan(warung):
+    warung.setujui(warung.baca("kopi laku 2")["draf"])
+    assert warung.baca("tadi kopi laku 2")["kembar"] and not warung.baca("kopi laku 3")["kembar"] and not warung.baca("kemarin kopi laku 2")["kembar"]
+    kunci = warung.isi["catatanTersimpan"][0]["id"]
+    assert not warung.terima(warung.c.post(f"/api/catatan/{kunci}/perbaiki", params=warung.p))["kembar"]
+
+
+def test_harga_terakhir(warung):
+    assert warung.baca("beli telur 10 20rb")["baris"][0]["hargaLalu"] is None
+    warung.setujui(warung.baca("kemarin beli telur 10 20rb")["draf"])
+    b = warung.baca("beli telur 10 21rb")["baris"][0]
+    assert b["hargaLalu"]["harga"] == 2000 and b["hargaSatuan"] == 2100
+    assert warung.baca("telur laku 1")["baris"][0]["hargaLalu"] is None
+
+
+def test_terlalu_sering_ditahan(warung, monkeypatch):
+    monkeypatch.setenv("BATAS_BACA_PER_MENIT", "3")
+    kode = [warung.c.post("/api/baca", params=warung.p, json={"teks": "kopi laku 1", "hariIni": HARI_INI}).status_code for _ in range(5)]
+    assert kode == [200, 200, 200, 429, 429]
+    assert Warung().baca("kopi laku 1")["draf"]  # orang lain tidak ikut tertahan
+
+
+def test_kesalahan_server_tidak_membocorkan_kode(warung, monkeypatch):
+    from fastapi.testclient import TestClient
+    from backend import laporan, main
+    def rusak(*_):
+        raise RuntimeError("rahasia")
+    monkeypatch.setattr(laporan, "susun", rusak)
+    c = TestClient(main.app, raise_server_exceptions=False, cookies=dict(warung.c.cookies))
+    r = c.get("/api/laporan", params={**warung.p, "hariIni": HARI_INI})
+    assert r.status_code == 500 and "rahasia" not in r.text and r.json()["detail"]

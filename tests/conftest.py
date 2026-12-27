@@ -5,6 +5,7 @@ import tempfile
 
 os.environ["DATABASE_PATH"] = os.path.join(tempfile.mkdtemp(), "tes.db")
 os.environ["AI_PROVIDER"] = "local"
+os.environ["BATAS_BACA_PER_MENIT"] = "100000"
 
 import pytest
 from fastapi.testclient import TestClient

@@ -7,7 +7,7 @@ simpan_keadaan() : perubahan lain dari layar. Catatan dari AI tidak bisa diselun
 
 import re
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from backend import database, math_engine
 from backend.ai_parser import T, UNIT_OF
@@ -20,6 +20,7 @@ HARI_SIMPAN = 60        # data pengunjung yang tidak dibuka selama ini dihapus
 BATAS_CATATAN = 400
 BATAS_BARANG = 50
 BATAS_RIWAYAT = 300
+HARI_NOTA_SAMA = 30     # nota yang sama dalam rentang ini kemungkinan difoto dua kali
 ASAL_AI = ("ketikan", "foto")
 BIDANG = {"drafCatatan", "uang", "catatanTersimpan", "barangBaru", "perubahanStok", "rencana", "tawaran", "jawabanKosong", "hariKosong",
           "statusKalender", "tanggalPengingat", "ditunda", "langganan", "riwayat", "barang", "kenal"}
@@ -228,6 +229,8 @@ def gabung(draf, ubahan, isi):
                 raise GateError(400, T("Barang itu tidak ada di daftarmu.", "That item is not in your list."))
             if pilihan:
                 b.update(name=pilihan["nama"], is_new=False)
+        if b["basis"] == "left" and b["type"] not in (None, "sale", "used", "damaged"):
+            b.update(basis="qty", left=None)  # sisa stok hanya masuk akal untuk barang yang keluar
         if b["type"] in math_engine.NO_MONEY:
             b.update(price=None, price_mode="total")
         elif b["type"] == "sale" and b["price"] is None:
@@ -243,6 +246,34 @@ def gabung(draf, ubahan, isi):
 
 def hitung(draf, isi):
     return math_engine.validate_batch(draf["baris"], daftar_barang(isi, draf.get("menggantikan")), draf.get("total_nota"), draf.get("total_ditulis"))
+
+
+def catatan_kembar(draf, cek, isi):
+    """Catatan tersimpan yang isinya sama persis. Pengguna hanya diperingatkan, karena bisa saja memang terjadi dua kali."""
+    if not cek["rows"] or cek["incomplete"]:
+        return None
+    isi_draf = sorted((r["line"]["name"].lower(), r["line"]["type"], r["base_qty"] or 0, r["total"] or 0) for r in cek["rows"])
+    for c in isi["catatanTersimpan"]:
+        if c.get("asal") != draf["asal"] or c.get("id") == draf.get("menggantikan"):
+            continue
+        jarak = abs((date.fromisoformat(c["hari"]) - date.fromisoformat(draf["hari"])).days)
+        if jarak > (HARI_NOTA_SAMA if draf["asal"] == "foto" else 0):
+            continue
+        if isi_draf == sorted((b["nama"].lower(), b["jenis"], b["jumlah"] or 0, b["total"] or 0) for b in c["baris"]):
+            return {k: c[k] for k in ("id", "tanggal", "ringkas")}
+    return None
+
+
+def harga_terakhir(baris, draf, isi):
+    """Harga beli satuan di catatan sebelumnya (F31). None kalau barangnya belum pernah dibeli."""
+    if baris["line"]["type"] != "purchase" or not baris["product"]:
+        return None
+    lama = [(c["hari"], c["tanggal"], b["hargaSatuan"]) for c in isi["catatanTersimpan"] if c.get("id") != draf.get("menggantikan") and c["hari"] <= draf["hari"]
+            for b in c.get("baris") or [] if b["jenis"] == "purchase" and b["barang"] == baris["product"]["id"] and b.get("hargaSatuan")]
+    if not lama:
+        return None
+    hari, _, harga = max(lama)
+    return {"hari": hari, "harga": harga}
 
 
 KATA = {"sale": ("laku", "sold"), "purchase": ("dibeli", "bought"), "damaged": ("rusak", "damaged"), "used": ("terpakai", "used"),

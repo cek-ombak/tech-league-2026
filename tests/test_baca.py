@@ -94,3 +94,20 @@ def test_pekerjaan_lain():
     assert ringkas(laut.baca("es 4 balok, kembung dapat 40 kg")) == [("es", "purchase", 4, ["price"]), ("kembung", "harvest", 40, [])]
     klinik = Warung("klinik", _isi([("masker", "Masker", "lembar", 20, 1000), ("kasa", "Kasa", "bungkus", 8, 8000)]))
     assert ringkas(klinik.baca("Masker kepakai 10, kasa tinggal dikit")) == [("masker", "used", 10, []), ("kasa", "used", ("sisa", None), ["left"])]
+
+
+@pytest.mark.parametrize("teks", ["setor bank 50rb", "tarik uang di atm 100rb", "tarik tunai 100rb", "nabung 20rb"])
+def test_uang_pindah_tempat_tidak_dicatat(warung, teks):
+    d = warung.baca(teks)
+    assert "pindah tempat" in d["jawab"] and "draf" not in d and "uang" not in d
+
+
+def test_uang_pindah_tidak_mengganggu_catatan_lain(warung):
+    d = warung.baca("kopi laku 5, setor bank 50rb")
+    assert ringkas(d) == [("kopi", "sale", 5, [])] and "pindah tempat" in d["pesan"][0]
+
+
+@pytest.mark.parametrize("teks, jenis, uang", [("nyicil motor 500rb", "expense", 500000), ("transferan dari bu ani 50rb", "sale", 50000), ("gas 1 tabung 22rb", "expense", 22000)])
+def test_uang_masuk_dan_keluar_lain(warung, teks, jenis, uang):
+    b = warung.baca(teks)["baris"][0]
+    assert (b["type"], b["total"], b["kurang"]) == (jenis, uang, [])
