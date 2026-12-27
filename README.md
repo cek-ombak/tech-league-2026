@@ -9,14 +9,6 @@ Membantu usaha kecil dan pekerjaan sehari-hari mencatat dengan bahasa sehari-har
 
 > **Status:** bagian utamanya sudah jalan dari tulisan sampai laporan. Data awalnya contoh, lalu berubah sesuai catatan pengguna. Jalur AI sudah ditulis dan dites dengan jawaban tiruan, tetapi belum dites dengan kunci sungguhan. Bagian [ISI] dilengkapi sebelum dikumpulkan.
 
-## Tim
-
-| Anggota | Penanggung jawab | Bagian di repo |
-| --- | --- | --- |
-| Gio ([@aggtab](https://github.com/aggtab)) | Tampilan dan tes di HP | `frontend/` |
-| Mario ([@siburianmario](https://github.com/siburianmario)) | Mesin baca, agen AI, dan proposal | `backend/ai_parser.py`, `backend/alat.py` |
-| Maxi ([@maxiimln](https://github.com/maxiimln)) | Hitungan, penyimpanan, hosting, dan poster | `backend/math_engine.py`, `backend/approval_gate.py`, `backend/database.py`, `backend/laporan.py` |
-
 ## Key Features
 
 - Tulis catatan dengan bahasa sehari-hari. Kalimat seperti "kopi laku 5 jadi 3 aja" dan "laku 10an" dipahami, dan yang belum pasti ditanyakan
