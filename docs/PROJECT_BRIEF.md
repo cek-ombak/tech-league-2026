@@ -105,6 +105,8 @@ Lima yang paling penting:
 
 ## 8. Kerja tim
 
+Versi awal dikerjakan Gio, Mario, dan Maxi bersama-sama di satu laptop. Karena itu commit awalnya tercatat di akun Gio. Pemakaian AI dicatat di bagian 13.
+
 Semua anggota harus paham seluruh kode, karena juri akan bertanya di final.
 
 ## 9. Jadwal
