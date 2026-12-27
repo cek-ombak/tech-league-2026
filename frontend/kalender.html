@@ -19,8 +19,12 @@
 
   <main class="lembaran">
     <section class="susun" aria-labelledby="nama-bulan">
-      <div class="baris">
-        <h2 id="nama-bulan"></h2>
+      <div class="baris bungkus">
+        <div class="pindah-bulan">
+          <button type="button" class="tombol-bulat" id="bulan-lalu" aria-label="Bulan sebelumnya" data-en-label="Previous month">‹</button>
+          <h2 id="nama-bulan" aria-live="polite"></h2>
+          <button type="button" class="tombol-bulat" id="bulan-depan" aria-label="Bulan berikutnya" data-en-label="Next month">›</button>
+        </div>
         <button type="button" class="tautan-samar" id="buka-bulan" aria-expanded="false" data-en="Show month">Lihat sebulan</button>
       </div>
       <div class="pekan" id="pekan" role="group" aria-label="Pilih tanggal" data-en-label="Choose a date"></div>
@@ -30,6 +34,7 @@
       <div class="keterangan">
         <span><i class="tanda rencana"></i><span data-isi="kalender.labelRencana"></span></span>
         <span><i class="tanda jatuh-tempo"></i><span data-en="Due">Jatuh tempo</span></span>
+        <span><i class="tanda catatan"></i><span data-en="Your notes">Catatanmu</span></span>
         <span><i class="tanda kosong"></i><span data-en="Not recorded">Belum dicatat</span></span>
       </div>
     </section>
@@ -55,9 +60,10 @@
         <h2 id="judul-jadwal">Jadwalmu</h2>
         <button type="button" class="tautan-samar" id="semua-jadwal" hidden data-en="Show all">Lihat semua</button>
       </div>
+      <button type="button" class="tombol" id="tambah-jadwal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="tulisan-tambah"></span></button>
       <div class="saringan" id="saringan" role="group" aria-label="Saring jadwal" data-en-label="Filter schedule"></div>
       <ul class="daftar-kartu" id="jadwal"></ul>
-      <p class="samar" data-en="All schedules are sample data. Changing a reminder here does not change Google Calendar.">Semua jadwal adalah data contoh. Mengubah pengingat di sini tidak mengubah isi Google Calendar.</p>
+      <p class="samar" data-en="Some schedules are samples. Changes here do not change Google Calendar.">Sebagian jadwal di sini contoh. Mengubah jadwal di sini tidak mengubah isi Google Calendar.</p>
     </section>
   </main>
 
@@ -68,6 +74,7 @@
 <script src="dasar.js"></script>
 <script src="sambungan.js"></script>
 <script src="langganan.js"></script>
+<script src="utang.js"></script>
 <script src="periksa.js"></script>
 <script src="app.js"></script>
 </body>

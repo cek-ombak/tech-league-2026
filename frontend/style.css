@@ -36,6 +36,7 @@
   --segmen: #D3EBD2;
   --bayangan: 0 8px 24px rgba(46, 110, 66, .08);
 
+  --catatan: #1F6FA8;
   --bahaya: #B3261E;
   --bahaya-muda: #FDE7E4;
 }
@@ -45,6 +46,7 @@
  */
 :root[data-tema="gelap"] {
   color-scheme: dark;
+  --catatan: #8CCBF2;
   --utama: #A9E0A0;
   --utama-isi: #22765A;
   --utama-tua: #C6EDB9;
@@ -620,6 +622,7 @@ textarea:focus, input:focus {
 .tanda { display: inline-block; width: 9px; height: 9px; }
 .tanda.rencana { background: var(--utama-isi); border-radius: 2px; }
 .tanda.jatuh-tempo { width: 11px; background: var(--peringatan); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.tanda.catatan { background: var(--catatan); border-radius: 50%; }
 .tanda.kosong { border: 2px solid var(--teks); border-radius: 50%; }
 
 /* ---------- Catatan kaki ---------- */
@@ -980,6 +983,14 @@ body[data-halaman="kalender"], body[data-halaman="kalender"] .aplikasi, body[dat
 .kenapa dd { margin: 0; font-weight: 600; }
 .tombol.merekam { background: var(--utama-isi); border-color: var(--utama); color: #FFFFFF; }
 
+.status.biru { background: #D6ECFA; color: #14507A; }
+.label-contoh { padding: 3px 9px; border-radius: 6px; background: var(--kuning-muda); color: var(--kuning-teks); font-size: var(--t1); font-weight: 600; white-space: nowrap; }
+.label-utang { align-self: flex-start; }
+.pindah-bulan { display: flex; align-items: center; gap: 10px; }
+#belum-dibayar { color: var(--utama-tua); }
+.pindah-bulan .tombol-bulat { color: var(--teks); flex: none; width: 44px; height: 44px; line-height: 1; }
+#tambah-jadwal, #catat-utang { flex: none; width: 100%; }
+.isian-dialog input[type="date"], .isian-dialog input[type="time"] { width: 100%; min-height: 54px; padding: 10px 13px; border: 1px solid var(--garis-kuat); border-radius: 14px; background: var(--putih); color: var(--teks); font: 500 var(--t3) Poppins, system-ui, sans-serif; }
 .baris-tema { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--teks-redup); font-size: var(--t2); }
 .baris-tema select { width: auto; min-height: 44px; padding: 6px 10px; border: 0; background: transparent; color: var(--teks-redup); font-size: var(--t2); text-align: right; cursor: pointer; }
 .kabar-koneksi { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; }
@@ -1105,6 +1116,7 @@ main .daftar > li:last-child { border-bottom: 0; }
 [data-tema="gelap"] .status.oranye { background: #FFCB94; color: #43260A; }
 [data-tema="gelap"] .status.kuning { background: #EBE28E; color: #33300F; }
 [data-tema="gelap"] .status.bahaya { background: #FFB4AB; color: #4A0E0A; }
+[data-tema="gelap"] .status.biru { background: #B9DFF7; color: #0E3450; }
 [data-tema="gelap"] .status.netral { background: #34403F; color: #DCE4E1; }
 [data-tema="gelap"] .bulat.hari-ini > span:first-child,
 [data-tema="gelap"] .tanggal.hari-ini > span:first-child,

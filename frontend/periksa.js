@@ -3,7 +3,7 @@
 
 const JENIS = {
   sale: L("Terjual", "Sold"), purchase: L("Dibeli", "Bought"), damaged: L("Rusak", "Damaged"), used: L("Terpakai", "Used"),
-  harvest: L("Hasil", "Harvested"), done: L("Selesai", "Finished"), expense: L("Biaya", "Cost"), left: L("Dihitung ulang", "Recounted"),
+  harvest: L("Hasil", "Harvested"), done: L("Selesai", "Finished"), expense: L("Biaya", "Cost"), left: L("Dihitung ulang", "Recounted"), repay: L("Bayar utang", "Debt payment"),
 };
 const JENIS_DIPAKAI = PAKAI_TAWARAN ? ["purchase", "harvest", "sale", "used", "damaged", "expense"]
   : USAHA === "warung" ? ["sale", "purchase", "damaged", "used", "expense"]
@@ -156,9 +156,28 @@ async function halamanPeriksa(state) {
         : kode === "qty_whole" ? L("Jumlahnya harus angka bulat.", "This must be a whole number.") : L("Jumlah yang belum pasti tidak ditebak.", "Unclear amounts are never guessed.");
       return kotakTanya(b, kode, soal, alasan, [kotakAngka(b.qty, L("Contoh: 10", "Example: 10"), (n) => isiAngka({ qty: n, approx: false }))]);
     }
+    if (kode === "debtor") {
+      const input = buat("input");
+      input.type = "text"; input.maxLength = 40; input.placeholder = L("Contoh: Bu Ani", "Example: Ani");
+      input.onchange = () => ubah(b.id, { debtor: input.value.trim() });
+      const dikenal = daftarUtang(state.catatanTersimpan).filter((o) => o.sisa > 0).slice(0, 4);
+      return kotakTanya(b, kode, b.type === "repay" ? L("Siapa yang bayar utang?", "Who paid their debt?") : L("Siapa yang ngutang?", "Who owes this?"), "",
+        [input, ...(dikenal.length ? [pilihanTombol(dikenal.map((o) => [o.nama, () => { input.value = o.nama; ubah(b.id, { debtor: o.nama }); }]))] : [])]);
+    }
+    if (kode === "debt_over" || (kode === "price" && b.type === "repay")) {
+      const input = kotakAngka(b.price, L("Contoh: 20000", "Example: 20000"), (n) => isiAngka({ price: n, price_mode: "total" }));
+      const cepat = [];
+      const tawarkan = (n, tulisan) => cepat.push([tulisan, () => { input.value = tulisAngka(n); ubah(b.id, { price: n, price_mode: "total" }); }]);
+      if (b.amount_hint >= 1 && b.amount_hint < 1000) tawarkan(b.amount_hint * 1000, rupiah(b.amount_hint * 1000));
+      if (b.utangnya > 0) tawarkan(b.utangnya, L(`Lunas ${rupiah(b.utangnya)}`, `In full, ${rupiah(b.utangnya)}`));
+      if (kode === "debt_over" && !(b.utangnya > 0)) return kotakTanya(b, kode, L(`${b.debtor} belum tercatat ngutang`, `No debt recorded for ${b.debtor}`), L("Catat dulu utangnya, atau hapus baris ini.", "Record the debt first, or remove this line."),
+        [pilihanTombol([[L("Hapus dari catatan ini", "Remove from this record"), () => ubah(b.id, { hapus: true })]])]);
+      return kotakTanya(b, kode, L(`${b.debtor || L("Pelanggan", "Customer")} bayar berapa?`, `How much did ${b.debtor || "they"} pay?`),
+        kode === "debt_over" ? L(`Utangnya tinggal ${rupiah(b.utangnya)}, jadi tidak bisa lebih dari itu.`, `Only ${rupiah(b.utangnya)} is owed, so it cannot be more than that.`) : "", [input, ...(cepat.length ? [pilihanTombol(cepat)] : [])]);
+    }
     if (kode === "price") {
       const satuanJual = b.type === "sale" && !b.general;
-      const soal = b.general ? L("Uang masuknya berapa?", "How much money came in?")
+      const soal = b.general ? (b.debtor === null ? L("Uang masuknya berapa?", "How much money came in?") : L("Utangnya berapa?", "How much is owed?"))
         : satuanJual ? L(`${awalBesar(nm)} dijual berapa per ${satuan}?`, `What is the price per ${satuan} of ${nm}?`)
         : b.type === "expense" ? L(`${awalBesar(nm)} totalnya berapa rupiah?`, `How much was ${nm} in total?`)
         : L(`Beli ${nm}${b.qty ? ` ${angka(b.qty)} ${satuan}` : ""}, totalnya berapa rupiah?`, `How much did ${b.qty ? `${angka(b.qty)} ${satuan} of ` : ""}${nm} cost in total?`);
@@ -200,6 +219,10 @@ async function halamanPeriksa(state) {
 
   // ---------- Isi layar ----------
   function keterangan(b) {
+    if (b.type === "repay") {
+      if (!b.total) return b.debtor || "";
+      return `${b.debtor || "?"} · ${rupiah(b.total)}` + (b.debtor && b.utangnya >= b.total ? L(`, sisa utangnya ${rupiah(b.utangnya - b.total)}`, `, ${rupiah(b.utangnya - b.total)} still owed`) : "");
+    }
     if (b.general) return b.total ? rupiah(b.total) : "";
     if (b.type === "expense") return b.total ? `${JENIS.expense} · ${rupiah(b.total)}` : JENIS.expense;
     if (b.basis === "left") {
@@ -230,20 +253,27 @@ async function halamanPeriksa(state) {
     nama.input.maxLength = 40;
     const jumlah = isian(b.basis === "left" ? L(`Sisa (${b.eceran})`, `Left (${b.eceran})`) : L(`Jumlah (${satuanTampil(b.satuan)})`, `Amount (${satuanTampil(b.satuan)})`), b.basis === "left" ? b.left : b.qty, { maks: 1000000, wajib: false });
     const harga = isian(L("Total uangnya (Rp). Kosongkan kalau mengikuti harga biasa", "Total money (Rp). Leave empty to use the usual price"), b.total || "", { maks: 1000000000, wajib: false });
+    const pengutang = isian(b.type === "repay" ? L("Siapa yang bayar", "Who paid") : L("Yang ngutang. Kosongkan kalau sudah dibayar", "Who owes it. Leave empty if already paid"), b.debtor || "", { teks: true, wajib: b.type === "repay", contoh: L("Contoh: Bu Ani", "Example: Ani") });
+    pengutang.input.maxLength = 40;
     const hapus = buat("button", "tautan-samar", L("Hapus dari catatan ini", "Remove from this record"));
     hapus.type = "button";
     hapus.onclick = () => { ambil("dialog-yakin").close(); ubah(b.id, { hapus: true }); };
     const tampilHarga = () => {
-      harga.el.hidden = !["sale", "purchase", "expense"].includes(jenis.value) || b.basis === "left";
-      jumlah.el.hidden = jenis.value === "expense";
+      harga.el.hidden = !["sale", "purchase", "expense", "repay"].includes(jenis.value) || b.basis === "left";
+      jumlah.el.hidden = ["expense", "repay"].includes(jenis.value) || b.general;
+      nama.el.hidden = b.type === "repay" || b.general;
+      kotakJenis.hidden = b.type === "repay" || b.general;
+      pengutang.el.hidden = !PAKAI_UTANG || !["sale", "repay"].includes(jenis.value);
     };
     jenis.onchange = tampilHarga;
     tampilHarga();
-    bukaDialogYakin(L("Ubah", "Edit"), [nama.el, kotakJenis, jumlah.el, harga.el, hapus], L("Selesai", "Done"), () => {
-      if ([nama, jumlah, harga].map((k) => k.baca()).some((h) => !h.benar)) return PESAN_ANGKA;
+    bukaDialogYakin(L("Ubah", "Edit"), [nama.el, kotakJenis, jumlah.el, harga.el, pengutang.el, hapus], L("Selesai", "Done"), () => {
+      if ([nama, jumlah, harga, pengutang].map((k) => k.baca()).some((h) => !h.benar)) return PESAN_ANGKA;
       const n = nama.input.value.trim();
       const baru = { type: jenis.value };
-      if (n !== b.name) {
+      const siapa = pengutang.input.value.trim();
+      if (!pengutang.el.hidden && siapa !== (b.debtor || "")) baru.debtor = siapa || null;
+      if (!nama.el.hidden && n !== b.name) {
         const ada = [...(DATA.barang || []), ...DATA.kenal].find((x) => x.nama.toLowerCase() === n.toLowerCase());
         Object.assign(baru, jenis.value === "expense" ? { name: n } : ada ? { product_id: ada.id } : { product_id: null, is_new: true, name: n });
       }
@@ -253,7 +283,7 @@ async function halamanPeriksa(state) {
         Object.assign(baru, ada ? { product_id: ada.id } : { product_id: null, is_new: true, name: n });
       }
       const nilai = jumlah.baca().nilai;
-      if (jenis.value !== "expense" && nilai !== (b.basis === "left" ? b.left : b.qty)) Object.assign(baru, b.basis === "left" ? { left: nilai } : { qty: nilai, approx: false });
+      if (!jumlah.el.hidden && nilai !== (b.basis === "left" ? b.left : b.qty)) Object.assign(baru, b.basis === "left" ? { left: nilai } : { qty: nilai, approx: false });
       const uang = harga.baca().nilai;
       if (!harga.el.hidden && (uang || null) !== (b.total || null)) Object.assign(baru, { price: uang || null, price_mode: "total" });
       ubah(b.id, baru);
@@ -288,10 +318,11 @@ async function halamanPeriksa(state) {
       aksi.setAttribute("aria-label", L("Ubah ", "Edit ") + nama);
       aksi.onclick = () => bukaUbahBaris(b);
       kiri.append(buat("div", "nama", nama), buat("div", "kecil", keterangan(b)));
+      if (b.type === "sale" && b.debtor) kiri.append(buat("span", "status kuning label-utang", L(`${b.debtor} ngutang`, `${b.debtor} owes this`)));
       if (b.hargaLalu && b.hargaSatuan) kiri.append(buat("div", "samar", bandingHarga(b)));
       kiri.append(aksi);
       li.append(kiri);
-      if (b.type !== "expense" && !b.general && b.basis === "qty" && b.qty !== null) {
+      if (b.type !== "expense" && b.type !== "repay" && !b.general && b.basis === "qty" && b.qty !== null) {
         const geser = (n) => () => ubah(b.id, { qty: Math.max(0, Math.round((b.qty + n) * 1000) / 1000), approx: false });
         const kurang = tombolBulat("−", L("Kurangi ", "Decrease ") + nama, geser(-1));
         const tambah = tombolBulat("+", L("Tambah ", "Increase ") + nama, geser(1));
@@ -366,8 +397,8 @@ async function halamanPeriksa(state) {
     ambil("judul-selamat").textContent = L("Catatan sudah disimpan", "Record saved");
     ambil("hasil-catatan").replaceChildren(...catatan.baris.map((b) => {
       const li = buat("li");
-      const uang = b.jenis === "expense" || b.asli.general;
-      li.append(buat("b", "", uang ? rupiah(b.total) : `${angka(b.jumlah)} ${satuanTampil(b.satuan)}`), buat("span", "", uang ? b.nama : `${b.nama} ${JENIS[b.jenis].toLowerCase()}`));
+      const uang = b.jenis === "expense" || b.jenis === "repay" || b.asli.general;
+      li.append(buat("b", "", uang ? rupiah(b.total) : `${angka(b.jumlah)} ${satuanTampil(b.satuan)}`), buat("span", "", b.jenis === "repay" ? L(`${b.pihak} bayar utang`, `${b.pihak} paid`) : (uang ? b.nama : `${b.nama} ${JENIS[b.jenis].toLowerCase()}`) + (b.pihak ? L(`, ${b.pihak} ngutang`, `, ${b.pihak} owes`) : "")));
       return li;
     }));
     tampilkan("stok-berubah", stok.length > 0);
@@ -461,16 +492,26 @@ function pasangFoto(state) {
 async function halamanLaporan(state) {
   const pesan = ambil("pesan-laporan");
   const tab = document.querySelectorAll("[data-laporan]");
+  let mundurBulan = 0; // 0 berarti bulan ini, 1 bulan lalu, dan seterusnya
+  const hariLaporan = () => { const d = new Date(); return mundurBulan ? new Date(d.getFullYear(), d.getMonth() - mundurBulan + 1, 0) : d; };
   const rentangTulisan = ([a, b]) => (a === b ? tglPendek(a) : `${tglPendek(a)} – ${tglPendek(b)}`);
 
   async function asli() {
     let l;
     try {
       await hubungan.antrean;
-      l = await api("GET", "laporan", null, { cari: { hariIni: hariLokal() } });
+      l = await api("GET", "laporan", null, { cari: { hariIni: hariLokal(hariLaporan()), bulanLalu: mundurBulan > 0 } });
     } catch (e) { beriPesan(pesan, e.pesan, "error"); return false; }
-    ambil("judul-laporan").textContent = L("Laporan ", "Report, ") + new Date().toLocaleDateString(LOKAL, { month: "long", year: "numeric" });
-    ambil("ket-laporan").textContent = l.tercatat ? L(`${l.tercatat} hari tercatat${l.tutup ? `, ${l.tutup} hari tutup` : ""}`, `${l.tercatat} day${l.tercatat > 1 ? "s" : ""} recorded${l.tutup ? `, ${l.tutup} closed` : ""}`) : L("Belum ada catatan bulan ini", "No records this month yet");
+    pesan.hidden = true;
+    const bulan = hariLaporan().toLocaleDateString(LOKAL, { month: "long", year: "numeric" });
+    tampilkan("pindah-bulan", true);
+    ambil("bulan-laporan").textContent = bulan;
+    ambil("bulan-depan").disabled = !mundurBulan;
+    ambil("bulan-lalu").disabled = hariLokal(hariLaporan()).slice(0, 7) <= l.bulanPertama;
+    tampilkan("belum-dibayar", l.utang > 0 && !mundurBulan);
+    ambil("belum-dibayar").textContent = L(`Belum dibayar pelanggan ${rupiah(l.utang)} →`, `Customers still owe ${rupiah(l.utang)} →`);
+    ambil("judul-laporan").textContent = L("Laporan ", "Report, ") + bulan;
+    ambil("ket-laporan").textContent = l.tercatat ? L(`${l.tercatat} hari tercatat${l.tutup ? `, ${l.tutup} hari tutup` : ""}`, `${l.tercatat} day${l.tercatat > 1 ? "s" : ""} recorded${l.tutup ? `, ${l.tutup} closed` : ""}`) : L("Belum ada catatan di bulan ini", "No records in this month");
     const terbesar = Math.max(l.masuk, l.keluar, 1);
     ambil("selisih").textContent = rupiah(l.selisih);
     ambil("selisih").classList.toggle("minus", l.selisih < 0);
@@ -521,9 +562,14 @@ async function halamanLaporan(state) {
     pesan.hidden = true;
     if (kode === "contoh" || !(await asli())) {
       tab.forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.laporan === "contoh")));
+      tampilkan("pindah-bulan", false);
+      tampilkan("belum-dibayar", false);
       laporanContoh(state);
     }
   }
+  const pindah = (n) => () => { mundurBulan = Math.max(0, mundurBulan + n); asli(); };
+  ambil("bulan-lalu").onclick = pindah(1);
+  ambil("bulan-depan").onclick = pindah(-1);
   tab.forEach((t) => { t.onclick = () => pilih(t.dataset.laporan); });
   ambil("cetak").onclick = () => window.print();
   await pilih(state.catatanTersimpan.some((c) => c.baris) ? "asli" : "contoh");

@@ -21,6 +21,7 @@ function stateAwal() {
     jawabanKosong: null, // untuk laporan contoh
     hariKosong: {}, // tanggal yang ditandai tutup atau lupa
     statusKalender: "tawar",
+    jadwal: [], // catatan dan tagihan yang ditambahkan sendiri di kalender
     ditunda: null, // urusan yang ditunda hari ini
     langganan: null, // diisi data contoh saat pertama dibuka
     riwayat: [],
@@ -43,7 +44,7 @@ function rapikanState(isi) {
   const objek = (x) => !!x && typeof x === "object" && !Array.isArray(x);
   if (!objek(isi)) return awal;
   const hasil = { ...awal, ...isi };
-  ["catatanTersimpan", "barangBaru", "perubahanStok", "riwayat"].forEach((k) => {
+  ["catatanTersimpan", "barangBaru", "perubahanStok", "riwayat", "jadwal"].forEach((k) => {
     hasil[k] = Array.isArray(hasil[k]) ? hasil[k].filter(objek) : [];
   });
   ["rencana", "tawaran", "ditunda", "langganan"].forEach((k) => { if (!objek(hasil[k])) hasil[k] = null; });
@@ -55,6 +56,7 @@ function rapikanState(isi) {
   if (hasil.tawaran && !Array.isArray(hasil.tawaran.daftar)) hasil.tawaran = null;
   const l = hasil.langganan;
   if (l && !(Array.isArray(l.tempat) && Array.isArray(l.janji) && l.tempat.every((t) => objek(t) && objek(t.harga) && objek(t.tanggalHarga) && Array.isArray(t.catatan)))) hasil.langganan = null;
+  hasil.jadwal = hasil.jadwal.filter((j) => typeof j.nama === "string" && j.nama && /^\d{4}-\d{2}-\d{2}$/.test(j.tanggal));
   hasil.barangBaru = hasil.barangBaru.filter((b) => typeof b.nama === "string" && typeof b.id === "string" && Number.isFinite(b.stok));
   const jumlahBarang = (DATA.barang || []).filter((b) => !b.sendiri).length + hasil.barangBaru.length;
   hasil.perubahanStok = hasil.perubahanStok.filter((p) => Number.isInteger(p.barang) && p.barang >= 0 && p.barang < jumlahBarang && (Number.isFinite(p.ubah) || Number.isFinite(p.jadi)));
@@ -242,7 +244,7 @@ const pasangPanggung = (kode) => {
 function pasangPintasan() {
   const isi = [
     ["langganan", "langganan.html", L("Langganan", "Regulars")],
-    PAKAI_TAWARAN ? ["tawaran", "tawaran.html", L("Tawaran", "Offers")] : ["belanja", "saran.html", L("Belanja", "Supplies")],
+    PAKAI_UTANG ? ["utang", "utang.html", L("Utang", "Debts")] : ["belanja", "saran.html", L("Belanja", "Supplies")],
     ["riwayat", "riwayat.html", L("Riwayat", "History")],
   ];
   ambil("pintasan").replaceChildren(...isi.map(([ikon, link, tulisan]) => {
@@ -341,6 +343,7 @@ function simpanCatatanBaru(state, catatan) {
 
 // ---------- Tambah barang sendiri (F38) ----------
 const BATAS_BARANG = 50;
+const BATAS_JADWAL = 300;
 
 // Barang disimpan berdasarkan urutannya, jadi semua yang menunjuk ke urutan ikut digeser.
 function hapusBarang(state, i) {
@@ -515,6 +518,21 @@ function urusanHariIni(state) {
     kode: "janji", ikon: "janji", link: "langganan.html", aksi: L("Cek janji", "Check it"),
     judul: L(`${j.nama} menepati janji?`, `Did ${j.nama} keep the promise?`),
     kenapa: [[L("Tanggal janji", "Promise date"), tglPendek(j.tanggal)], [L("Yang dijanjikan", "Promised"), rupiah(j.janji)]],
+  });
+
+  // Jadwal yang ditulis sendiri untuk hari ini, dan tagihan yang sudah dekat atau terlewat.
+  state.jadwal.filter((x) => x.tanggal === hariIni || (x.jenis === "tagihan" && x.tanggal < tambahHari(hariIni, 4))).sort((a, b) => a.tanggal.localeCompare(b.tanggal)).slice(0, 2).forEach((x) => semua.push({
+    kode: "jadwal-" + x.id, ikon: x.jenis === "tagihan" ? "tagihan" : "janji", link: "kalender.html", aksi: L("Buka kalender", "Open calendar"),
+    judul: x.tanggal < hariIni ? L(`${x.nama} sudah lewat`, `${x.nama} is overdue`) : x.tanggal === hariIni ? L(`${x.nama} hari ini`, `${x.nama} today`) : L(`${x.nama} ${tglPendek(x.tanggal)}`, `${x.nama} on ${tglPendek(x.tanggal)}`),
+    kenapa: [[L("Tanggal", "Date"), tglPendek(x.tanggal)], ...(x.jam ? [[L("Jam", "Time"), x.jam]] : []), ...(x.jumlah ? [[L("Jumlah", "Amount"), rupiah(x.jumlah)]] : [])],
+  }));
+
+  // Utang yang sudah lama belum dibayar (F22).
+  const lama = PAKAI_UTANG && daftarUtang(state.catatanTersimpan).filter((o) => o.sisa > 0 && umurHari(o.sejak) >= HARI_INGATKAN_UTANG).sort((a, b) => a.sejak.localeCompare(b.sejak))[0];
+  if (lama) semua.push({
+    kode: "utang", ikon: "utang", link: "utang.html", aksi: L("Buka utang", "Open debts"),
+    judul: L(`${lama.nama} belum bayar ${rupiah(lama.sisa)}`, `${lama.nama} still owes ${rupiah(lama.sisa)}`),
+    kenapa: [[L("Sejak", "Since"), tglPendek(lama.sejak)], [L("Sudah", "For"), L(`${umurHari(lama.sejak)} hari`, `${umurHari(lama.sejak)} days`)]],
   });
 
   const tempo = Object.keys(tanda).find((t) => tanda[t] === "jatuh-tempo" && t >= hariIni);
@@ -764,6 +782,7 @@ function halamanCatat(state) {
           [buat("p", "", c.ringkas), buat("p", "kecil", DATA.barang ? L("Stoknya dikembalikan seperti sebelum catatan ini.", "Stock goes back to what it was without this record.") : L("Catatan ini dihapus dari daftar.", "This record is removed from the list."))],
           L("Ya, batalkan", "Yes, undo"),
           () => {
+            if (daftarUtangMinus(state.catatanTersimpan.filter((x) => x.id !== c.id))) return L("Belum bisa dibatalkan, utang di catatan ini sudah dibayar. Batalkan dulu pembayarannya.", "Cannot undo yet, the debt in this record was already paid. Undo the payment first.");
             const minus = DATA.barang && gantiPerubahan(state, c.id, []);
             if (minus) return L(`Belum bisa dibatalkan, stok ${DATA.barang[minus.barang].nama.toLowerCase()} jadi minus. Batalkan dulu catatan yang lebih baru.`, `Cannot undo yet, ${DATA.barang[minus.barang].nama.toLowerCase()} would go below zero. Undo the newer record first.`);
             state.catatanTersimpan = state.catatanTersimpan.filter((x) => x.id !== c.id);
@@ -1110,11 +1129,14 @@ function laporanContoh(state) {
 }
 
 // ---------- 5. Kalender ----------
+const tambahHari = (kunci, n) => { const d = new Date(kunci + "T00:00:00"); d.setDate(d.getDate() + n); return hariLokal(d); };
+
 function linkGoogleCalendar(j) {
-  const waktu = (jam) => j.tanggal.replaceAll("-", "") + "T" + jam.replace(":", "") + "00";
+  const polos = (kunci) => kunci.replaceAll("-", "");
+  const waktu = (jam) => polos(j.tanggal) + "T" + jam.replace(":", "") + "00";
   const isi = new URLSearchParams({
     action: "TEMPLATE", text: j.judul, details: j.isi,
-    dates: waktu(j.mulai) + "/" + waktu(j.selesai), ctz: "Asia/Jakarta",
+    dates: j.mulai ? waktu(j.mulai) + "/" + waktu(j.selesai) : polos(j.tanggal) + "/" + polos(tambahHari(j.tanggal, 1)), ctz: "Asia/Jakarta",
   });
   return "https://calendar.google.com/calendar/render?" + isi;
 }
@@ -1124,17 +1146,17 @@ function halamanKalender(state) {
   const usulan = { ...DATA.kalender.usulan };
   // Pengingat yang sudah disetujui tetap di tanggalnya, tidak ikut bergeser besoknya.
   if (state.statusKalender === "ada" && state.tanggalPengingat) usulan.tanggal = state.tanggalPengingat;
-  const NAMA_TANDA = { rencana: labelRencana, "jatuh-tempo": L("Jatuh tempo", "Due"), kosong: L("Belum dicatat", "Not recorded") };
+  const NAMA_TANDA = { rencana: labelRencana, "jatuh-tempo": L("Jatuh tempo", "Due"), catatan: L("Catatanmu", "Your notes"), kosong: L("Belum dicatat", "Not recorded") };
   const keTanggal = (kunci) => new Date(kunci + "T00:00:00");
   const keKunci = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const tulis = (kunci, pilihan) => keTanggal(kunci).toLocaleDateString(LOKAL, pilihan);
-  const [tahun, bulan] = hariIni.split("-").map(Number);
+  const bulanIni = hariIni.slice(0, 7);
+  let bulanDilihat = bulanIni; // "2026-12"
   let saring = "semua";
   let dipilih = null;
 
   pasangPanggung(USAHA);
   ambil("tanggal-besar").textContent = tulis(hariIni, { weekday: "long", day: "numeric", month: "long" });
-  ambil("nama-bulan").textContent = tulis(hariIni, { month: "long", year: "numeric" });
 
   // Yang tampil: hari kosong, tagihan, dan pengingat yang sudah disetujui.
   function daftarJadwal() {
@@ -1145,20 +1167,32 @@ function halamanKalender(state) {
       isi.push({ tanggal: usulan.tanggal, jenis: "rencana", ikon: usulan.ikon, nama: usulan.judul, pengingat: true,
         ket: `${tulis(usulan.tanggal, { weekday: "long", day: "numeric", month: "short" })} · ${usulan.mulai.replace(":", L(".", ":"))}` });
     }
+    state.jadwal.forEach((j) => {
+      const tagihannya = j.jenis === "tagihan";
+      isi.push({ tanggal: j.tanggal, jenis: tagihannya ? "jatuh-tempo" : "catatan", ikon: tagihannya ? "tagihan" : "janji", nama: j.nama, sendiri: j,
+        ket: [tulis(j.tanggal, { weekday: "long", day: "numeric", month: "short" }), j.jam && j.jam.replace(":", L(".", ":")), j.jumlah && rupiah(j.jumlah)].filter(Boolean).join(" · ") });
+    });
     // Yang akan datang lebih dulu, lalu hari yang sudah lewat.
     const lewat = (x) => (x.tanggal < hariIni ? 1 : 0);
     return isi.sort((a, b) => lewat(a) - lewat(b) || a.tanggal.localeCompare(b.tanggal));
   }
 
+  function jenisPada(kunci) {
+    if (state.statusKalender === "ada" && kunci === usulan.tanggal) return "rencana";
+    const milik = state.jadwal.filter((j) => j.tanggal === kunci);
+    if (milik.length) return milik.some((j) => j.jenis === "tagihan") ? "jatuh-tempo" : "catatan";
+    return tanda[kunci];
+  }
+
   function tandaTanggal(kunci) {
-    const jenis = state.statusKalender === "ada" && kunci === usulan.tanggal ? "rencana" : tanda[kunci];
+    const jenis = jenisPada(kunci);
     return jenis ? buat("span", "tanda " + jenis) : null;
   }
 
   function tombolTanggal(kunci, kelas) {
     const el = buat("button", kelas + (kunci === hariIni ? " hari-ini" : ""));
     el.type = "button";
-    const jenis = state.statusKalender === "ada" && kunci === usulan.tanggal ? "rencana" : tanda[kunci];
+    const jenis = jenisPada(kunci);
     el.setAttribute("aria-label", tulis(kunci, { weekday: "long", day: "numeric", month: "long" }) + (jenis ? ", " + NAMA_TANDA[jenis] : ""));
     el.setAttribute("aria-pressed", String(kunci === dipilih));
     el.dataset.tanggal = kunci;
@@ -1176,6 +1210,8 @@ function halamanKalender(state) {
 
   function gambar() {
     const semua = daftarJadwal();
+    const [tahun, bulan] = bulanDilihat.split("-").map(Number);
+    ambil("nama-bulan").textContent = tulis(bulanDilihat + "-01", { month: "long", year: "numeric" });
 
     // Tujuh hari: dua hari ke belakang sampai empat hari ke depan.
     ambil("pekan").replaceChildren(...Array.from({ length: 7 }, (_, i) => {
@@ -1191,7 +1227,7 @@ function halamanKalender(state) {
     const kosongDiDepan = (new Date(tahun, bulan - 1, 1).getDay() + 6) % 7;
     for (let i = 0; i < kosongDiDepan; i++) kotak.push(buat("span"));
     const jumlahHari = new Date(tahun, bulan, 0).getDate();
-    for (let t = 1; t <= jumlahHari; t++) kotak.push(tombolTanggal(`${hariIni.slice(0, 8)}${String(t).padStart(2, "0")}`, "tanggal"));
+    for (let t = 1; t <= jumlahHari; t++) kotak.push(tombolTanggal(`${bulanDilihat}-${String(t).padStart(2, "0")}`, "tanggal"));
     ambil("kalender").replaceChildren(...kotak);
 
     ambil("saringan").replaceChildren(...[["semua", L("Semua", "All")], ...Object.entries(NAMA_TANDA)].map(([kode, tulisan]) => {
@@ -1202,15 +1238,18 @@ function halamanKalender(state) {
       return el;
     }));
 
-    const tampil = semua.filter((x) => (dipilih ? x.tanggal === dipilih : saring === "semua" || x.jenis === saring));
-    ambil("judul-jadwal").textContent = dipilih ? tulis(dipilih, { weekday: "long", day: "numeric", month: "long" }) : L("Jadwalmu", "Your schedule");
+    const bulanLain = bulanDilihat !== bulanIni;
+    const tampil = semua.filter((x) => (dipilih ? x.tanggal === dipilih : (saring === "semua" || x.jenis === saring) && (!bulanLain || x.tanggal.startsWith(bulanDilihat))));
+    ambil("judul-jadwal").textContent = dipilih ? tulis(dipilih, { weekday: "long", day: "numeric", month: "long" }) : bulanLain ? L("Jadwal ", "Schedule, ") + tulis(bulanDilihat + "-01", { month: "long" }) : L("Jadwalmu", "Your schedule");
+    ambil("tulisan-tambah").textContent = dipilih ? L(`Catat di ${tulis(dipilih, { day: "numeric", month: "short" })}`, `Add to ${tulis(dipilih, { day: "numeric", month: "short" })}`) : L("Tambah jadwal", "Add to calendar");
     tampilkan("semua-jadwal", !!dipilih);
-    ambil("jadwal").replaceChildren(...(tampil.length ? tampil.map(kartuJadwal) : [buat("li", "daftar-kosong", L("Tidak ada jadwal.", "Nothing scheduled."))]));
+    const kartu = [...tampil.map(kartuJadwal), ...(dipilih ? state.catatanTersimpan.filter((c) => c.hari === dipilih).map(kartuCatatan) : [])];
+    ambil("jadwal").replaceChildren(...(kartu.length ? kartu : [buat("li", "daftar-kosong", L("Tidak ada jadwal.", "Nothing scheduled."))]));
 
     const depan = semua.filter((x) => x.tanggal >= hariIni).length;
     ambil("ringkas").textContent = depan ? L(`${depan} jadwal terdekat`, `${depan} coming up`) : L("Tidak ada jadwal terdekat", "Nothing coming up");
-    tampilkan("usulan", state.statusKalender === "tawar");
-    tampilkan("batal", state.statusKalender === "batal");
+    tampilkan("usulan", state.statusKalender === "tawar" && !bulanLain);
+    tampilkan("batal", state.statusKalender === "batal" && !bulanLain);
   }
 
   function kartuJadwal(x) {
@@ -1219,7 +1258,7 @@ function halamanKalender(state) {
     img.src = `gambar/ikon-${x.ikon}.svg`;
     img.alt = "";
     const teks = buat("div", "susun-rapat");
-    const label = buat("span", "status " + { rencana: "", "jatuh-tempo": "oranye", kosong: "netral" }[x.jenis], NAMA_TANDA[x.jenis]);
+    const label = buat("span", "status " + { rencana: "", catatan: "biru", "jatuh-tempo": "oranye", kosong: "netral" }[x.jenis], NAMA_TANDA[x.jenis]);
     teks.append(label, buat("div", "nama", x.nama), buat("div", "kecil", x.ket));
     li.append(img, teks);
     if (x.pengingat) {
@@ -1235,7 +1274,102 @@ function halamanKalender(state) {
       aksi.append(google, hapus);
       li.append(aksi);
     }
+    if (x.sendiri) {
+      const aksi = buat("div", "aksi-jadwal");
+      const google = buat("a", "tombol", L("Simpan ke Google Calendar", "Save to Google Calendar"));
+      const j = x.sendiri;
+      const sejam = j.jam && (j.jam < "23" ? String(Number(j.jam.slice(0, 2)) + 1).padStart(2, "0") + j.jam.slice(2) : "23:59");
+      google.href = linkGoogleCalendar({ judul: j.nama, isi: j.jumlah ? rupiah(j.jumlah) : "", tanggal: j.tanggal, mulai: j.jam, selesai: sejam });
+      google.target = "_blank";
+      google.rel = "noopener";
+      const ubah = buat("button", "tombol teks", L("Ubah atau hapus", "Edit or delete"));
+      ubah.type = "button";
+      ubah.onclick = () => bukaJadwal(j);
+      aksi.append(google, ubah);
+      li.append(aksi);
+    }
     return li;
+  }
+
+  // Catatan yang sudah disimpan di tanggal itu ikut terlihat, supaya bulan lalu juga bisa dibaca lagi.
+  function kartuCatatan(c) {
+    const li = buat("li", "kartu-jadwal");
+    const img = buat("img");
+    img.src = "gambar/ikon-riwayat.svg";
+    img.alt = "";
+    const teks = buat("div", "susun-rapat");
+    const uang = [c.masuk && `+${rupiah(c.masuk)}`, c.keluar && `−${rupiah(c.keluar)}`].filter(Boolean).join(", ");
+    teks.append(buat("span", "status netral", L("Sudah dicatat", "Recorded")), buat("div", "nama", c.ringkas));
+    if (uang) teks.append(buat("div", "kecil tabular", uang));
+    li.append(img, teks);
+    return li;
+  }
+
+  function pindahBulan(n) {
+    const [t, b] = bulanDilihat.split("-").map(Number);
+    bulanDilihat = hariLokal(new Date(t, b - 1 + n, 1)).slice(0, 7);
+    dipilih = null;
+    bukaSebulan(true);
+    gambar();
+  }
+
+  function bukaSebulan(buka) {
+    tampilkan("sebulan", buka);
+    tampilkan("pekan", !buka);
+    ambil("buka-bulan").textContent = buka ? (bulanDilihat === bulanIni ? L("Lihat 7 hari", "Show 7 days") : L("Ke hari ini", "Back to today")) : L("Lihat sebulan", "Show month");
+    ambil("buka-bulan").setAttribute("aria-expanded", String(buka));
+  }
+
+  // ---------- Menulis sendiri di kalender (F40) ----------
+  function bukaJadwal(lama) {
+    const nama = isian(L("Apa yang mau dicatat", "What is it"), lama ? lama.nama : "", { teks: true, contoh: L("Contoh: Belanja ke grosir", "Example: Go to the wholesaler") });
+    const jenis = buat("select");
+    [["catatan", L("Catatan atau rencana", "Note or plan")], ["tagihan", L("Tagihan yang harus dibayar", "Bill to pay")]].forEach(([kode, tulisan]) => { const o = buat("option", "", tulisan); o.value = kode; jenis.append(o); });
+    jenis.value = lama ? lama.jenis : "catatan";
+    const kotakJenis = buat("label", "isian-dialog", L("Jenis", "Type"));
+    kotakJenis.append(jenis);
+    const kotakWaktu = (tulisan, tipe, nilai) => {
+      const el = buat("label", "isian-dialog", tulisan);
+      const input = buat("input");
+      input.type = tipe;
+      input.value = nilai || "";
+      el.append(input);
+      return { el, input };
+    };
+    const tanggal = kotakWaktu(L("Tanggal", "Date"), "date", lama ? lama.tanggal : dipilih || (bulanDilihat === bulanIni ? hariIni : bulanDilihat + "-01"));
+    tanggal.input.min = "2020-01-01";
+    tanggal.input.max = "2099-12-31";
+    const jam = kotakWaktu(L("Jam. Boleh dikosongkan", "Time. Optional"), "time", lama && lama.jam);
+    const jumlah = isian(L("Jumlah uangnya (Rp). Boleh dikosongkan", "Amount (Rp). Optional"), lama ? lama.jumlah : "", { wajib: false, maks: 1000000000, contoh: L("Contoh: 150000", "Example: 150000") });
+    const sesuai = () => { jumlah.el.hidden = jenis.value !== "tagihan"; };
+    jenis.onchange = sesuai;
+    sesuai();
+    const isi = [nama.el, kotakJenis, tanggal.el, jam.el, jumlah.el];
+    const selesai = (detail) => { catatJejak(state, "simpan_jadwal", detail, true); gambar(); };
+    if (lama) {
+      const hapus = buat("button", "tautan-samar", L("Hapus jadwal ini", "Delete this"));
+      hapus.type = "button";
+      hapus.onclick = () => {
+        ambil("dialog-yakin").close();
+        state.jadwal = state.jadwal.filter((j) => j !== lama);
+        selesai(L(`${lama.nama} dihapus.`, `${lama.nama} deleted.`));
+      };
+      isi.push(hapus);
+    }
+    bukaDialogYakin(lama ? L("Ubah jadwal", "Edit schedule") : L("Tambah jadwal", "Add to calendar"), isi, L("Simpan", "Save"), () => {
+      const tgl = tanggal.input.value;
+      const tglBenar = /^20\d\d-\d\d-\d\d$/.test(tgl);
+      tanggal.input.setAttribute("aria-invalid", String(!tglBenar));
+      if ([nama, jumlah].map((k) => k.baca()).some((h) => !h.benar) || !tglBenar) return PESAN_ANGKA;
+      if (!lama && state.jadwal.length >= BATAS_JADWAL) return L(`Paling banyak ${BATAS_JADWAL} jadwal. Hapus yang lama dulu.`, `Up to ${BATAS_JADWAL} entries. Delete old ones first.`);
+      const baru = { nama: nama.input.value.trim(), jenis: jenis.value, tanggal: tgl, jam: jam.input.value || "", jumlah: jenis.value === "tagihan" ? jumlah.baca().nilai : null };
+      if (lama) Object.assign(lama, baru); else state.jadwal.push({ id: idBaru(), ...baru });
+      bulanDilihat = tgl.slice(0, 7);
+      dipilih = tgl;
+      saring = "semua";
+      if (bulanDilihat !== bulanIni) bukaSebulan(true);
+      selesai(`${baru.nama}, ${tglPendek(tgl)}`);
+    });
   }
 
   function putuskan(status, detail) {
@@ -1255,11 +1389,13 @@ function halamanKalender(state) {
   ambil("semua-jadwal").onclick = () => { dipilih = null; gambar(); };
   ambil("buka-bulan").onclick = () => {
     const buka = ambil("sebulan").hidden;
-    tampilkan("sebulan", buka);
-    tampilkan("pekan", !buka);
-    ambil("buka-bulan").textContent = buka ? L("Lihat 7 hari", "Show 7 days") : L("Lihat sebulan", "Show month");
-    ambil("buka-bulan").setAttribute("aria-expanded", String(buka));
+    if (!buka) { bulanDilihat = bulanIni; dipilih = null; }
+    bukaSebulan(buka);
+    gambar();
   };
+  ambil("bulan-lalu").onclick = () => pindahBulan(-1);
+  ambil("bulan-depan").onclick = () => pindahBulan(1);
+  ambil("tambah-jadwal").onclick = () => bukaJadwal(null);
   gambar();
 }
 
@@ -1434,6 +1570,7 @@ const NAMA_LANGKAH = {
   simpan_kesepakatan: L("Kesepakatan disimpan", "Deal saved"),
   cek_janji: L("Janji dicek", "Promise checked"),
   simpan_pengingat: L("Keputusan pengingat", "Reminder decision"),
+  simpan_jadwal: L("Jadwal diubah", "Schedule changed"),
 };
 
 function halamanRiwayat(state) {
@@ -1547,6 +1684,7 @@ const HALAMAN = {
   kalender: halamanKalender,
   riwayat: halamanRiwayat,
   langganan: halamanLangganan,
+  utang: halamanUtang,
 };
 
 const nama = document.body.dataset.halaman;
@@ -1566,6 +1704,19 @@ if (nama === "mulai") {
   bukaHalaman();
 }
 
+// Isi awalnya contoh supaya bisa langsung dicoba. Pengguna harus tahu itu bukan datanya sendiri.
+const KUNCI_TAHU_CONTOH = "cek_ombak_tahu_contoh";
+function pasangTandaContoh() {
+  if (!["catat", "saran", "tawaran", "kalender", "langganan"].includes(nama)) return;
+  try { if (localStorage.getItem(KUNCI_TAHU_CONTOH)) return; } catch {}
+  const kotak = buat("div", "pesan-inline kabar-koneksi");
+  const oke = buat("button", "", L("Oke", "OK"));
+  oke.type = "button";
+  oke.onclick = () => { try { localStorage.setItem(KUNCI_TAHU_CONTOH, "1"); } catch {} kotak.remove(); };
+  kotak.append(buat("span", "", L("Ini data contoh, bukan datamu.", "This is sample data, not yours.")), oke);
+  document.querySelector("main").prepend(kotak);
+}
+
 async function bukaHalaman() {
   const state = muatState();
   if (!(await sambung(state))) tandaiPutus();
@@ -1579,5 +1730,6 @@ async function bukaHalaman() {
     sessionStorage.removeItem(KUNCI_PESAN);
   } catch {}
   document.body.classList.remove("memuat");
+  pasangTandaContoh();
   HALAMAN[nama](state);
 }

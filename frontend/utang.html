@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-en="Customer debts">Utang pelanggan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="tema.js"></script>
+</head>
+<body data-halaman="utang">
+<div class="aplikasi">
+  <header class="topbar" id="topbar"></header>
+
+  <main>
+    <div class="tajuk">
+      <h1 data-en="Customer debts">Utang pelanggan</h1>
+      <p class="sub" data-en="Already taken, not paid yet. It counts as money in only when it is paid.">Barangnya sudah diambil, uangnya belum. Baru dihitung uang masuk kalau sudah dibayar.</p>
+    </div>
+
+    <div class="dua-kolom">
+      <div class="kolom" id="daftar-utang"></div>
+
+      <aside class="kolom">
+        <div class="bidang susun-rapat">
+          <div class="kecil" data-en="Not paid yet">Belum dibayar</div>
+          <div class="angka besar" id="total-utang"></div>
+          <div class="kecil" id="jumlah-orang"></div>
+        </div>
+        <button type="button" class="tombol" id="catat-utang" data-en="Record a debt">Catat utang</button>
+        <p class="samar" id="sudah-lunas"></p>
+      </aside>
+    </div>
+  </main>
+
+  <nav id="menu" aria-label="Menu utama" data-en-label="Main menu"></nav>
+</div>
+<script src="bahasa.js"></script>
+<script src="data-contoh.js"></script>
+<script src="dasar.js"></script>
+<script src="sambungan.js"></script>
+<script src="langganan.js"></script>
+<script src="utang.js"></script>
+<script src="periksa.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

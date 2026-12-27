@@ -21,6 +21,11 @@
       <button type="button" data-laporan="asli" data-en="My records">Catatanku</button>
       <button type="button" data-laporan="contoh" data-en="Sample">Contoh</button>
     </div>
+    <div class="pindah-bulan" id="pindah-bulan" hidden>
+      <button type="button" class="tombol-bulat" id="bulan-lalu" aria-label="Bulan sebelumnya" data-en-label="Previous month">‹</button>
+      <span class="nama" id="bulan-laporan" aria-live="polite"></span>
+      <button type="button" class="tombol-bulat" id="bulan-depan" aria-label="Bulan berikutnya" data-en-label="Next month">›</button>
+    </div>
     <p class="pesan-inline" id="pesan-laporan" role="status" hidden></p>
 
     <div class="dua-kolom">
@@ -39,6 +44,7 @@
             <div class="baris"><span data-en="Money out">Uang keluar</span><b class="tabular" id="keluar"></b></div>
             <div class="batang-latar"><div class="batang oranye" id="batang-keluar"></div></div>
           </div>
+          <a class="link-biru" id="belum-dibayar" href="utang.html" hidden></a>
         </div>
 
         <div class="bidang tanya susun" id="kotak-kosong">
@@ -80,6 +86,7 @@
 <script src="dasar.js"></script>
 <script src="sambungan.js"></script>
 <script src="langganan.js"></script>
+<script src="utang.js"></script>
 <script src="periksa.js"></script>
 <script src="app.js"></script>
 </body>
