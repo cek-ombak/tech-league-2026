@@ -1,6 +1,6 @@
 # Kemungkinan dan bug: Cek Ombak
 
-> Versi 3, hasil dicek 27 Desember 2026. Yang masih `Belum` memang belum dites. Gemini sungguhan dicoba dengan 10 kalimat: 8 dijawab Gemini dan semuanya benar, 2 sisanya kena batas pemakaian lalu dibaca aturan bahasa. Foto nota belum dicoba dengan Gemini sungguhan.
+> Versi 3, hasil dicek 27 Desember 2026. Yang masih `Belum` memang belum dites. Gemini sungguhan dicoba dua kali dengan 10 kalimat yang sama. Pertama, 8 dijawab Gemini dan 2 sisanya kena batas pemakaian. Setelah panggilan AI dikurangi, 10 dari 10 dijawab Gemini dan benar. Satu foto nota contoh yang diketik rapi juga terbaca benar. Nota asli dan tulisan tangan belum dicoba.
 
 Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang paling mungkin sudah punya jawaban sebelum juri menemukannya.
 
@@ -198,7 +198,7 @@ Lakukan setiap kali sebelum menggabungkan kode penting:
 | 9 | 27 Des | B5 | Tulis catatan lebih dari 1.000 huruf | Ditolak dengan pesan yang tidak jelas | [ISI] | Selesai |
 | 10 | 27 Des | K5 | Petani atau nelayan mencatat biaya | Daftar biaya di halaman Catat tidak berubah | [ISI] | Selesai |
 | 11 | 27 Des | E4 | Gemini menolak kunci dan menyebut kuncinya di pesan error | Kuncinya ikut tertulis di log server | [ISI] | Selesai |
-| 12 | 27 Des | E3 | Catat 8 kalimat berturut-turut dengan Gemini | Jatah cepat habis karena satu catatan memanggil Gemini dua kali | [ISI] | Selesai, belum dicoba ulang dengan Gemini |
+| 12 | 27 Des | E3 | Catat 8 kalimat berturut-turut dengan Gemini | Jatah cepat habis karena satu catatan memanggil Gemini dua kali | [ISI] | Selesai, sudah dicoba ulang dengan Gemini |
 | 13 | 27 Des | E3 | Tanpa AI, tulis "barang apa nih yang bentar lagi abis" | Tidak dijawab, hanya disuruh melihat halaman lain | [ISI] | Selesai |
 
 **Urutan memperbaiki:**
