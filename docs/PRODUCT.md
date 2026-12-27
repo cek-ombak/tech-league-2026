@@ -127,6 +127,16 @@ F28, F29, dan F30 dikerjakan lebih dulu di antara fitur P1, karena inilah yang m
 | F22 | Catatan utang pelanggan |
 | F24 | Sambungan otomatis ke Google Calendar |
 | F34 | Rute sekali jalan ke beberapa tempat |
+| F39 | Halaman pengelola untuk tim |
+
+**F39. Halaman pengelola untuk tim**
+
+Halaman terpisah untuk tim, bukan untuk pemilik usaha. Statusnya masih rancangan.
+
+- Melihat jumlah pengguna, jenis pekerjaannya, dan kondisi aplikasi.
+- Melihat kalimat atau nota yang salah dibaca, lalu menandainya beres.
+- Catatan, stok, dan uang pengguna tidak bisa dibuka. Yang terlihat hanya kalimat yang dilaporkan pengguna sendiri.
+- Perlu dibuat dulu: login khusus tim dan tombol "Laporkan" di aplikasi.
 
 ## Detail fitur P0
 
