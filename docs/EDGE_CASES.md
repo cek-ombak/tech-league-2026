@@ -37,7 +37,7 @@ Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang pal
 | B4 | Jumlah tidak wajar, misalnya 999999 | Minta konfirmasi atau tolak di atas batas | P1 | Lolos (dicoba di Chrome) |
 | B5 | Nama sangat panjang atau berisi emoji | Dibatasi dan tampilan tidak rusak | P1 | Belum |
 | B6 | Nama berisi kode HTML | Tampil sebagai tulisan, tidak dijalankan | P1 | Lolos (dicoba di Chrome) |
-| B7 | Angka memakai koma atau titik | Aturannya konsisten dan dijelaskan | P1 | Belum |
+| B7 | Angka memakai koma atau titik | Aturannya konsisten dan dijelaskan | P1 | Lolos (dicoba di Chrome) |
 
 ## C. Agen AI
 
@@ -188,6 +188,10 @@ Lakukan setiap kali sebelum menggabungkan kode penting:
 | 4 | 27 Des | J10 | Tulis "setor bank 50rb" | Ditanya seperti barang, "Setor bank berapa pcs" | [ISI] | Selesai |
 | 5 | 27 Des | E5 | Internet putus tepat setelah menekan Simpan | Tekan Simpan lagi muncul pesan error, padahal sudah tersimpan | [ISI] | Selesai |
 | 6 | 27 Des | J9 | Isi uang belanja Rp0, lalu tekan Setuju | Pesannya tidak menjelaskan bahwa uangnya kurang | [ISI] | Selesai |
+| 7 | 27 Des | B7 | Ketik harga "15.000" di kotak angka mana saja | Terbaca Rp15 | [ISI] | Selesai |
+| 8 | 27 Des | B7 | Ketik sisa "2,5" kg | Terbaca 25 | [ISI] | Selesai |
+| 9 | 27 Des | B5 | Tulis catatan lebih dari 1.000 huruf | Ditolak dengan pesan yang tidak jelas | [ISI] | Selesai |
+| 10 | 27 Des | K5 | Petani atau nelayan mencatat biaya | Daftar biaya di halaman Catat tidak berubah | [ISI] | Selesai |
 
 **Urutan memperbaiki:**
 

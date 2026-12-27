@@ -116,15 +116,13 @@ async function halamanPeriksa(state) {
   }
   function kotakAngka(nilai, contoh, simpan) {
     const input = buat("input");
-    input.type = "number"; input.min = 0; input.step = "any"; input.inputMode = "decimal";
-    input.value = nilai ?? "";
+    jadikanKotakAngka(input).value = tulisAngka(nilai);
     input.placeholder = contoh || "";
     input.oninput = () => {
-      const isi = input.value.trim();
-      const n = Number(isi);
-      const benar = isi === "" ? !input.validity.badInput : Number.isFinite(n) && n >= 0 && n <= 1e9;
+      const n = bacaAngka(input.value);
+      const benar = n === null || (Number.isFinite(n) && n >= 0 && n <= 1e9);
       input.setAttribute("aria-invalid", String(!benar));
-      if (benar) simpan(isi === "" ? null : n);
+      if (benar) simpan(n);
     };
     return input;
   }
@@ -149,7 +147,7 @@ async function halamanPeriksa(state) {
     if (kode === "approx") {
       const input = kotakAngka(b.qty, "", (n) => isiAngka({ qty: n, approx: n === null }));
       return kotakTanya(b, kode, L(`${awalBesar(nm)} pastinya berapa ${satuan}?`, `Exactly how many ${satuan} of ${nm}?`), L("Kamu menulisnya kira-kira.", "You wrote a rough number."),
-        [input, pilihanTombol([[L(`Ya, pas ${angka(b.qty)}`, `Yes, exactly ${angka(b.qty)}`), () => { input.value = b.qty; ubah(b.id, { qty: b.qty, approx: false }); }]])]);
+        [input, pilihanTombol([[L(`Ya, pas ${angka(b.qty)}`, `Yes, exactly ${angka(b.qty)}`), () => { input.value = tulisAngka(b.qty); ubah(b.id, { qty: b.qty, approx: false }); }]])]);
     }
     if (kode === "qty" || kode === "qty_whole" || kode === "stock") {
       const soal = kode === "stock" ? L(`Stok ${nm} cuma ${angka(b.tersedia)} ${b.eceran}`, `Only ${angka(b.tersedia)} ${b.eceran} of ${nm} in stock`)
@@ -166,7 +164,7 @@ async function halamanPeriksa(state) {
         : L(`Beli ${nm}${b.qty ? ` ${angka(b.qty)} ${satuan}` : ""}, totalnya berapa rupiah?`, `How much did ${b.qty ? `${angka(b.qty)} ${satuan} of ` : ""}${nm} cost in total?`);
       const input = kotakAngka(b.price, L("Contoh: 50000", "Example: 50000"), (n) => isiAngka({ price: n, price_mode: satuanJual ? "unit" : "total" }));
       const cepat = [];
-      const tawarkan = (n, tulisan) => cepat.push([tulisan, () => { input.value = n; ubah(b.id, { price: n, price_mode: satuanJual ? "unit" : "total" }); }]);
+      const tawarkan = (n, tulisan) => cepat.push([tulisan, () => { input.value = tulisAngka(n); ubah(b.id, { price: n, price_mode: satuanJual ? "unit" : "total" }); }]);
       if (b.amount_hint >= 10 && b.amount_hint < 1000) tawarkan(b.amount_hint * 1000, rupiah(b.amount_hint * 1000));
       if (b.basis === "left" && b.type === "sale") cepat.push([L("Bukan terjual, cuma terpakai", "Not sold, just used"), () => ubah(b.id, { type: "used" })]);
       if (b.unreadable && b.pas > 0) tawarkan(b.pas, L(`${rupiah(b.pas)}, supaya pas dengan total nota`, `${rupiah(b.pas)}, to match the receipt total`));

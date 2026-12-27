@@ -81,15 +81,13 @@ function pesanIngatan(tempat) {
 function isian(label, nilai, { teks = false, maks = 100000000, wajib = true, contoh = "" } = {}) {
   const el = buat("label", "isian-dialog", label);
   const input = buat("input");
-  input.type = teks ? "text" : "number";
-  if (teks) input.maxLength = 80;
-  else { input.min = 0; input.max = maks; input.step = "any"; input.inputMode = "decimal"; }
-  input.value = nilai ?? "";
+  if (teks) { input.type = "text"; input.maxLength = 80; } else jadikanKotakAngka(input);
+  input.value = teks ? nilai ?? "" : tulisAngka(nilai);
   input.placeholder = contoh;
   el.append(input);
   const baca = () => {
     const isi = input.value.trim();
-    const angka = Number(isi);
+    const angka = teks ? null : bacaAngka(isi);
     const benar = teks ? (!wajib || isi !== "") : (isi === "" ? !wajib : Number.isFinite(angka) && angka >= 0 && angka <= maks);
     input.setAttribute("aria-invalid", String(!benar));
     return benar ? { benar, nilai: teks ? isi : (isi === "" ? null : angka) } : { benar };
@@ -141,10 +139,10 @@ function halamanLangganan(state) {
   pilih.onchange = () => { data.produk = Number(pilih.value); gambar(); };
 
   const jumlah = ambil("jumlah");
-  jumlah.value = data.jumlah;
+  jadikanKotakAngka(jumlah).value = tulisAngka(data.jumlah);
   jumlah.oninput = () => {
-    const n = Number(jumlah.value);
-    const benar = jumlah.value.trim() !== "" && Number.isFinite(n) && n > 0 && n <= 100000;
+    const n = bacaAngka(jumlah.value);
+    const benar = Number.isFinite(n) && n > 0 && n <= 100000;
     jumlah.setAttribute("aria-invalid", String(!benar));
     if (benar) { data.jumlah = n; gambar(); }
   };

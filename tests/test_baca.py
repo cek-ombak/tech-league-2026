@@ -107,7 +107,7 @@ def test_uang_pindah_tidak_mengganggu_catatan_lain(warung):
     assert ringkas(d) == [("kopi", "sale", 5, [])] and "pindah tempat" in d["pesan"][0]
 
 
-@pytest.mark.parametrize("teks, jenis, uang", [("nyicil motor 500rb", "expense", 500000), ("transferan dari bu ani 50rb", "sale", 50000), ("gas 1 tabung 22rb", "expense", 22000)])
+@pytest.mark.parametrize("teks, jenis, uang", [("nyicil motor 500rb", "expense", 500000), ("transferan dari bu ani 50rb", "sale", 50000), ("gas 1 tabung 22rb", "expense", 22000), ("bbm 50rb", "expense", 50000)])
 def test_uang_masuk_dan_keluar_lain(warung, teks, jenis, uang):
     b = warung.baca(teks)["baris"][0]
     assert (b["type"], b["total"], b["kurang"]) == (jenis, uang, [])

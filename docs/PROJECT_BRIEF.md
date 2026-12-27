@@ -199,7 +199,7 @@ Nama file: `SoftDev_CekOmbak_NamaKetua_Proposal`, `_Poster`, dan `_Orisinalitas`
 | 27 Des 2026 | Claude | Penggabungan tampilan dan mesin, server, database, laporan, dan 80 tes | [ISI] |
 | 27 Des 2026 | Claude | Warna baru mode terang dan gelap, gambar suasana malam, tampilan laptop, dan tanggal kalender ikut hari asli | [ISI] |
 | 27 Des 2026 | Claude | Tambahan kata sehari-hari di mesin baca, 17 tes baru, dan pengaturan hosting | [ISI] |
-| 27 Des 2026 | Claude | Mencari dan membetulkan bug, peringatan catatan dobel, F31 harga kemarin, kabar koneksi putus, mode gelap ikut perangkat, dan 14 tes baru | [ISI] |
+| 27 Des 2026 | Claude | Mencari dan membetulkan bug, peringatan catatan dobel, F31 harga kemarin, kabar koneksi putus, mode gelap ikut perangkat, cara membaca angka di kotak isian, dan 15 tes baru | [ISI] |
 
 ## 14. Yang belum diputuskan
 

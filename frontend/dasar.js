@@ -7,6 +7,36 @@ const rupiah = (angka) => {
 };
 const angka = (n) => Number(n).toLocaleString(LOKAL, { maximumFractionDigits: 3 }); // 2.5 menjadi 2,5
 
+// ---------- Kotak angka ----------
+// Kotak angka bawaan browser membaca "15.000" sebagai 15. Karena itu angkanya dibaca sendiri:
+// "15.000" = 15000, "2,5" = 2.5, "50rb" = 50000. Kosong menjadi null, yang bukan angka menjadi NaN.
+function bacaAngka(teks) {
+  const t = String(teks).toLowerCase().replace(/\s+/g, "").replace(/^rp\.?/, "");
+  if (!t) return null;
+  const [, isi, kali] = t.match(/^(-?[\d.,]+)(rb|ribu|k|jt|juta)?$/) || [];
+  if (!isi) return NaN;
+  let n = NaN;
+  if (/^-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(isi)) n = Number(isi.replaceAll(".", "").replace(",", "."));
+  else if (/^-?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(isi)) n = Number(isi.replaceAll(",", ""));
+  else if (/^-?\d+([.,]\d+)?$/.test(isi)) n = Number(isi.replace(",", "."));
+  return Math.round(n * (kali ? (kali[0] === "j" ? 1e6 : 1e3) : 1) * 1000) / 1000;
+}
+
+// Kebalikannya. Pecahan tiga angka diberi nol di belakang, supaya "1,125" tidak terbaca seribu lebih.
+function tulisAngka(n) {
+  if (n === null || n === undefined || n === "" || !Number.isFinite(Number(n))) return "";
+  const hasil = angka(n);
+  return /[.,]\d{3}$/.test(hasil) && !Number.isInteger(Number(n)) ? hasil + "0" : hasil;
+}
+
+function jadikanKotakAngka(input) {
+  input.type = "text";
+  input.inputMode = "decimal";
+  input.autocomplete = "off";
+  input.addEventListener("blur", () => { const n = bacaAngka(input.value); if (Number.isFinite(n)) input.value = tulisAngka(n); });
+  return input;
+}
+
 // ---------- Profil: nama panggilan dan jenis usaha ----------
 const KUNCI_PROFIL = "cek_ombak_profil";
 

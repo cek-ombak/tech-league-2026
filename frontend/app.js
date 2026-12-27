@@ -653,6 +653,18 @@ function pasangSuara(state) {
   window.addEventListener("pagehide", () => { if (aktif) aktif.abort(); });
 }
 
+// Biaya awal ditambah biaya dan belanja yang sudah dicatat sendiri (petani dan nelayan).
+function biayaSekarang(state) {
+  const hasil = DATA.biaya.map((b) => ({ ...b }));
+  state.catatanTersimpan.forEach((c) => (c.baris || []).forEach((r) => {
+    if (!["expense", "purchase"].includes(r.jenis) || !r.total) return;
+    const ada = hasil.find((b) => b.nama.toLowerCase() === r.nama.toLowerCase());
+    if (ada) { ada.jumlah += r.total; ada.ket = L("Ditambah catatanmu", "Including your records"); }
+    else hasil.push({ nama: r.nama, ket: L("Dari catatanmu", "From your records"), jumlah: r.total });
+  }));
+  return hasil.sort((a, b) => b.jumlah - a.jumlah);
+}
+
 // ---------- 1. Catat ----------
 function halamanCatat(state) {
   const catatanEl = ambil("catatan");
@@ -675,7 +687,7 @@ function halamanCatat(state) {
 
   const daftarStok = ambil("stok");
   if (PAKAI_TAWARAN) {
-    daftarStok.replaceChildren(...DATA.biaya.map((b) => {
+    daftarStok.replaceChildren(...biayaSekarang(state).map((b) => {
       const li = buat("li", "baris");
       const kiri = buat("div", "susun-rapat");
       kiri.append(buat("div", "nama", b.nama), buat("div", "kecil", b.ket));
@@ -832,11 +844,10 @@ function halamanSaran(state) {
   const hitungTotal = () => DATA.barang.reduce((t, b, i) => t + b.harga * jumlah[i], 0);
   const inputUang = ambil("input-uang");
   if (inputUang) {
-    inputUang.value = state.uang;
+    jadikanKotakAngka(inputUang).value = tulisAngka(state.uang);
     inputUang.addEventListener("input", () => {
-      const raw = inputUang.value.trim();
-      const val = Number(raw);
-      if (raw === "" || Number.isNaN(val) || !Number.isFinite(val) || val < 0 || val > 100000000) {
+      const val = bacaAngka(inputUang.value);
+      if (val === null || !Number.isFinite(val) || val < 0 || val > 100000000) {
         ambil("pesan-uang").textContent = L("Masukkan nominal uang yang wajar (Rp0 – Rp100.000.000).", "Enter an amount between Rp0 and Rp100,000,000.");
         ambil("pesan-uang").hidden = false;
         return;
@@ -1272,10 +1283,11 @@ function halamanTawaran(state) {
 
   // Mengubah angka membatalkan pilihan lama, supaya persetujuan selalu untuk angka yang terlihat.
   function pasangInput(input, nilai, maks, simpanNilai) {
-    input.value = nilai;
+    const min = Number(input.min) || 0; // sebelum diubah jadi kotak tulisan
+    jadikanKotakAngka(input).value = tulisAngka(nilai);
     input.oninput = () => {
-      const n = Number(input.value);
-      const benar = input.value.trim() !== "" && Number.isFinite(n) && n >= Number(input.min) && n <= maks;
+      const n = bacaAngka(input.value);
+      const benar = Number.isFinite(n) && n >= min && n <= maks;
       input.setAttribute("aria-invalid", String(!benar));
       if (benar) { salah.delete(input); simpanNilai(n); } else salah.add(input);
       isi.pilihan = null;
@@ -1294,9 +1306,6 @@ function halamanTawaran(state) {
     KOLOM.forEach(([kunci, label, maks]) => {
       const l = buat("label", "", label);
       const input = buat("input");
-      input.type = "number";
-      input.min = 0;
-      input.inputMode = "decimal";
       pasangInput(input, t[kunci], maks, (n) => { t[kunci] = n; });
       l.append(input);
       kotak.append(l);

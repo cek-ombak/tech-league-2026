@@ -98,7 +98,7 @@ VERB_OF = _flip({
 
 EXPENSE_NOUN = set("""listrik token pln pdam pam plastik kresek sewa kontrakan parkir bensin solar ongkir ongkos biaya iuran
     transport transportasi ojek ojol angkot sampah kebersihan keamanan retribusi gaji upah tukang wifi internet gas lpg elpiji
-    pajak servis service sumbangan cicilan nyicil cicil angsuran""".split())
+    pajak servis service sumbangan cicilan nyicil cicil angsuran bbm pertalite pertamax""".split())
 
 LEFT = set("sisa sisanya tersisa nyisa tinggal tinggalnya".split())
 STOCK = set("stok stoknya stock".split())
