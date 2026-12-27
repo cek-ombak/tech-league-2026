@@ -29,6 +29,23 @@ const profil = muatProfil() || (Object.hasOwn(DATA_USAHA, usahaDiAlamat || "") ?
 const USAHA = profil ? profil.usaha : "warung";
 const DATA = DATA_USAHA[USAHA];
 
+// Kalau browser menolak menyimpan, pilihan pekerjaan ikut dibawa di alamat setiap pindah halaman.
+const BISA_SIMPAN = (() => {
+  try { localStorage.setItem("cek_ombak_tes", "1"); localStorage.removeItem("cek_ombak_tes"); return true; } catch { return false; }
+})();
+function denganPilihan(alamat) {
+  if (BISA_SIMPAN) return alamat;
+  const [jalur, cari = ""] = alamat.split("?");
+  const isi = new URLSearchParams(cari);
+  isi.set("usaha", USAHA);
+  if (BAHASA === "en") isi.set("bahasa", "en");
+  return `${jalur}?${isi}`;
+}
+if (!BISA_SIMPAN) document.addEventListener("click", (e) => {
+  const a = e.target.closest?.("a[href]");
+  if (a && /^[a-z]+\.html/.test(a.getAttribute("href"))) a.setAttribute("href", denganPilihan(a.getAttribute("href")));
+}, true);
+
 // ---------- Tanggal contoh ikut hari asli ----------
 // Data contoh ditulis dengan patokan 26 Desember 2026. Rencana, tagihan, dan usulan
 // digeser supaya jaraknya ke hari ini tetap sama. Hari kosong tidak digeser,

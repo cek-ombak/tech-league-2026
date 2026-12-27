@@ -44,7 +44,7 @@ const barangUntukServer = (b) => ({
 
 function terimaDariServer(state, isi, revisi) {
   const { barang, kenal, ...milik } = isi;
-  Object.assign(state, stateAwal(), milik);
+  Object.assign(state, rapikanState(milik));
   hubungan.revisi = revisi;
   try { localStorage.setItem(KUNCI_STATE, JSON.stringify(state)); } catch {}
   salinan({ revisi, kotor: false });
@@ -67,15 +67,67 @@ function kirimState(state) {
       hubungan.revisi = revisi;
       if (urutan === hubungan.urutan) salinan({ revisi, kotor: false });
     } catch (e) {
-      if (e.kode === "putus" || e.status >= 500) { hubungan.nyala = false; return; }
+      if (e.kode === "putus" || e.status >= 500) { tandaiPutus(); return; }
       const { isi: asli, revisi } = await api("GET", "keadaan").catch(() => ({}));
-      if (!asli) { hubungan.nyala = false; return; }
+      if (asli === null && e.status === 400) { // server menolak dan belum punya salinan: mulai dari contoh, data lamanya disisihkan
+        try { localStorage.setItem(KUNCI_STATE + "_rusak", JSON.stringify(state)); localStorage.removeItem(KUNCI_STATE); localStorage.removeItem(KUNCI_SALINAN); } catch {}
+        muatUlangKarena(L("Data lama di browser ini rusak, jadi dimulai lagi dari contoh.", "The old data in this browser was damaged, so this starts again from the sample."));
+        return;
+      }
+      if (!asli) { tandaiPutus(); return; }
       terimaDariServer(state, asli, revisi);
       muatUlangKarena(e.pesan);
     }
   });
   return hubungan.antrean;
 }
+
+// ---------- Kabar koneksi ----------
+// Perubahan tetap disimpan di browser dan dikirim sendiri saat halaman dibuka lagi.
+const JEDA_CEK = 8000;
+function tandaiPutus() {
+  hubungan.nyala = false;
+  const main = [...document.querySelectorAll("main")].find((m) => !m.hidden);
+  if (ambil("kabar-koneksi") || !main || document.body.dataset.halaman === "periksa") return; // halaman Periksa punya pesannya sendiri
+  const kotak = buat("div", "pesan-inline kabar-koneksi");
+  kotak.id = "kabar-koneksi";
+  kotak.setAttribute("role", "status");
+  const tulisan = buat("span", "", PUNYA_SERVER
+    ? L("Belum terhubung. Perubahanmu disimpan dulu di sini.", "Not connected. Your changes are kept here for now.")
+    : PESAN_PUTUS);
+  kotak.append(tulisan);
+  main.prepend(kotak);
+  if (!PUNYA_SERVER) return;
+  const cek = setInterval(async () => {
+    try { await api("GET", "status", null, { batas: 5000 }); } catch { return; }
+    clearInterval(cek);
+    tulisan.textContent = L("Sudah terhubung lagi.", "Connected again.");
+    const muat = buat("button", "", L("Muat ulang", "Reload"));
+    muat.type = "button";
+    muat.onclick = () => location.reload();
+    kotak.append(muat);
+  }, JEDA_CEK);
+}
+
+// Kalau ada bagian yang rusak, pengguna diberi tahu dan tidak dibiarkan melihat layar kosong.
+function kabarkanRusak(e) {
+  if (typeof buat !== "function" || ambil("kabar-rusak") || (e.filename && !e.filename.startsWith(location.origin))) return; // bukan dari kode kita
+  if (/ResizeObserver|Script error/.test(e.message || "")) return;
+  const main = [...document.querySelectorAll("main")].find((m) => !m.hidden) || document.body;
+  const kotak = buat("div", "pesan-inline error kabar-koneksi");
+  kotak.id = "kabar-rusak";
+  kotak.setAttribute("role", "alert");
+  const muat = buat("button", "", L("Muat ulang", "Reload"));
+  muat.type = "button";
+  muat.onclick = () => location.reload();
+  kotak.append(buat("span", "", L("Ada bagian yang gagal dimuat. Catatan yang sudah disimpan tetap aman.", "Part of this page failed to load. Your saved records are safe.")), muat);
+  main.prepend(kotak);
+}
+window.addEventListener("error", kabarkanRusak);
+window.addEventListener("unhandledrejection", (e) => kabarkanRusak({ message: String(e.reason && e.reason.message || "") }));
+
+// Tombol kembali di HP bisa menampilkan halaman lama. Muat ulang supaya angkanya yang terbaru.
+window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
 
 // Dipanggil sekali tiap halaman dibuka. Hasilnya true kalau servernya menjawab.
 async function sambung(state, batas = 4000) {

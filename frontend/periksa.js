@@ -44,7 +44,7 @@ async function halamanPeriksa(state) {
     state.drafCatatan = null;
     simpanState(state);
     await hubungan.antrean;
-    location.replace(PAKAI_TAWARAN ? "tawaran.html" : "saran.html");
+    location.replace(denganPilihan(PAKAI_TAWARAN ? "tawaran.html" : "saran.html"));
   };
 
   try {
@@ -215,6 +215,13 @@ async function halamanPeriksa(state) {
     return `${jenis}, ${b.jumlah && b.jumlah !== b.qty ? `${satuan} = ${angka(b.jumlah)} ${b.eceran}` : satuan}`;
   }
 
+  // Harga kemarin (F31). Harga lamanya dari catatan yang sudah disimpan, bukan perkiraan.
+  function bandingHarga(b) {
+    const beda = Math.round(b.hargaSatuan - b.hargaLalu.harga);
+    const lama = L(`${tglPendek(b.hargaLalu.hari)} beli ${rupiah(b.hargaLalu.harga)} per ${b.eceran}`, `${tglPendek(b.hargaLalu.hari)}: ${rupiah(b.hargaLalu.harga)} per ${b.eceran}`);
+    return lama + (beda > 0 ? L(`, sekarang naik ${rupiah(beda)}`, `, now up ${rupiah(beda)}`) : beda < 0 ? L(`, sekarang turun ${rupiah(-beda)}`, `, now down ${rupiah(-beda)}`) : L(", harganya masih sama", ", same price now"));
+  }
+
   function bukaUbahBaris(b) {
     const jenis = buat("select");
     const boleh = b.basis === "left" ? JENIS_DIPAKAI.filter((j) => ["sale", "used", "damaged"].includes(j)) : JENIS_DIPAKAI;
@@ -282,7 +289,9 @@ async function halamanPeriksa(state) {
       aksi.type = "button";
       aksi.setAttribute("aria-label", L("Ubah ", "Edit ") + nama);
       aksi.onclick = () => bukaUbahBaris(b);
-      kiri.append(buat("div", "nama", nama), buat("div", "kecil", keterangan(b)), aksi);
+      kiri.append(buat("div", "nama", nama), buat("div", "kecil", keterangan(b)));
+      if (b.hargaLalu && b.hargaSatuan) kiri.append(buat("div", "samar", bandingHarga(b)));
+      kiri.append(aksi);
       li.append(kiri);
       if (b.type !== "expense" && !b.general && b.basis === "qty" && b.qty !== null) {
         const geser = (n) => () => ubah(b.id, { qty: Math.max(0, Math.round((b.qty + n) * 1000) / 1000), approx: false });
@@ -311,7 +320,14 @@ async function halamanPeriksa(state) {
       kotak.replaceChildren(buat("p", "", L(`Kamu menulis total ${rupiah(hasil.ditulis.total)}, hitungannya ${rupiah(hasil.ditulis.counted)}. Cek lagi harganya kalau ada yang beda.`, `You wrote ${rupiah(hasil.ditulis.total)} in total, but it adds up to ${rupiah(hasil.ditulis.counted)}. Check the prices.`)));
     }
 
-    beriPesan(pesan, hasil.masalah || L("Sudah lengkap. Tekan Simpan kalau semuanya benar.", "All filled in. Press Save if everything is right."), hasil.masalah ? "" : "sukses");
+    // Catatan yang sama persis hanya diperingatkan. Pengguna yang tahu apakah memang terjadi dua kali.
+    tampilkan("kembar", !!hasil.kembar);
+    if (hasil.kembar) {
+      ambil("judul-kembar").textContent = hasil.asal === "foto" ? L("Nota ini sepertinya sudah dicatat", "This receipt looks already recorded") : L("Ini sepertinya sudah dicatat", "This looks already recorded");
+      ambil("isi-kembar").textContent = L(`Kamu menyimpan yang sama ${waktuCatatan(hasil.kembar.tanggal)}. Kalau memang dua kali, simpan saja.`, `You saved the same thing on ${waktuCatatan(hasil.kembar.tanggal)}. If it really happened twice, go ahead and save.`);
+    }
+
+    beriPesan(pesan, hasil.kembar ? "" : hasil.masalah || L("Sudah lengkap. Tekan Simpan kalau semuanya benar.", "All filled in. Press Save if everything is right."), hasil.masalah ? "" : "sukses");
   }
 
   const kotakHari = ambil("hari");
@@ -335,6 +351,11 @@ async function halamanPeriksa(state) {
       terimaDariServer(state, j.isi, j.revisi);
       tampilkanSelamat(j);
     } catch (e) {
+      if (e.kode === "sudah") { // simpanan sebelumnya ternyata sampai, hanya kabarnya yang tidak kembali
+        try { sessionStorage.setItem(KUNCI_PESAN, L("Catatan ini sudah tersimpan.", "This record is already saved.")); } catch {}
+        location.href = denganPilihan("index.html");
+        return;
+      }
       tombolSimpan.disabled = false;
       await hitungUlang();
       beriPesan(pesan, e.pesan, "error");

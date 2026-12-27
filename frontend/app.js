@@ -31,10 +31,34 @@ function muatState() {
   try {
     const raw = localStorage.getItem(KUNCI_STATE);
     if (!raw) return stateAwal();
-    return { ...stateAwal(), ...JSON.parse(raw) };
+    return rapikanState(JSON.parse(raw));
   } catch {
     return stateAwal();
   }
+}
+
+// Data di browser bisa rusak atau berasal dari versi lama. Bagian yang rusak kembali ke awal, sisanya tetap dipakai.
+function rapikanState(isi) {
+  const awal = stateAwal();
+  const objek = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+  if (!objek(isi)) return awal;
+  const hasil = { ...awal, ...isi };
+  ["catatanTersimpan", "barangBaru", "perubahanStok", "riwayat"].forEach((k) => {
+    hasil[k] = Array.isArray(hasil[k]) ? hasil[k].filter(objek) : [];
+  });
+  ["rencana", "tawaran", "ditunda", "langganan"].forEach((k) => { if (!objek(hasil[k])) hasil[k] = null; });
+  if (!objek(hasil.hariKosong)) hasil.hariKosong = {};
+  if (!Number.isFinite(hasil.uang) || hasil.uang < 0) hasil.uang = awal.uang;
+  if (typeof hasil.drafCatatan !== "string") hasil.drafCatatan = null;
+  if (!["tawar", "ada", "batal"].includes(hasil.statusKalender)) hasil.statusKalender = awal.statusKalender;
+  if (hasil.ditunda && !Array.isArray(hasil.ditunda.kode)) hasil.ditunda = null;
+  if (hasil.tawaran && !Array.isArray(hasil.tawaran.daftar)) hasil.tawaran = null;
+  const l = hasil.langganan;
+  if (l && !(Array.isArray(l.tempat) && Array.isArray(l.janji) && l.tempat.every((t) => objek(t) && objek(t.harga) && objek(t.tanggalHarga) && Array.isArray(t.catatan)))) hasil.langganan = null;
+  hasil.barangBaru = hasil.barangBaru.filter((b) => typeof b.nama === "string" && typeof b.id === "string" && Number.isFinite(b.stok));
+  const jumlahBarang = (DATA.barang || []).filter((b) => !b.sendiri).length + hasil.barangBaru.length;
+  hasil.perubahanStok = hasil.perubahanStok.filter((p) => Number.isInteger(p.barang) && p.barang >= 0 && p.barang < jumlahBarang && (Number.isFinite(p.ubah) || Number.isFinite(p.jadi)));
+  return hasil;
 }
 
 function simpanState(state) {
@@ -111,8 +135,6 @@ const MENU = [
   ["laporan", "laporan.html", L("Laporan", "Report"), "M5 20V11M12 20V4M19 20v-6"],
   ["kalender", "kalender.html", L("Kalender", "Calendar"), "M4 6h16v14H4zM4 10.5h16M8.5 3.5V7M15.5 3.5V7"],
 ];
-const IKON_BULAN = "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z";
-const IKON_MATAHARI = "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4";
 const IKON_OMBAK = "M3 14c2.5-3 5-3 7.5 0s5 3 7.5 0l3-3M3 9c2.5-3 5-3 7.5 0s5 3 7.5 0";
 
 function pasangKerangka(aktif) {
@@ -141,16 +163,7 @@ function pasangKerangka(aktif) {
     if (aktif === "riwayat") linkRiwayat.setAttribute("aria-current", "page");
     const linkGanti = buat("a", "link-polos", L("Profil", "Profile"));
     linkGanti.href = "mulai.html";
-    const tema = buat("button", "tombol-tema");
-    tema.type = "button";
-    const gambarTema = () => {
-      const gelap = temaSekarang() === "gelap";
-      tema.replaceChildren(gambarIkon(gelap ? IKON_MATAHARI : IKON_BULAN));
-      tema.setAttribute("aria-label", gelap ? L("Ganti ke mode terang", "Switch to light mode") : L("Ganti ke mode gelap", "Switch to dark mode"));
-    };
-    tema.onclick = () => { pasangTema(temaSekarang() === "gelap" ? "terang" : "gelap"); gambarTema(); };
-    gambarTema();
-    kanan.append(buat("span", "tag-contoh", L("Data contoh", "Sample data")), linkRiwayat, linkGanti, tema);
+    kanan.append(buat("span", "tag-contoh", L("Data contoh", "Sample data")), linkRiwayat, linkGanti);
 
     isi.append(merek, navAtas, kanan);
     topbar.replaceChildren(isi);
@@ -760,7 +773,7 @@ function halamanCatat(state) {
     tampilkan("pesan", false);
   });
 
-  ambil("rapikan").addEventListener("click", (e) => {
+  ambil("rapikan").addEventListener("click", async (e) => {
     const isi = catatanEl.value.trim();
     if (!isi) {
       e.preventDefault();
@@ -773,6 +786,11 @@ function halamanCatat(state) {
     }
     state.drafCatatan = isi === DATA.contohCatatan ? null : isi;
     simpanState(state);
+    if (!BISA_SIMPAN) { // tulisannya harus sampai ke server dulu, karena browser ini tidak bisa menyimpan
+      e.preventDefault();
+      await hubungan.antrean;
+      location.href = denganPilihan("periksa.html");
+    }
   });
 
   const dlgFoto = ambil("dialog-foto");
@@ -988,7 +1006,10 @@ function halamanSaran(state) {
     if (total === 0) {
       const p = ambil("pesan");
       p.className = "pesan-inline error";
-      p.textContent = L("Pilih minimal satu barang.", "Choose at least one item.");
+      const perlu = DATA.barang.filter((b) => kebutuhan(b) > 0);
+      p.textContent = perlu.length && !diubahSendiri && perlu.every((b) => b.harga > state.uang)
+        ? L("Uangnya belum cukup untuk satu barang pun. Naikkan dulu uang yang tersedia.", "The money does not cover a single item yet. Raise the amount first.")
+        : L("Pilih minimal satu barang.", "Choose at least one item.");
       return;
     }
     if (total > state.uang) {
@@ -1472,11 +1493,9 @@ function halamanMulai() {
       else location.href = "mulai.html?bahasa=" + btn.dataset.bahasa;
     };
   });
-  document.querySelectorAll("[data-tema-pilih]").forEach((btn, _, semua) => {
-    const tandai = () => semua.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.temaPilih === temaSekarang())));
-    btn.onclick = () => { pasangTema(btn.dataset.temaPilih); tandai(); };
-    tandai();
-  });
+  tampilkan("baris-tema", !!profil); // tidak ditanyakan di kunjungan pertama, langsung ikut HP
+  ambil("tema").value = pilihanTema();
+  ambil("tema").onchange = () => pasangTema(ambil("tema").value);
   ambil("sapaan").textContent = sapaanWaktu(profil && profil.nama);
   ambil("panggilan").value = (profil && profil.nama) || "";
   ambil("mulai").textContent = profil ? L("Lanjut", "Continue") : L("Mulai", "Start");
@@ -1540,7 +1559,7 @@ if (nama === "mulai") {
 
 async function bukaHalaman() {
   const state = muatState();
-  await sambung(state);
+  if (!(await sambung(state))) tandaiPutus();
   if (DATA.barang) DATA.barang.push(...state.barangBaru.map((b) => ({ ...b })));
   segarkanStok(state);
   segarkanHarga(state);

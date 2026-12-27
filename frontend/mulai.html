@@ -21,10 +21,6 @@
         <button type="button" data-bahasa="id" lang="id">Indonesia</button>
         <button type="button" data-bahasa="en" lang="en">English</button>
       </div>
-      <div class="pilihan-bahasa" role="group" aria-label="Tampilan" data-en-label="Appearance">
-        <button type="button" data-tema-pilih="terang" data-en="Light">Terang</button>
-        <button type="button" data-tema-pilih="gelap" data-en="Dark">Gelap</button>
-      </div>
       <div class="isian">
         <label for="panggilan" data-en="What should we call you?">Mau dipanggil siapa?</label>
         <input id="panggilan" type="text" maxlength="24" autocomplete="nickname" placeholder="Boleh dikosongkan" data-en-placeholder="Optional">
@@ -38,7 +34,15 @@
         <input id="pekerjaan" type="text" maxlength="30" placeholder="Contoh: salon" data-en-placeholder="Example: a salon">
       </div>
       <button type="submit" class="tombol utama" id="mulai">Mulai</button>
-      <p class="kecil" data-en="No sign-up needed. This is a sample, and your records stay on this device.">Tidak perlu daftar. Ini masih contoh, dan catatanmu hanya tersimpan di HP atau laptop ini.</p>
+      <label class="baris-tema" id="baris-tema" hidden>
+        <span data-en="Appearance">Tampilan</span>
+        <select id="tema">
+          <option value="ikut" data-en="Same as device">Ikut perangkat</option>
+          <option value="terang" data-en="Light">Terang</option>
+          <option value="gelap" data-en="Dark">Gelap</option>
+        </select>
+      </label>
+      <p class="kecil" data-en="No sign-up needed. The starting numbers are samples, and your records can only be opened from this browser.">Tidak perlu daftar. Angka awalnya contoh, dan catatanmu cuma bisa dibuka dari browser ini.</p>
     </form>
   </main>
 </div>

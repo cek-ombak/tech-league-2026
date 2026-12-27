@@ -980,11 +980,15 @@ body[data-halaman="kalender"], body[data-halaman="kalender"] .aplikasi, body[dat
 .kenapa dd { margin: 0; font-weight: 600; }
 .tombol.merekam { background: var(--utama-isi); border-color: var(--utama); color: #FFFFFF; }
 
-.tombol-tema { width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; padding: 0; border: 1px solid var(--garis-bulat); border-radius: 50%; background: var(--putih); color: var(--teks); cursor: pointer; }
+.baris-tema { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--teks-redup); font-size: var(--t2); }
+.baris-tema select { width: auto; min-height: 44px; padding: 6px 10px; border: 0; background: transparent; color: var(--teks-redup); font-size: var(--t2); text-align: right; cursor: pointer; }
+.kabar-koneksi { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; }
+#pertanyaan:empty, #pesan-baca:empty { display: none; }
+main > .kabar-koneksi:not(.error) { background: var(--kuning-muda); }
+.kabar-koneksi button { flex: none; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 600 var(--t2) Poppins, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 ::placeholder { color: var(--teks-samar); opacity: 1; }
 [data-tema="gelap"] .pilihan-bahasa button[aria-pressed="true"] { background: #2F6B45; color: #FFFFFF; }
 #barang > li > .tautan-samar { align-self: flex-start; }
-.tombol-tema svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #tambah-barang, #tambah-barang-catat { flex: none; width: 100%; }
 
 /* ---------- Breakpoint Laptop / Tablet (>= 760px) ---------- */
@@ -1023,7 +1027,6 @@ body[data-halaman="kalender"], body[data-halaman="kalender"] .aplikasi, body[dat
   .merek-ikon { display: none; }
   .topbar-isi { padding: 0 12px; gap: 8px; }
   .topbar-kanan { gap: 9px; }
-  .tombol-tema { width: 40px; height: 40px; }
   #menu { margin: 0 6px; }
   .tombol { min-width: 90px; padding: 0 6px; }
   .hari-pekan { font-size: 12px; letter-spacing: -.3px; }
