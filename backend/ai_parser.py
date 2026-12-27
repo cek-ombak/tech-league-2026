@@ -1624,6 +1624,7 @@ class Toolbox:
         self.allowed = numbers_in(source)
         self.lines, self.total, self.budget = None, None, None
         self.used, self.refused, self.seen, self.has_question = [], [], set(), False
+        self.receipt_off = False  # jumlah baris nota belum cocok dengan total yang tertulis
         self.ask, self.answer = context.get("tanya"), None
 
     def run(self, name, args):
@@ -1643,6 +1644,13 @@ class Toolbox:
             return tidy(value)
         self.refused.append(f"{label} {number_text(value)}")
         return None
+
+    def finished(self):
+        """Hasilnya sudah lengkap, jadi model tidak perlu dipanggil lagi hanya untuk kalimat penutup yang tidak ditampilkan.
+        Model tetap diberi kesempatan kedua kalau ada angka yang ditolak atau total notanya belum cocok."""
+        if self.lines:
+            return not self.refused and not self.receipt_off
+        return bool(self.budget) or bool(self.answer and not self.allowed)  # ada angka: mungkin masih ada catatan yang mau disusun
 
     def _find_records(self, args):
         """Model hanya memilih soalnya. Pilihan yang tidak dikenal dan nama yang tidak tertulis dibuang."""
@@ -1681,6 +1689,7 @@ class Toolbox:
         self.has_question = bool(output["pertanyaan"])
         if check["receipt"]:
             output["selisih_dari_total_nota"] = check["receipt"]["diff"]
+        self.receipt_off = bool(check["receipt"] and check["receipt"]["diff"])
         if self.refused:
             output["perlu_diperbaiki"] = (f"Angka ini tidak ada di tulisan aslinya, jadi dikosongkan: {', '.join(self.refused)}. "
                                           "Salin angka apa adanya.")
@@ -1798,6 +1807,9 @@ def _ask_model(config, context, source, photo=None):
             if not calls:
                 break
             client.add_results([(call, toolbox.run(call["name"], call["args"])) for call in calls])
+            if toolbox.finished():
+                text = ""
+                break
     except LiveError:
         if toolbox.lines is None and toolbox.budget is None:
             raise

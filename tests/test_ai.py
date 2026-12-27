@@ -66,3 +66,27 @@ def test_nota_dari_foto(gemini, warung):
     jawaban += [panggil("susun_catatan", baris=[{"tulisan": "Kopi 10 x 1.500", "jenis": "beli", "id_barang": "kopi", "nama": "Kopi", "jumlah": 10, "harga_satuan": 1500}], total=15000), [{"text": "ok"}]]
     r = warung.c.post("/api/nota", params=warung.p, data={"hariIni": HARI_INI}, files={"foto": ("a.jpg", b"\xff\xd8\xff" + b"0" * 50)}).json()
     assert r["asal"] == "foto" and r["nota"]["diff"] == 0 and r["baris"][0]["total"] == 15000
+
+
+def test_ai_dipanggil_sekali_kalau_sudah_lengkap(gemini, warung):
+    """Jatah gratis Gemini dihitung per permintaan, jadi kalimat penutup yang tidak ditampilkan tidak diminta."""
+    kiriman, jawaban = gemini
+    jawaban += [panggil("susun_catatan", baris=[{"tulisan": "kopi laku 5", "jenis": "laku", "id_barang": "kopi", "nama": "Kopi", "jumlah": 5}])]
+    assert warung.baca("kopi laku 5")["pembaca"] == "Gemini" and len(kiriman) == 1
+    jawaban += [panggil("susun_belanja", uang=100000)]
+    assert warung.baca("uangku 100 ribu buat belanja")["uang"] == 100000 and len(kiriman) == 2
+    jawaban += [panggil("cari_catatan", soal="habis")]
+    assert warung.baca("barang apa yang bentar lagi abis")["jawaban"]["pembaca"] == "Gemini" and len(kiriman) == 3
+
+
+def test_ai_diberi_kesempatan_memperbaiki(gemini, warung):
+    kiriman, jawaban = gemini
+    baris = {"tulisan": "kopi laku 5", "jenis": "laku", "id_barang": "kopi", "nama": "Kopi"}
+    jawaban += [panggil("susun_catatan", baris=[{**baris, "jumlah": 7}]), panggil("susun_catatan", baris=[{**baris, "jumlah": 5}])]
+    assert warung.baca("kopi laku 5")["baris"][0]["qty"] == 5 and len(kiriman) == 2
+
+
+def test_tanya_sambil_mencatat_tidak_hilang(gemini, warung):
+    kiriman, jawaban = gemini
+    jawaban += [panggil("cari_catatan", soal="utang"), panggil("susun_catatan", baris=[{"tulisan": "kopi laku 5", "jenis": "laku", "id_barang": "kopi", "nama": "Kopi", "jumlah": 5}])]
+    assert warung.baca("siapa yang ngutang, terus kopi laku 5")["baris"][0]["qty"] == 5 and len(kiriman) == 2

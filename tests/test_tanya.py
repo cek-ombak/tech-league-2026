@@ -29,6 +29,8 @@ def berisi(warung):
     ("bulan ini untung berapa", "uang keluar lebih besar Rp35.000"),
     ("harga telur terakhir berapa", "Rp2.100"),
     ("apa yang mau habis", "paling cepat habis"),
+    ("barang apa nih yang bentar lagi abis", "paling cepat habis"),
+    ("yang sebentar lagi mau habis apa aja", "paling cepat habis"),
 ])
 def test_pertanyaan(berisi, soal, jawaban):
     sebelum = berisi.isi["catatanTersimpan"]
@@ -42,7 +44,7 @@ def test_ada_buktinya(berisi):
     assert j["jumlahBukti"] == 2 and {b["id"] for b in j["bukti"]} <= {c["id"] for c in berisi.isi["catatanTersimpan"]}
 
 
-@pytest.mark.parametrize("teks", ["kopi laku 5", "kopi laku berapa ya lupa", "bu ani ngutang kopi 2", "telur habis", "mi hampir habis", "uang masuk 150rb", "bu ani bayar utang", "kopi paling laku 5"])
+@pytest.mark.parametrize("teks", ["kopi laku 5", "kopi laku berapa ya lupa", "bu ani ngutang kopi 2", "telur habis", "mi hampir habis", "mi bentar lagi abis", "uang masuk 150rb", "bu ani bayar utang", "kopi paling laku 5"])
 def test_catatan_tidak_dikira_pertanyaan(warung, teks):
     assert warung.baca(teks).get("draf")
 

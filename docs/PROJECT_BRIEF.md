@@ -203,6 +203,7 @@ Nama file: `SoftDev_CekOmbak_NamaKetua_Proposal`, `_Poster`, dan `_Orisinalitas`
 | 27 Des 2026 | Claude | F22 utang pelanggan, F40 kalender per bulan dan jadwal sendiri, laporan bulan lalu, tanda data contoh, dan 23 tes baru | [ISI] |
 | 27 Des 2026 | Claude | 34 tes untuk AI mati, jawaban rusak, database gagal, dan isian salah, serta melengkapi README | [ISI] |
 | 27 Des 2026 | Claude | F41 tanya catatanmu dan 29 tes baru | [ISI] |
+| 27 Des 2026 | Claude | Mencoba Gemini sungguhan, mengurangi panggilan AI, dan 6 tes baru | [ISI] |
 
 ## 14. Yang belum diputuskan
 

@@ -21,7 +21,7 @@ _POLA = [(re.compile(pola), soal, wajib_tanya) for pola, soal, wajib_tanya in [
     (r"\b(?:ngutang|utang|utangnya|hutang|bon|ngebon|kasbon|belum bayar|blm bayar|owes?|debts?|not paid|unpaid)\b", "utang", True),
     (r"\b(?:paling|yang|yg) (?:gak|ga|nggak|ngga|tidak|kurang|jarang|sepi|sedikit)(?: \w+)? (?:laku|laris|kejual|terjual)|\bkurang laku\b|\bjarang laku\b|\b(?:worst|slowest) sell|\bsells? the least\b", "kurang_laku", False),
     (r"\bpaling (?:banyak )?(?:laku|laris|kejual|terjual)|\bterlaris\b|\bbest[- ]?sell|\b(?:sells?|sold) (?:the )?(?:most|best)\b", "laku", False),
-    (r"\b(?:mau|hampir|bakal|cepat|cepet|segera) habis\b|\bmenipis\b|\b(?:running|run|runs) (?:low|out)\b|\babout to run\b", "habis", True),
+    (r"\b(?:mau|hampir|bakal|bakalan|cepat|cepet|segera|(?:se)?bentar lagi) (?:mau )?(?:habis|abis)\b|\bmenipis\b|\b(?:running|run|runs) (?:low|out)\b|\babout to run\b", "habis", True),
     (r"\b(?:untung|keuntungan|laba|rugi|omzet|omset|pendapatan|pemasukan|pengeluaran|penghasilan|selisih|profit|income|revenue|expenses?|earn(?:ed)?|spen[dt])\b|\b(?:uang|duit)(?:nya|ku)? (?:masuk|keluar)\b|\bmoney (?:in|out)\b|\b(?:did|have) i ma(?:ke|de)\b", "uang", True),
     (r"\b(?:harga|terakhir (?:beli|dibeli)|last (?:price|buy|bought)|price)\b", "harga", True),
     (r"\b(?:laku|kejual|terjual|jual|sold|sell|sales)\b", "laku", True),
