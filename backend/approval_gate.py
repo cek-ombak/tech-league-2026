@@ -22,7 +22,7 @@ BATAS_BARANG = 50
 BATAS_RIWAYAT = 300
 ASAL_AI = ("ketikan", "foto")
 BIDANG = {"drafCatatan", "uang", "catatanTersimpan", "barangBaru", "perubahanStok", "rencana", "tawaran", "jawabanKosong", "hariKosong",
-          "statusKalender", "ditunda", "langganan", "riwayat", "barang", "kenal"}
+          "statusKalender", "tanggalPengingat", "ditunda", "langganan", "riwayat", "barang", "kenal"}
 
 
 class GateError(Exception):

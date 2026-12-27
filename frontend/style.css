@@ -1109,3 +1109,59 @@ main .daftar > li:last-child { border-bottom: 0; }
 [data-tema="gelap"] .pilihan-bahasa button[aria-pressed="true"] { background: #FBFBE3; border-color: #FBFBE3; color: #14302C; }
 [data-tema="gelap"] #menu a[aria-current] { background: none; color: #EBE28E; }
 [data-tema="gelap"] .batang { background: #A9E0A0; }
+
+/* ---------- Tampilan laptop ---------- */
+main > .tombol-baris .tombol.netral, .kolom > .tombol-baris .tombol.netral { background: var(--putih); }
+.kolom > .pesan-inline:not(.error, .sukses) { background: var(--putih); }
+
+@media (min-width: 1000px) {
+  :root { --awan: #A9E3D2; }
+  :root[data-tema="gelap"] { --awan: #114650; }
+  main, .topbar-isi { max-width: 1180px; }
+  main { padding: 40px 24px 64px; }
+  .aplikasi > .lembaran { padding-top: 32px; padding-bottom: 64px; }
+  h1 { font-size: 34px; }
+
+  /* Sapaan di kiri, gambar di kanan, supaya isi halaman langsung kelihatan. */
+  .panggung, .panggung.pendek {
+    display: flex; flex-direction: column; justify-content: center;
+    width: calc(100% - 48px); max-width: 1132px; min-height: 250px;
+    margin-top: 12px; padding: 24px 48px; border-radius: 28px; text-align: left;
+    background-color: var(--awan);
+    background-image: linear-gradient(90deg, var(--awan) 42%, transparent 62%), var(--siang);
+    background-position: left top, right bottom;
+    background-size: 100% 100%, 66% auto;
+  }
+  [data-tema="gelap"] .panggung { background-image: linear-gradient(90deg, var(--awan) 42%, transparent 62%), var(--malam); }
+  .panggung h1 { max-width: min(11em, 46%); font-size: 42px; line-height: 1.2; }
+  .panggung p { max-width: min(20em, 42%); margin-top: 8px; }
+
+  .dua-kolom { grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr); }
+
+  /* Halaman pertama: gambar setinggi layar di kiri, isian di kanan. */
+  [data-halaman="mulai"] .aplikasi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  [data-halaman="mulai"] .panggung {
+    position: sticky; top: 24px; justify-content: flex-start;
+    width: auto; max-width: none; height: calc(100vh - 48px); min-height: 520px;
+    margin: 24px 0 24px 24px; padding: 56px 40px; text-align: center;
+    background-image: var(--siang); background-position: center bottom; background-size: cover;
+  }
+  [data-tema="gelap"] [data-halaman="mulai"] .panggung { background-image: var(--malam); }
+  [data-halaman="mulai"] .panggung h1, [data-halaman="mulai"] .panggung p { max-width: none; }
+  [data-halaman="mulai"] .pembuka.lembaran { padding: 40px 48px; }
+
+  /* Tawaran: pembeli berdampingan supaya gampang dibandingkan. */
+  #daftar-tawaran { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+
+  /* Laporan: uang dan barang laku di kiri, bukti di kanan. */
+  [data-halaman="laporan"] .dua-kolom { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; gap: 28px 40px; align-items: start; }
+  [data-halaman="laporan"] .dua-kolom > .kolom { display: contents; }
+  #kotak-kosong { grid-area: 2 / 1; }
+  #bagian-laku { grid-area: 3 / 1; }
+  #bagian-laku + .susun { grid-area: 1 / 2 / span 3; }
+
+  /* Kalender: tanggal di kiri, jadwal di kanan. */
+  [data-halaman="kalender"] main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; gap: 28px 40px; align-items: start; }
+  [data-halaman="kalender"] #usulan, [data-halaman="kalender"] #batal { grid-area: 2 / 1; }
+  [data-halaman="kalender"] main > .susun:last-child { grid-area: 1 / 2 / span 2; }
+}

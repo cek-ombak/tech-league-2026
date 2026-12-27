@@ -68,6 +68,8 @@ Diatur di bagian atas `frontend/style.css`.
 | Kartu | `#FFFFFF` |
 | Tulisan | `#1D2B20` |
 
+**Laptop:** mulai lebar 1000 piksel, isi dibagi dua kolom dan sapaan pindah ke kiri gambar. Halaman pertama memakai gambar setinggi layar.
+
 **Mode gelap**
 
 | Fungsi | Warna |

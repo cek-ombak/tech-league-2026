@@ -1088,7 +1088,10 @@ function linkGoogleCalendar(j) {
 }
 
 function halamanKalender(state) {
-  const { hariIni, tanda, usulan, tagihan, labelRencana } = DATA.kalender;
+  const { hariIni, tanda, tagihan, labelRencana } = DATA.kalender;
+  const usulan = { ...DATA.kalender.usulan };
+  // Pengingat yang sudah disetujui tetap di tanggalnya, tidak ikut bergeser besoknya.
+  if (state.statusKalender === "ada" && state.tanggalPengingat) usulan.tanggal = state.tanggalPengingat;
   const NAMA_TANDA = { rencana: labelRencana, "jatuh-tempo": L("Jatuh tempo", "Due"), kosong: L("Belum dicatat", "Not recorded") };
   const keTanggal = (kunci) => new Date(kunci + "T00:00:00");
   const keKunci = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -1204,7 +1207,9 @@ function halamanKalender(state) {
   }
 
   function putuskan(status, detail) {
+    if (status === "tawar") usulan.tanggal = DATA.kalender.usulan.tanggal;
     state.statusKalender = status;
+    state.tanggalPengingat = status === "ada" ? usulan.tanggal : null;
     dipilih = null;
     saring = "semua";
     if (detail) catatJejak(state, "simpan_pengingat", detail, true);

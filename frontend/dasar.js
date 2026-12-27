@@ -28,6 +28,32 @@ const usahaDiAlamat = new URLSearchParams(location.search).get("usaha");
 const profil = muatProfil() || (Object.hasOwn(DATA_USAHA, usahaDiAlamat || "") ? { nama: "", usaha: usahaDiAlamat } : null);
 const USAHA = profil ? profil.usaha : "warung";
 const DATA = DATA_USAHA[USAHA];
+
+// ---------- Tanggal contoh ikut hari asli ----------
+// Data contoh ditulis dengan patokan 26 Desember 2026. Rencana, tagihan, dan usulan
+// digeser supaya jaraknya ke hari ini tetap sama. Hari kosong tidak digeser,
+// karena itu kejadian lama yang juga disebut di laporan contoh.
+function geserKalender(k, sekarang = new Date()) {
+  const keTanggal = (kunci) => new Date(kunci + "T00:00:00");
+  const keKunci = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const hariIni = keKunci(sekarang);
+  const selisih = Math.round((keTanggal(hariIni) - keTanggal(k.hariIni)) / 86400000);
+  const geser = (kunci) => { const d = keTanggal(kunci); d.setDate(d.getDate() + selisih); return keKunci(d); };
+  const namaHari = (kunci) => keTanggal(kunci).toLocaleDateString(LOKAL, { weekday: "long" });
+
+  const isi = Object.entries(k.tanda);
+  const kosong = isi.filter(([, jenis]) => jenis === "kosong");
+  const lain = isi.filter(([, jenis]) => jenis !== "kosong").map(([kunci, jenis]) => [geser(kunci), jenis]);
+  const tempo = lain.find(([, jenis]) => jenis === "jatuh-tempo");
+  const tanggal = geser(k.usulan.tanggal);
+  return {
+    ...k, hariIni,
+    tanda: Object.fromEntries([...lain, ...kosong]),
+    usulan: { ...k.usulan, tanggal, soal: k.usulan.soal.replace(/Senin|Monday/, namaHari(tanggal)) },
+    tagihan: { ...k.tagihan, tanggal: tempo ? keTanggal(tempo[0]).toLocaleDateString(LOKAL, { weekday: "long", day: "numeric", month: "short" }) : k.tagihan.tanggal },
+  };
+}
+DATA.kalender = geserKalender(DATA.kalender);
 const PAKAI_TAWARAN = !!DATA.tawaran; // petani dan nelayan menjual hasil, bukan belanja stok
 
 // Catatan tiap jenis usaha disimpan terpisah, jadi tidak tercampur saat berganti.
