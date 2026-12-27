@@ -1523,6 +1523,20 @@ LINE_SCHEMA = {
     "required": ["tulisan", "jenis", "nama"],
 }
 TOOLS = {
+    "cari_catatan": {
+        "name": "cari_catatan",
+        "description": "Jawab pertanyaan pemilik dari catatan yang sudah disimpan: yang laku, uang masuk dan keluar, utang pelanggan, "
+                       "barang yang mau habis, atau harga beli terakhir. Kode Python yang menghitung jawabannya. "
+                       "Pakai hanya kalau pemilik bertanya, bukan saat dia mencatat. Tidak mengubah apa pun.",
+        "schema": {"type": "object", "properties": {
+            "soal": _field("string", "Yang ditanyakan. uang = untung, pemasukan, atau pengeluaran. habis = stok yang mau habis.",
+                           enum=["laku", "kurang_laku", "uang", "utang", "habis", "harga"]),
+            "rentang": _field("string", "Waktu yang disebut pemilik. Kosongkan kalau tidak disebut.",
+                              enum=["hari_ini", "kemarin", "minggu_ini", "minggu_lalu", "bulan_ini", "bulan_lalu", "semua"]),
+            "id_barang": _field("string", "Isi kalau yang ditanya satu barang tertentu"),
+            "orang": _field("string", "Isi kalau yang ditanya utang satu orang, sesuai yang ditulis"),
+        }, "required": ["soal"]},
+    },
     "lihat_stok": {
         "name": "lihat_stok",
         "description": "Lihat sisa stok, kecepatan laku, harga beli terakhir, dan harga jual semua barang. "
@@ -1570,7 +1584,7 @@ Utang milik pemilik sendiri tidak dijadikan baris.
 Setelah alat menjawab, balas pemilik dalam 1 atau 2 kalimat {bahasa} sehari-hari yang ramah, tanpa markdown. \
 Drafnya belum disimpan, jadi jangan bilang sudah disimpan. \
 Pakai hanya angka dari hasil alat atau dari kalimat pemilik. Kalau hasil alat berisi pertanyaan, tanyakan itu. \
-Kalau pemilik mau belanja tapi belum menyebut uangnya, tanyakan uangnya. Kalau pemilik bertanya soal untung atau laporan, arahkan ke halaman Laporan.
+Kalau pemilik mau belanja tapi belum menyebut uangnya, tanyakan uangnya. Kalau pemilik bertanya soal penjualan, uang, utang, atau barang yang mau habis, pakai alat cari_catatan.
 
 Daftar barang (id: nama, satuan eceran, isi satuan grosir):
 {products}"""
@@ -1610,9 +1624,10 @@ class Toolbox:
         self.allowed = numbers_in(source)
         self.lines, self.total, self.budget = None, None, None
         self.used, self.refused, self.seen, self.has_question = [], [], set(), False
+        self.ask, self.answer = context.get("tanya"), None
 
     def run(self, name, args):
-        handler = {"lihat_stok": self._see_stock, "susun_catatan": self._draft_note, "susun_belanja": self._draft_shopping}.get(name)
+        handler = {"cari_catatan": self._find_records, "lihat_stok": self._see_stock, "susun_catatan": self._draft_note, "susun_belanja": self._draft_shopping}.get(name)
         if not handler or not boleh_dipakai_ai(name) or not isinstance(args, dict):
             return {"error": "Alat itu tidak ada."}
         self.used.append(name)
@@ -1628,6 +1643,18 @@ class Toolbox:
             return tidy(value)
         self.refused.append(f"{label} {number_text(value)}")
         return None
+
+    def _find_records(self, args):
+        """Model hanya memilih soalnya. Pilihan yang tidak dikenal dan nama yang tidak tertulis dibuang."""
+        choices = TOOLS["cari_catatan"]["schema"]["properties"]
+        topic, period, who = args.get("soal"), args.get("rentang"), " ".join(str(args.get("orang") or "").split())[:40]
+        if not self.ask or topic not in choices["soal"]["enum"]:
+            return {"error": "Soal itu tidak ada."}
+        self.answer = self.ask["jawab"](
+            soal=topic, rentang=period if period in choices["rentang"]["enum"] else None,
+            barang=args.get("id_barang") if any(p["id"] == args.get("id_barang") for p in self.products) else None,
+            orang=who if who and who.lower() in (self.source or "").lower() else None)
+        return {"jawaban": self.answer["teks"], "rincian": self.answer["rincian"]}
 
     def _see_stock(self, args):
         rows = math_engine.stock_list(self.products)
@@ -1814,9 +1841,18 @@ def _local_step(reason):
 #
 # `context` berisi salinan data untuk dibaca: {"products": [...], "transactions": [...], "period": {...}}
 
+def _local_answer(text, context):
+    """Pertanyaan yang dikenali aturan bahasa. Tetap jalan tanpa AI."""
+    ask = context.get("tanya")
+    found = ask and ask["kenali"](text, context["products"])
+    if not found:
+        return None
+    return {"kind": "answer", "answer": ask["jawab"](**found), "lines": [], "stated_total": None, "budget": None, "notices": [], "steps": [], "date": None}
+
+
 def read_note(text, context):
     """Kalimat bebas menjadi baris catatan, permintaan saran belanja, atau pesan balik."""
-    local = parse_note(text, context["products"], context["period"], context.get("debtors") or ())
+    local = _local_answer(text, context) or parse_note(text, context["products"], context["period"], context.get("debtors") or ())
     live, reason = _try_live(context, take_dates(text, context["period"])["rest"])
     if not live:
         return {**local, "live": False, "steps": [_local_step(reason), *local["steps"]], "reply": None}
@@ -1825,6 +1861,8 @@ def read_note(text, context):
         steps = [*live["steps"], "Modelnya tidak menyusun draf, jadi dilanjutkan Parser Cadangan Lokal.", *local["steps"]]
         return {**local, "live": False, "steps": steps, "reply": None}
     result = {**local, "live": True, "kind": "empty", "lines": [], "stated_total": None, "budget": None, "steps": live["steps"], "reply": live["reply"]}
+    if toolbox.answer and not toolbox.lines:
+        return {**result, "kind": "answer", "answer": toolbox.answer}
     if toolbox.lines:
         return {**result, "kind": "note", "lines": toolbox.lines, "stated_total": toolbox.total}
     if toolbox.budget:

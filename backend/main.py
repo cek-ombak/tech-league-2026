@@ -9,6 +9,7 @@ import os
 import re
 import time
 from collections import defaultdict, deque
+from functools import partial
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -25,7 +26,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from backend import ai_parser, approval_gate, database, laporan, utang
+from backend import ai_parser, approval_gate, database, laporan, tanya, utang
 from backend.ai_parser import MAX_DAYS_BACK, T
 from backend.approval_gate import GateError
 
@@ -148,7 +149,10 @@ def konteks(orang, usaha, hari_ini):
         isi, _ = database.ambil_keadaan(conn, orang, usaha)
     if not isi:
         raise GateError(409, T("Datanya belum siap. Muat ulang halamannya.", "The data is not ready. Please reload the page."), "revisi")
-    return {"debtors": [o["nama"] for o in utang.saldo(isi).values() if o["sisa"] > 0], "products": approval_gate.daftar_barang(isi), "usaha": USAHA[usaha]["sebutan"], "period": {"today": hari_ini, **USAHA[usaha]}}
+    produk = approval_gate.daftar_barang(isi)
+    # Pembaca hanya mendapat fungsi untuk bertanya, bukan jalan untuk mengubah catatan.
+    pertanyaan = {"kenali": tanya.kenali, "jawab": partial(tanya.jawab, isi, produk, date.fromisoformat(hari_ini))}
+    return {"tanya": pertanyaan, "debtors": [o["nama"] for o in utang.saldo(isi).values() if o["sisa"] > 0], "products": produk, "usaha": USAHA[usaha]["sebutan"], "period": {"today": hari_ini, **USAHA[usaha]}}
 
 
 # ---------- Bentuk kiriman ----------
@@ -265,6 +269,10 @@ def baca(body: Tulisan, usaha: Usaha, orang: Orang, _: Annotated[str, Depends(ba
         uang = hasil["budget"]
         isi, revisi = approval_gate.catat_langkah(orang, usaha, T(f"Uang belanja dibaca {hasil['pembaca']}: \"{teks[:80]}\"", f"Budget read by {hasil['pembaca']}: \"{teks[:80]}\""))
         return {"uang": uang["amount"], "pilihan_uang": (uang["ambiguous"] or {}).get("options"), "isi": isi, "revisi": revisi}
+    if hasil["kind"] == "answer":
+        j = hasil["answer"]
+        isi, revisi = approval_gate.catat_langkah(orang, usaha, T(f"\"{teks[:80]}\" dijawab {hasil['pembaca']}: {j['teks']}", f"\"{teks[:80]}\" answered by {hasil['pembaca']}: {j['teks']}"))
+        return {"jawaban": {**j, "pembaca": hasil["pembaca"]}, "isi": isi, "revisi": revisi}
     jawab = " ".join(hasil["notices"]) or T("Belum ketemu barang atau angkanya. Coba tulis seperti \"kopi laku 5\" atau \"bayar listrik 50rb\".",
                                             "No item or number was found. Try something like \"sold 5 coffee\" or \"paid electricity 50k\".")
     isi, revisi = approval_gate.catat_langkah(orang, usaha, T(f"\"{teks[:80]}\" dijawab: {jawab}", f"\"{teks[:80]}\" answered: {jawab}"))

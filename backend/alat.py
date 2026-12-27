@@ -6,6 +6,7 @@ lewat approval_gate, setelah pengguna menekan Setuju atau Simpan.
 
 ALAT = {
     "lihat_stok": {"fungsi": "Melihat stok dan harga", "butuh_izin": False},
+    "cari_catatan": {"fungsi": "Menjawab pertanyaan dari catatan yang sudah disimpan", "butuh_izin": False},
     "susun_catatan": {"fungsi": "Mengubah tulisan atau foto menjadi draf", "butuh_izin": False},
     "susun_belanja": {"fungsi": "Menghitung saran belanja sesuai uang", "butuh_izin": False},
     "simpan_catatan": {"fungsi": "Menyimpan catatan dan mengubah stok", "butuh_izin": True},
