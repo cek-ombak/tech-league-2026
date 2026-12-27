@@ -472,7 +472,7 @@ async function halamanLaporan(state) {
       const kiri = buat("div", "susun-rapat");
       const uang = [b.masuk && `+${rupiah(b.masuk)}`, b.keluar && `−${rupiah(b.keluar)}`].filter(Boolean).join(", ");
       kiri.append(buat("div", "nama", b.ringkas), buat("div", "kecil tabular", [tglPendek(b.hari), uang].filter(Boolean).join(" · ")), buat("div", "samar", `"${b.teks}"`));
-      li.append(kiri, buat("span", "status " + (b.asal === "ketikan" ? "oranye" : ""), NAMA_ASAL[b.asal]));
+      li.append(kiri, buat("span", "status " + (b.asal === "ketikan" ? "kuning" : ""), NAMA_ASAL[b.asal]));
       return li;
     }) : [buat("li", "daftar-kosong", L("Belum ada catatan. Tulis satu dulu di halaman Catat.", "No records yet. Write one on the Record page."))]));
 

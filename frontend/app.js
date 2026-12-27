@@ -219,7 +219,12 @@ function bukaDialogReset() {
 
 // ---------- Gambar suasana ----------
 const gambarUsaha = (kode) => `gambar/${kode}.svg`;
-const pasangPanggung = (kode) => { ambil("panggung").style.backgroundImage = `url("${gambarUsaha(kode)}")`; };
+// Gambar siang dan malam disiapkan dua-duanya, CSS yang memilih sesuai mode.
+const pasangPanggung = (kode) => {
+  const { style } = ambil("panggung");
+  style.setProperty("--siang", `url("${gambarUsaha(kode)}")`);
+  style.setProperty("--malam", `url("${gambarUsaha(`malam/${kode}`)}")`);
+};
 
 function pasangPintasan() {
   const isi = [
@@ -1042,7 +1047,7 @@ function laporanContoh(state) {
       const li = buat("li", "baris");
       const kiri = buat("div", "susun-rapat");
       kiri.append(buat("div", "nama", b.nama), buat("div", "kecil tabular", `${b.tanggal} · ${rupiah(b.jumlah)}`));
-      li.append(kiri, buat("span", "status " + (b.asal === "ketikan" ? "oranye" : ""), NAMA_ASAL[b.asal]));
+      li.append(kiri, buat("span", "status " + (b.asal === "ketikan" ? "kuning" : ""), NAMA_ASAL[b.asal]));
       return li;
     }));
   }
@@ -1423,7 +1428,7 @@ function halamanRiwayat(state) {
         const jam = new Date(r.waktu).toLocaleTimeString(LOKAL, { hour: "2-digit", minute: "2-digit" });
         kiri.append(buat("div", "nama", NAMA_LANGKAH[r.alat] || r.alat), buat("div", "kecil", r.detail), buat("div", "samar tabular", jam));
         if (r.hitungan && r.hitungan.length) kiri.append(kotakKenapa(r.hitungan, r.detail, L("Lihat hitungan", "See the maths")));
-        li.append(kiri, buat("span", "status " + (r.izin ? "oranye" : ""), r.izin ? L("Keputusanmu", "Your decision") : L("Otomatis", "Automatic")));
+        li.append(kiri, buat("span", "status " + (r.izin ? "kuning" : ""), r.izin ? L("Keputusanmu", "Your decision") : L("Otomatis", "Automatic")));
         return li;
       }));
       bagian.append(buat("h2", "", t), ul);

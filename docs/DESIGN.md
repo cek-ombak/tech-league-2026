@@ -36,7 +36,7 @@ Foto nota (F2) berupa jendela kecil di halaman Catat. Reset data (F10) ada di ha
 ## Gambar
 
 - Gambar suasana ada di `frontend/gambar/`: warung, kebun, laut, dapur, klinik, kantor, dan kota. Semuanya SVG buatan sendiri dengan bantuan Claude, bukan salinan dari desain lain.
-- Langit di bagian atas dibiarkan kosong supaya sapaan putih tetap terbaca.
+- Langit di bagian atas dibiarkan kosong supaya sapaan tetap terbaca.
 - Warna cerah sesuai pilihan Gio. Tetap untuk orang dewasa: wajah polos, tanpa konfeti, maskot, atau emoji.
 - Referensi gaya: aplikasi dengan ilustrasi suasana dan lembar putih melengkung. Yang diambil gayanya, bukan gambarnya.
 - Setelah catatan disimpan, muncul layar "Catatan sudah disimpan" supaya pengguna yakin.
@@ -44,7 +44,7 @@ Foto nota (F2) berupa jendela kecil di halaman Catat. Reset data (F10) ada di ha
 
 ## Mudah dipakai orang tua
 
-- Satu halaman punya satu tombol oranye, yaitu langkah berikutnya.
+- Satu halaman punya satu tombol kuning, yaitu langkah berikutnya.
 - Tombol memakai kata kerja yang jelas: "Simpan", "Setuju", "Lanjut".
 - Ikon selalu ditemani tulisan.
 - Hindari istilah seperti database, browser, prototipe, dan input.
@@ -58,14 +58,31 @@ Diatur di bagian atas `frontend/style.css`.
 
 | Fungsi | Warna |
 | --- | --- |
-| Utama, bagian atas, link | `#0B57F0` biru |
-| Tombol keputusan, hari ini | `#F26A0A` oranye |
-| Label contoh | `#FFC20E` kuning |
-| AI bertanya atau menawarkan | `#FFF0BF` kuning muda |
-| Latar | `#F2F6FF` |
-| Tulisan | `#0B1B3F` |
+| Utama, link, menu | `#1F7A45` hijau |
+| Tombol langkah berikutnya | `#FFCB3A` kuning |
+| Yang perlu diurus | `#C9EBF7` biru langit |
+| Uang di laporan | `#BFE9E0` tosca |
+| Aplikasi bertanya | `#FFF0BF` kuning muda |
+| Mendesak | `#FFE3B5` dengan tulisan `#7A4300` |
+| Latar | `#E9F6E7` hijau mint |
+| Kartu | `#FFFFFF` |
+| Tulisan | `#1D2B20` |
 
-- Tulisan di atas oranye memakai warna gelap, karena putih kurang terbaca.
+**Mode gelap**
+
+| Fungsi | Warna |
+| --- | --- |
+| Latar | `#0B1212` |
+| Kartu | `#172020` |
+| Yang perlu diurus, uang di laporan | `#123B3D` hijau tua ke `#5A6843` zaitun |
+| Tombol langkah berikutnya | `#EBE28E` kuning lembut |
+| Pilihan yang aktif | `#FBFBE3` krem |
+| Label | `#C6EBAE` hijau muda, `#EBE28E` kuning, `#FFCB94` oranye muda |
+| Tulisan | `#F4F7F2` |
+
+Gambar suasana versi malam ada di `frontend/gambar/malam/`.
+
+- Tulisan di atas kuning memakai warna gelap, karena putih kurang terbaca.
 - Jangan mengandalkan warna saja. Tanda kalender juga berbeda bentuk.
 
 **Huruf:** Poppins dari Google Fonts, lisensi SIL Open Font License.
