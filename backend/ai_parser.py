@@ -1404,7 +1404,11 @@ def _post(url, headers, body, deadline):
         log.warning("Live API gagal dihubungi: %s", type(error).__name__)
         raise LiveError("tidak bisa dihubungi") from None
     if response.status_code != 200:
-        log.warning("Live API membalas %s: %s", response.status_code, response.text[:300])
+        detail = response.text[:300]
+        for secret in (os.getenv("GEMINI_API_KEY"), os.getenv("ANTHROPIC_API_KEY")):  # API kadang mengulang kuncinya di pesan error
+            if secret and secret.strip():
+                detail = detail.replace(secret.strip(), "[kunci]")
+        log.warning("Live API membalas %s: %s", response.status_code, detail)
         reason = {401: "menolak API key", 403: "menolak API key", 429: "sedang membatasi pemakaian"}
         raise LiveError(reason.get(response.status_code, f"membalas error {response.status_code}"))
     try:
@@ -1840,9 +1844,9 @@ def read_receipt_photo(data, mime, context):
     """Foto nota asli. Tanpa Live API, isinya tidak dikarang: pemilik mengetik sendiri sambil melihat fotonya."""
     result = {"lines": [], "total": None, "notices": [], "reply": None, "read": False}
     live, reason = _try_live(context, "", {"data": data, "mime": mime})
-    if not live:
-        cause = T(reason or "Pembaca foto belum diaktifkan", "Photo reading is not available right now")
-        return {**result, "steps": [f"{cause}, jadi fotonya belum dibaca."], "notices": [
+    if not live:  # alasan teknisnya masuk langkah, pengguna cukup tahu fotonya belum bisa dibaca
+        cause = T("Pembaca foto sedang tidak bisa dipakai" if reason else "Pembaca foto belum diaktifkan", "Photo reading is not available right now")
+        return {**result, "steps": [f"{reason or cause}, jadi fotonya belum dibaca."], "notices": [
             T(f"{cause}. Isinya tidak dikarang. Ketik barangnya sambil lihat fotonya, ya.", f"{cause}. Nothing is made up. Please type the items while looking at the photo.")]}
     lines, total = live["toolbox"].lines, live["toolbox"].total
     if not lines:
