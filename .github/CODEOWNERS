@@ -1,0 +1,16 @@
+# Orang yang otomatis diminta memeriksa saat bagiannya berubah.
+/frontend/                  @aggtab
+
+/backend/ai_parser.py       @siburianmario
+/backend/alat.py            @siburianmario
+/tests/test_baca.py         @siburianmario
+/tests/test_ai.py           @siburianmario
+
+/backend/math_engine.py     @maxiimln
+/backend/hitung.py          @maxiimln
+/backend/approval_gate.py   @maxiimln
+/backend/database.py        @maxiimln
+/backend/laporan.py         @maxiimln
+/tests/test_hitung.py       @maxiimln
+/tests/test_simpan.py       @maxiimln
+/render.yaml                @maxiimln
