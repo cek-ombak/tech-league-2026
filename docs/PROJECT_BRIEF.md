@@ -71,7 +71,7 @@ Total 38 fitur. Jangan mulai P1 sebelum semua P0 selesai.
 
 - **P0, wajib:** F1 sampai F10, ditambah F25 sapaan.
 - **P1, kalau P0 selesai:** F11 sampai F16, ditambah F23 kalender dan pengingat, F26 login opsional, F27 dua bahasa, F17 catat dengan suara, F28 sampai F33, F35 urusan hari ini, F36 tombol "Kenapa?", F37 mode gelap, dan F38 tambah barang sendiri. Yang didahulukan F28 Janji vs Kenyataan, F29 Ingatan pembeli, dan F30 Peta Langganan.
-- **P2, setelah lomba:** F18 sampai F22, ditambah F24 sambungan otomatis ke Google Calendar dan F34 rute sekali jalan.
+- **P2, setelah lomba:** F18 sampai F22, ditambah F24 sambungan otomatis ke Google Calendar, F34 rute sekali jalan, dan F39 halaman pengelola untuk tim.
 
 Detail, status, dan syarat selesai tiap fitur hanya ditulis di `PRODUCT.md`, supaya tidak ada dua daftar yang berbeda.
 
