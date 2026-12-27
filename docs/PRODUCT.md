@@ -113,6 +113,8 @@ Status: `Draf`, `Belum`, `Prototipe tampilan`, `Dikerjakan`, `Dites`, `Selesai`.
 | F17 | Catat dengan suara | Prototipe tampilan | Gio |
 | F37 | Mode gelap | Prototipe tampilan | Gio |
 | F38 | Tambah barang sendiri | Prototipe tampilan | Gio |
+| F22 | Catatan utang pelanggan | Dites | Gio dan backend |
+| F40 | Kalender per bulan dan jadwal sendiri | Dites | Gio |
 
 F28, F29, dan F30 dikerjakan lebih dulu di antara fitur P1, karena inilah yang membedakan aplikasi ini.
 
@@ -124,7 +126,6 @@ F28, F29, dan F30 dikerjakan lebih dulu di antara fitur P1, karena inilah yang m
 | F19 | Catat lewat WhatsApp |
 | F20 | Baca mutasi rekening |
 | F21 | Tetap bisa mencatat tanpa internet |
-| F22 | Catatan utang pelanggan |
 | F24 | Sambungan otomatis ke Google Calendar |
 | F34 | Rute sekali jalan ke beberapa tempat |
 | F39 | Halaman pengelola untuk tim |
@@ -358,6 +359,25 @@ Selesai kalau:
 - Kalau laku per hari dikosongkan, aplikasi tidak menebak jumlah beli.
 - Barang yang ditambah sendiri bisa diubah atau dihapus. Barang contoh belum bisa.
 - Catatan harian belum bisa menyebut barang baru sampai AI tersambung.
+
+### F22. Utang pelanggan
+
+Tidak ada di klinik dan kantor, karena nama pasien tidak boleh dicatat.
+
+- "Bu Ani ngutang kopi 2" mengurangi stok, tetapi belum dihitung uang masuk.
+- "Bu Ani bayar 5rb" dihitung uang masuk dan mengurangi utangnya. Yang dibayar tidak bisa lebih dari utangnya.
+- Nama yang belum disebut ditanyakan, tidak ditebak. "Bu Ani" dan "Ani" dianggap orang yang sama.
+- Sisa utang selalu dijumlahkan ulang dari catatan yang sudah disetujui.
+- Pesan tagihan hanya draf. Pengguna yang mengirim sendiri.
+- Utang milik pengguna sendiri belum bisa dicatat. Yang bisa hanya pembayarannya, misalnya "bayar utang ke grosir 100rb".
+
+### F40. Kalender per bulan dan jadwal sendiri
+
+- Bisa pindah ke bulan sebelum dan sesudahnya, lalu kembali ke hari ini.
+- Pengguna bisa menambah catatan atau tagihan di tanggal mana saja, mengubahnya, dan menghapusnya.
+- Tanggal yang dipilih juga menampilkan catatan yang sudah disimpan di hari itu.
+- Jadwal hari ini dan tagihan yang sudah dekat muncul di "Yang perlu kamu urus hari ini".
+- Laporan juga bisa dibuka per bulan, sampai bulan catatan pertama.
 
 ### F31 sampai F34
 

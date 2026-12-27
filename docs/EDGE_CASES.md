@@ -133,6 +133,10 @@ Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang pal
 | J8 | Total saran melebihi uang | Tidak bisa disetujui | P0 | Lolos (tes otomatis) |
 | J9 | Uang tidak cukup untuk satu barang pun | Dijelaskan, tidak membuat rencana kosong | P0 | Lolos (dicoba di Chrome) |
 | J10 | Setor bank, tarik tunai, atau menabung | Tidak dicatat, karena uangnya cuma pindah tempat | P1 | Lolos (tes otomatis) |
+| J11 | Ada yang ngutang tapi namanya tidak ditulis | Ditanya siapa, tidak ditebak | P1 | Lolos (tes otomatis) |
+| J12 | Bayar utang lebih besar dari utangnya | Ditolak, ditunjukkan sisa utangnya | P1 | Lolos (tes otomatis) |
+| J13 | Catatan utang diubah atau dibatalkan padahal sudah dibayar | Ditolak kalau utangnya jadi minus | P1 | Lolos (tes otomatis) |
+| J14 | AI menulis nama pengutang yang tidak ada di kalimat | Namanya dibuang, lalu ditanyakan | P1 | Lolos (tes otomatis) |
 
 ## K. Laporan
 
@@ -153,6 +157,7 @@ Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang pal
 | L3 | Tanggal sudah lewat | Ditolak, minta tanggal lain | P1 | Belum |
 | L4 | Pengguna tidak punya akun Google | Kalender di aplikasi tetap bisa dipakai | P1 | Belum |
 | L5 | Pengingat diubah setelah masuk Google Calendar | Beri tahu bahwa yang di Google tidak ikut berubah | P1 | Belum |
+| L6 | Jadwal tanpa tanggal, tanpa nama, atau jumlahnya minus | Ditolak | P1 | Lolos (tes otomatis) |
 
 ## M. Kesepakatan dan langganan
 

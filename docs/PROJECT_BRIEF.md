@@ -71,7 +71,7 @@ Total 38 fitur. Jangan mulai P1 sebelum semua P0 selesai.
 
 - **P0, wajib:** F1 sampai F10, ditambah F25 sapaan.
 - **P1, kalau P0 selesai:** F11 sampai F16, ditambah F23 kalender dan pengingat, F26 login opsional, F27 dua bahasa, F17 catat dengan suara, F28 sampai F33, F35 urusan hari ini, F36 tombol "Kenapa?", F37 mode gelap, dan F38 tambah barang sendiri. Yang didahulukan F28 Janji vs Kenyataan, F29 Ingatan pembeli, dan F30 Peta Langganan.
-- **P2, setelah lomba:** F18 sampai F22, ditambah F24 sambungan otomatis ke Google Calendar, F34 rute sekali jalan, dan F39 halaman pengelola untuk tim.
+- **P2, setelah lomba:** F18 sampai F21, ditambah F24 sambungan otomatis ke Google Calendar, F34 rute sekali jalan, dan F39 halaman pengelola untuk tim.
 
 Detail, status, dan syarat selesai tiap fitur hanya ditulis di `PRODUCT.md`, supaya tidak ada dua daftar yang berbeda.
 
@@ -200,6 +200,7 @@ Nama file: `SoftDev_CekOmbak_NamaKetua_Proposal`, `_Poster`, dan `_Orisinalitas`
 | 27 Des 2026 | Claude | Warna baru mode terang dan gelap, gambar suasana malam, tampilan laptop, dan tanggal kalender ikut hari asli | [ISI] |
 | 27 Des 2026 | Claude | Tambahan kata sehari-hari di mesin baca, 17 tes baru, dan pengaturan hosting | [ISI] |
 | 27 Des 2026 | Claude | Mencari dan membetulkan bug, peringatan catatan dobel, F31 harga kemarin, kabar koneksi putus, mode gelap ikut perangkat, cara membaca angka di kotak isian, dan 15 tes baru | [ISI] |
+| 27 Des 2026 | Claude | F22 utang pelanggan, F40 kalender per bulan dan jadwal sendiri, laporan bulan lalu, tanda data contoh, dan 23 tes baru | [ISI] |
 
 ## 14. Yang belum diputuskan
 
