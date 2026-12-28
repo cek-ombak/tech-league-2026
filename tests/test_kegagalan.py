@@ -175,3 +175,15 @@ def test_k5_laporan_ikut_perbaikan(warung):
 
 def test_c8_kalimat_sama_hasilnya_sama():
     assert len({str([(b["product_id"], b["qty"], b["total"]) for b in Warung().baca("kopi laku 5, telur pecah 2")["baris"]]) for _ in range(5)}) == 1
+
+
+@pytest.mark.parametrize("tulisan,masuk,keluar", [
+    ("kopi laku 5 harga 2500", 12500, 0), ("kopi laku 5 2500", 12500, 0),   # harga satuan yang beda sedikit dari biasanya
+    ("kopi laku 5 harga 10rb", 10000, 0), ("kopi laku 5 12rb", 12000, 0),   # ini total
+    ("beli kopi 20 harga 1500", 0, 30000), ("beli kopi 20 sachet harga 30rb", 0, 30000), ("beli mi 2 dus harga 115rb", 0, 230000),
+    ("es teh laku 5 harga 3rb", 15000, 0), ("es teh laku 5 total 15rb", 15000, 0), ("es teh laku 5 seharga 15rb", 15000, 0),
+    ("gorengan laku 10 seribuan", 10000, 0), ("gorengan laku 10 1000an", 10000, 0), ("es teh laku 1 harga 3rb", 3000, 0),
+])
+def test_harga_satuan_tidak_dikira_total(warung, tulisan, masuk, keluar):
+    p = warung.periksa(warung.baca(tulisan)["draf"])
+    assert (p["masuk"], p["keluar"]) == (masuk, keluar)

@@ -15,6 +15,7 @@ import contextvars
 import json
 import logging
 import os
+import math
 import re
 import time
 from datetime import date, timedelta
@@ -171,6 +172,8 @@ _CLEANUP = [(re.compile(pattern, re.A), new) for pattern, new in [
     (r"[()\[\]{}:=~!?_|]", " "),
     (r"masing[\s-]masing", " masingmasing "),
     (r"kira[\s-]kira|kurang lebih", " kirakira "),
+    (r"(?<![\d.,])([5-9]\d\d|\d{4,})\s*-?an\b|\b(seribu|(?:dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh) ribu)an\b",
+     lambda m: f" harga {m[1] or m[2]} "),                                       # "gorengan laku 10 seribuan"
     (r"(?<![\d.,])(\d+)\s*-?an\b", r" kirakira \1 "),                            # "10an" itu kira-kira, bukan pas 10
     (r"\bbukan\s+\d\S*(?:\s*(?:ribu|rb|k))?", " "),                              # "kopi 4 bukan 5"
     (r"\b(?:hampir|mau|mulai|nyaris|udah mau)\s+(?:habis|abis)\b", " sisa dikit "),
@@ -464,7 +467,7 @@ def _lex(words, products):
             if number["unit"] and out and out[-1]["k"] == "MONEY":
                 push("PER", src, unit=unit)  # "15 ribu sebungkus"
             elif not unit and (number["money"] or cue or rupiah_after or number["v"] >= 1000):
-                push("MONEY", src, v=number["v"])
+                push("MONEY", src, v=number["v"], says_price=cue in ("harga", "harganya"))
             else:
                 push("QTY", " ".join(words[i:following]), v=number["v"], unit=unit, unknown_unit=unknown_unit, fraction=number["fraction"])
             cue = None
@@ -631,7 +634,7 @@ def _compile(tokens):
         "raw": " ".join(t["src"] for t in tokens if t["src"]),
         "name": next((t for t in tokens if _is_name(t)), None),
         "verb": None, "verb_word": None, "neg": False,
-        "qtys": [], "price": None, "per": False, "per_unit": None, "sell_price": None,
+        "qtys": [], "price": None, "says_price": False, "per": False, "per_unit": None, "sell_price": None,
         "left": None, "is_left": bool(of("LEFT")), "is_empty": bool(of("EMPTY")),
         "vague": bool(of("VAGUE")), "approx": bool(of("APPROX")),
         "unit": first("UNIT", "unit"), "size": first("SIZE", "v"),
@@ -668,6 +671,7 @@ def _compile(tokens):
                 g["sell_price"], after_sell = t["v"], False
             elif g["price"] is None:
                 g["price"], g["per"], after_x = t["v"], g["per"] or after_x, False
+                g["says_price"] = t["says_price"]
     if of("STOCK") and not g["verb"] and g["qtys"]:  # "stok kopi 20"
         g["is_left"] = True
     if g["is_left"] and g["left"] is None and g["qtys"]:  # "mi 5 sisanya"
@@ -695,6 +699,23 @@ _EXPENSE_EN = {"listrik": "electricity", "sewa": "rent", "parkir": "parking", "b
 
 GENERAL_SALE = "Penjualan tanpa rincian barang"
 GENERAL_NOTE = "Stok tidak berubah karena barangnya tidak disebut."
+
+
+def _price_is_each(line, kind, product, says_price):
+    """
+    "kopi laku 5 harga 2500": 2.500 itu harga satu sachet, bukan total lima sachet.
+    Dibandingkan dengan harga yang tersimpan, lalu dipilih arti yang paling dekat.
+    """
+    price, qty = line["price"], line["qty"]
+    if not positive(price) or not positive(qty) or qty <= 1:
+        return False
+    known = product and (product["sell_price"] if kind == "sale" else product["last_buy_price"] if kind == "purchase" else None)
+    each = known and math_engine.convert_unit(product, 1, line["unit"], line["unit_size"])["base_qty"]
+    if not each:
+        return says_price or price / qty < 100  # barang yang belum punya harga: "es teh laku 5 harga 3rb"
+    each *= known
+    far_each, far_total = abs(math.log(price / each)), abs(math.log(price / (each * qty)))
+    return far_total > 0.1 if says_price else far_each < far_total
 
 
 def _to_line(g, kind, products, notes):
@@ -777,9 +798,7 @@ def _to_line(g, kind, products, notes):
             if whole:
                 line["price"], line["price_mode"] = whole["total"], "total"
                 line["pre_trace"] += whole["trace"]
-        # "kopi laku 5 harga 2000": sama dengan harga satuan yang tersimpan
-        if (not g["per"] and kind == "sale" and product and positive(line["qty"]) and line["qty"] > 1
-                and product["sell_price"] == g["price"] and line["unit"] == product["base_unit"]):
+        if not g["per"] and not g["sums"] and _price_is_each(line, kind, product, g["says_price"] and kind == "sale"):
             line["price_mode"] = "unit"
     if g["approx"] and line["qty"] is not None:
         line["approx"] = True
@@ -844,7 +863,7 @@ def _group_segments(tokens, notices):
                             previous.update(qtys=g["qtys"], left=g["left"], is_left=previous["is_left"] or g["is_left"],
                                             is_empty=g["is_empty"], vague=g["vague"], unit=previous["unit"] or g["unit"])
                         if previous["price"] is None and g["price"] is not None:
-                            previous.update(price=g["price"], per=g["per"], per_unit=g["per_unit"])
+                            previous.update(price=g["price"], says_price=g["says_price"], per=g["per"], per_unit=g["per_unit"])
                         previous["size"] = previous["size"] if previous["size"] is not None else g["size"]
                         if not previous["verb"]:
                             previous.update(verb=g["verb"], verb_word=g["verb_word"])
