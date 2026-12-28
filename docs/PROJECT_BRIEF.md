@@ -204,7 +204,8 @@ Nama file: `SoftDev_CekOmbak_NamaKetua_Proposal`, `_Poster`, dan `_Orisinalitas`
 | 27 Des 2026 | Claude | 34 tes untuk AI mati, jawaban rusak, database gagal, dan isian salah, serta melengkapi README | [ISI] |
 | 27 Des 2026 | Claude | F41 tanya catatanmu dan 29 tes baru | [ISI] |
 | 27 Des 2026 | Claude | Mencoba Gemini sungguhan, mengurangi panggilan AI, dan 6 tes baru | [ISI] |
-| 28 Des 2026 | Claude | Panduan memasang di Railway, mencoba web online, 5 perbaikan, dan 16 tes baru | [ISI] |
+| 28 Des 2026 | Claude | Panduan memasang di Railway, mencoba web online, 6 perbaikan, dan 20 tes baru | [ISI] |
+| 28 Des 2026 | Claude | Draf poster dan lembar uji coba pengguna | [ISI] |
 
 ## 14. Yang belum diputuskan
 

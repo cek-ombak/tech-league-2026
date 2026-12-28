@@ -205,6 +205,7 @@ Lakukan setiap kali sebelum menggabungkan kode penting:
 | 16 | 28 Des | - | Buka halaman pertama di layar lebar 1024 | Tulisan di kartu pekerjaan patah dan keluar kotak | [ISI] | Selesai |
 | 17 | 28 Des | - | Gemini sedang sibuk (503) saat catatan dibaca | Langsung pindah ke aturan bahasa selama semenit | [ISI] | Selesai, dicoba ulang sekali dulu |
 | 18 | 28 Des | - | Tanpa AI, tulis "pak joko ambil mi 2 bayarnya besok" | Tercatat sebagai uang masuk, bukan utang | [ISI] | Selesai |
+| 19 | 28 Des | - | Di web online, tulis "Bu Sari ambil telur 5 bayarnya besok" | Gemini melewatkan angka 5, jadi jumlahnya ditanya lagi | [ISI] | Selesai, belum dicoba ulang online |
 
 **Urutan memperbaiki:**
 

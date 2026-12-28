@@ -1632,6 +1632,7 @@ class Toolbox:
 
     def __init__(self, context, source, is_photo=False):
         self.products, self.left_type = context["products"], context["period"].get("left_type", "sale")
+        self.period = context["period"]
         self.is_photo, self.source = is_photo, source
         self.allowed = numbers_in(source)
         self.lines, self.total, self.budget = None, None, None
@@ -1664,6 +1665,13 @@ class Toolbox:
         if len(found) == 1:
             return tidy(found.pop())
         return tidy(qty) if isinstance(qty, (int, float)) and not isinstance(qty, bool) and qty >= 100 and _same(qty, allowed) else None
+
+    def _missed_qty(self, line, written, allowed):
+        """Jumlah yang tertulis tapi lupa diisi model, misalnya "ambil telur 5 bayarnya besok".
+        Potongannya dibaca ulang dengan aturan bahasa, dan hanya dipakai kalau barangnya sama."""
+        rows = parse_note(written, self.products, self.period)["lines"]
+        if len(rows) == 1 and rows[0]["product_id"] == line["product_id"] and rows[0]["qty"] and _same(rows[0]["qty"], allowed):
+            line.update(qty=rows[0]["qty"], unit=rows[0]["unit"], approx=rows[0]["approx"])
 
     def finished(self):
         """Hasilnya sudah lengkap, jadi model tidak perlu dipanggil lagi hanya untuk kalimat penutup yang tidak ditampilkan.
@@ -1766,6 +1774,8 @@ class Toolbox:
         else:
             line["qty"] = self._number(b.get("jumlah"), allowed, "jumlah")
             line["approx"] = b.get("kira_kira") is True and line["qty"] is not None
+            if product and line["qty"] is None and not self.is_photo:
+                self._missed_qty(line, written, allowed)
 
         if kind not in math_engine.NO_MONEY and (each or whole):
             line.update(price=whole or each, price_mode="total" if whole else "unit")

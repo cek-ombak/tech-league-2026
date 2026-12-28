@@ -135,3 +135,14 @@ def test_batas_pemakaian_tidak_dicoba_ulang(gemini, warung):
     kiriman, jawaban = gemini
     jawaban += [httpx.Response(429, text="quota")]
     assert warung.baca("kopi laku 5")["pembaca"] != "Gemini" and len(kiriman) == 1
+
+
+@pytest.mark.parametrize("tulisan,jumlah", [
+    ("Bu Sari ambil telur 5 bayarnya besok", 5), ("telur laku 3 butir", 3),  # tertulis, jadi tidak ditanya lagi
+    ("telur laku beberapa", None), ("telur laku 10-12", None),  # tidak pasti, jadi tetap ditanya
+])
+def test_jumlah_yang_lupa_diisi_ai(gemini, warung, tulisan, jumlah):
+    _, jawaban = gemini
+    jawaban += [panggil("susun_catatan", baris=[{"tulisan": tulisan, "jenis": "laku", "id_barang": "telur", "nama": "Telur"}])]
+    b = warung.baca(tulisan)["baris"][0]
+    assert b["qty"] == jumlah and b["kurang"] == ([] if jumlah else ["qty"])

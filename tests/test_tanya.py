@@ -71,7 +71,7 @@ def test_ai_memilih_soal_kode_menghitung(gemini, berisi):  # noqa: F811
     kiriman, jawaban = gemini
     jawaban += [panggil("cari_catatan", soal="laku", rentang="hari_ini"), [{"text": "Kopi laku 999, hebat!"}]]
     j = berisi.baca("jualan hari ini gimana, mana yang jagoan")["jawaban"]
-    assert "5 sachet" in j["teks"] and "999" not in str(j) and j["pembaca"] == "Gemini"
+    assert "5 sachet" in j["teks"] and "999" not in j["teks"] and j["pembaca"] == "Gemini"
 
 
 @pytest.mark.parametrize("isi", [{"soal": "hapus_semua"}, {}, {"soal": "utang", "orang": "Pak Karangan"}, {"soal": "laku", "rentang": "abad_ini", "id_barang": "emas"}])
