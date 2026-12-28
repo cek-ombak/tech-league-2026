@@ -135,6 +135,23 @@ def test_bayar_nanti_tidak_dihitung_uang_masuk(warung, tulisan, orang):
     assert (b["type"], b["product_id"], b["qty"], b["debtor"]) == ("sale", "kopi", 2, orang)
 
 
+@pytest.mark.parametrize("tulisan,isi", [
+    ("Bu Sari ambil telur 5, bayarnya besok", [("telur", 5, "Bu Sari")]),
+    ("bu ani beli kopi 2. bayarnya nanti ya", [("kopi", 2, "Bu Ani")]),
+    ("bu sari ambil kopi 2, telur 5, bayarnya besok", [("kopi", 2, "Bu Sari"), ("telur", 5, "Bu Sari")]),
+    ("kopi laku 3, bu sari ambil telur 5, bayarnya lusa", [("kopi", 3, ""), ("telur", 5, "Bu Sari")]),
+    ("kopi laku 2, bayarnya besok", [("kopi", 2, "")]),
+])
+def test_bayar_nanti_setelah_koma_ikut_pembelinya(warung, tulisan, isi):
+    j = warung.baca(tulisan)
+    assert [(b["product_id"], b["qty"], b["debtor"] or "") for b in j["baris"]] == isi
+
+
+def test_beberapa_barang_tanpa_nama_tidak_ditebak_siapa_yang_utang(warung):
+    j = warung.baca("kopi laku 2, telur laku 3, bayarnya besok")
+    assert [b["debtor"] or "" for b in j["baris"][:2]] == ["", ""] and len(j["baris"]) == 3  # utangnya jadi baris sendiri yang ditanyakan
+
+
 def test_bayar_tagihan_besok_bukan_utang(warung):
     b = warung.baca("bayar listrik besok 50rb")["baris"][0]
     assert b["type"] == "expense" and b["price"] == 50000 and not b["debtor"]

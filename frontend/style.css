@@ -1034,7 +1034,7 @@ main > .kabar-koneksi:not(.error) { background: var(--kuning-muda); }
   .lembaran, .pembuka.lembaran { margin: 0 auto; border-radius: 0; }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 559px), (min-width: 760px) and (max-width: 899px) {
   .tag-contoh { display: none; }
 }
 
@@ -1178,7 +1178,7 @@ main > .tombol-baris .tombol.netral, .kolom > .tombol-baris .tombol.netral { bac
   [data-halaman="mulai"] .pembuka.lembaran { padding: 40px 48px; }
 
   /* Tawaran: pembeli berdampingan supaya gampang dibandingkan. */
-  #daftar-tawaran { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  #daftar-tawaran { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; align-items: start; }
 
   /* Laporan: uang dan barang laku di kiri, bukti di kanan. */
   [data-halaman="laporan"] .dua-kolom { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; gap: 28px 40px; align-items: start; }

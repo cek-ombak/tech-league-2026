@@ -205,7 +205,9 @@ Lakukan setiap kali sebelum menggabungkan kode penting:
 | 16 | 28 Des | - | Buka halaman pertama di layar lebar 1024 | Tulisan di kartu pekerjaan patah dan keluar kotak | [ISI] | Selesai |
 | 17 | 28 Des | - | Gemini sedang sibuk (503) saat catatan dibaca | Langsung pindah ke aturan bahasa selama semenit | [ISI] | Selesai, dicoba ulang sekali dulu |
 | 18 | 28 Des | - | Tanpa AI, tulis "pak joko ambil mi 2 bayarnya besok" | Tercatat sebagai uang masuk, bukan utang | [ISI] | Selesai |
-| 19 | 28 Des | - | Di web online, tulis "Bu Sari ambil telur 5 bayarnya besok" | Gemini melewatkan angka 5, jadi jumlahnya ditanya lagi | [ISI] | Selesai, belum dicoba ulang online |
+| 19 | 28 Des | - | Di web online, tulis "Bu Sari ambil telur 5 bayarnya besok" | Gemini melewatkan angka 5, jadi jumlahnya ditanya lagi | [ISI] | Selesai, sudah dicoba ulang online |
+| 20 | 28 Des | - | Tanpa AI, tulis "Bu Sari ambil telur 5, bayarnya besok" (pakai koma) | Kebaca dua hal terpisah, jadi ada pertanyaan yang tidak perlu | [ISI] | Selesai, belum dicoba online |
+| 21 | 28 Des | - | Buka di layar selebar 480 sampai 560 atau 760 sampai 900 piksel | Nama Cek Ombak di atas terpotong | [ISI] | Selesai, belum dicoba online |
 
 **Urutan memperbaiki:**
 

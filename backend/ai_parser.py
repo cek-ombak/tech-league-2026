@@ -991,6 +991,20 @@ def _find_person(words, stock_words, debtors):
     return (" ".join(words[start:end]), start, end) if start < end else None
 
 
+def _join_pay_later(parts, stock_words, debtors):
+    """"Bu Sari ambil telur 5, bayarnya besok": potongan yang isinya cuma "bayarnya besok" disambung ke pembelinya."""
+    joined = []
+    for part in parts:
+        if joined and _DEBT_WORD.fullmatch(part.strip(" .!?")):
+            buyer = next((i for i in range(len(joined) - 1, -1, -1) if _find_person(joined[i].split(), stock_words, debtors)), None)
+            target = buyer if buyer is not None else 0 if len(joined) == 1 else None  # beberapa barang tanpa nama: jangan ditebak
+            if target is not None:
+                joined[target] += f" {part.strip(' .!?')}"
+                continue
+        joined.append(part)
+    return joined
+
+
 def take_debts(text, products, debtors):
     """
     Pisahkan bagian tentang utang. Mengembalikan (sisa kalimat, [{"pay", "who", "text", "raw"}]).
@@ -998,9 +1012,8 @@ def take_debts(text, products, debtors):
     """
     stock_words = {w for p in products for a in [*(p.get("aliases") or []), p["name"].lower()] for w in a.split()}
     rest, blocks, open_block = [], [], None
-    for part in _CHUNK.split(from_english(text).lower()):
-        if not part.strip():
-            continue
+    parts = [part for part in _CHUNK.split(from_english(text).lower()) if part.strip()]
+    for part in _join_pay_later(parts, stock_words, debtors):
         words = re.sub(r"[^\w\s.,/@+-]", " ", part).split()
         found = _find_person(words, stock_words, debtors)
         is_debt, pays = bool(_DEBT_WORD.search(part)), bool(_PAY_WORD.search(part)) and not re.search(r"\b(?:belum|blm)\s+bayar|bayar\s*(?:nya)?\s+(?:nanti|besok|lusa|belakangan|nyusul|(?:minggu|bulan)\s+depan)", part)
