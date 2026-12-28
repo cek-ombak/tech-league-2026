@@ -1514,7 +1514,8 @@ LINE_SCHEMA = {
         "sisa": _field("number", "Diisi kalau yang disebut sisa stoknya, bukan jumlah yang laku. Habis berarti 0."),
         "yang_disebut_sisa": _field("boolean", "true kalau kalimatnya membicarakan sisa stok, termasuk saat angkanya belum jelas"),
         "harga_satuan": _field("number", "Harga untuk satu satuan dalam rupiah penuh, hanya kalau ditulis"),
-        "harga_total": _field("number", "Harga untuk seluruh jumlah di baris ini dalam rupiah penuh, hanya kalau ditulis"),
+        "harga_total": _field("number", "Harga untuk seluruh jumlah di baris ini dalam rupiah penuh, hanya kalau ditulis. "
+                                         "Nominal biaya dan nominal bayar_utang juga diisi di sini, misalnya listrik 50rb berarti 50000"),
         "pengutang": _field("string", "Nama pelanggan, hanya kalau barang ini diutang atau kalau jenisnya bayar_utang. Isi ? kalau namanya tidak disebut."),
         "kira_kira": _field("boolean", "true kalau jumlahnya cuma perkiraan, misalnya sekitar 10 atau 10an"),
         "ragu_barang": _field("boolean", "true kalau tidak yakin ini barang yang sama dengan id_barang"),
@@ -1645,6 +1646,14 @@ class Toolbox:
         self.refused.append(f"{label} {number_text(value)}")
         return None
 
+    def _amount(self, b, written, allowed):
+        """Nominal biaya yang lupa ditaruh model di kolom harga. Angkanya tetap harus tertulis di baris itu,
+        dan hanya dipakai kalau tidak ada angka lain yang bisa tertukar."""
+        qty, found = b.get("jumlah"), {v for v in numbers_in(written) if v >= 100 and _same(v, allowed)}
+        if len(found) == 1:
+            return tidy(found.pop())
+        return tidy(qty) if isinstance(qty, (int, float)) and not isinstance(qty, bool) and qty >= 100 and _same(qty, allowed) else None
+
     def finished(self):
         """Hasilnya sudah lengkap, jadi model tidak perlu dipanggil lagi hanya untuk kalimat penutup yang tidak ditampilkan.
         Model tetap diberi kesempatan kedua kalau ada angka yang ditolak atau total notanya belum cocok."""
@@ -1709,12 +1718,13 @@ class Toolbox:
 
         if kind in ("sale", "repay") and (kind == "repay" or text("pengutang")):
             who = text("pengutang", 40)
-            line["debtor"] = who if who and who.lower() in (self.source or "").lower() else ""  # nama yang tidak tertulis tidak dipakai
+            who = who if who.lower() in (self.source or "").lower() else ""  # nama yang tidak tertulis tidak dipakai
+            line["debtor"] = " ".join(w.capitalize() for w in who.split()) if who.islower() else who
         if kind == "repay":
-            line.update(name=T("Bayar utang", "Debt payment"), price=whole or each, price_mode="total")
+            line.update(name=T("Bayar utang", "Debt payment"), price=whole or each or self._amount(b, written, allowed), price_mode="total")
             return line
         if kind == "expense":
-            line.update(name=capital(name), price=whole or each)
+            line.update(name=capital(name), price=whole or each or self._amount(b, written, allowed))
             if positive(line["price"]) and line["price"] < 100:  # "listrik 50": 50 rupiah atau 50 ribu?
                 line.update(amount_hint=line["price"], price=None)
             return line

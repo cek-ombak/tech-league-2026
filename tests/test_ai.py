@@ -90,3 +90,26 @@ def test_tanya_sambil_mencatat_tidak_hilang(gemini, warung):
     kiriman, jawaban = gemini
     jawaban += [panggil("cari_catatan", soal="utang"), panggil("susun_catatan", baris=[{"tulisan": "kopi laku 5", "jenis": "laku", "id_barang": "kopi", "nama": "Kopi", "jumlah": 5}])]
     assert warung.baca("siapa yang ngutang, terus kopi laku 5")["baris"][0]["qty"] == 5 and len(kiriman) == 2
+
+
+@pytest.mark.parametrize("isi", [{}, {"jumlah": 50000}, {"harga_total": 50000}, {"harga_satuan": 50000}])
+def test_nominal_biaya_tidak_hilang(gemini, warung, isi):
+    """Di web online, Gemini tidak menaruh "50rb" di kolom harga, lalu pemilik ditanya lagi padahal sudah menulisnya."""
+    _, jawaban = gemini
+    jawaban += [panggil("susun_catatan", baris=[{"tulisan": "bayar listrik 50rb", "jenis": "biaya", "nama": "listrik", **isi}])]
+    b = warung.baca("bayar listrik 50rb")["baris"][0]
+    assert b["price"] == 50000 and not b["kurang"]
+
+
+@pytest.mark.parametrize("tulisan,isi", [("bayar parkir", {}), ("listrik 50rb sama air 20rb", {}), ("listrik 50", {"jumlah": 50})])
+def test_nominal_biaya_tidak_ditebak(gemini, warung, tulisan, isi):
+    _, jawaban = gemini
+    jawaban += [panggil("susun_catatan", baris=[{"tulisan": tulisan, "jenis": "biaya", "nama": "biaya", **isi}])]
+    b = warung.baca(tulisan)["baris"][0]
+    assert b["price"] is None and b["kurang"]
+
+
+def test_nama_pengutang_dari_ai_dirapikan(gemini, warung):
+    _, jawaban = gemini
+    jawaban += [panggil("susun_catatan", baris=[{"tulisan": "bu ani ambil kopi 2", "jenis": "laku", "id_barang": "kopi", "nama": "kopi", "jumlah": 2, "pengutang": "bu ani"}])]
+    assert warung.baca("bu ani ambil kopi 2 bayarnya besok")["baris"][0]["debtor"] == "Bu Ani"

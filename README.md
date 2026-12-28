@@ -4,10 +4,10 @@ Membantu usaha kecil dan pekerjaan sehari-hari mencatat dengan bahasa sehari-har
 
 **Tim Cek Ombak:** Gio, Mario, Maxi
 **Lomba:** Tech League 2026, Software Development
-**Aplikasi:** [LINK]
+**Aplikasi:** https://tech-league-2026-production.up.railway.app
 **Video demo:** [LINK]
 
-> **Status:** bagian utamanya sudah jalan dari tulisan sampai laporan. Data awalnya contoh, lalu berubah sesuai catatan pengguna. Jalur AI sudah ditulis dan dites dengan jawaban tiruan, tetapi belum dites dengan kunci sungguhan. Hasil tes ada di `docs/EDGE_CASES.md`. Bagian [ISI] dan [LINK] dilengkapi sebelum dikumpulkan.
+> **Status:** bagian utamanya sudah jalan dari tulisan sampai laporan. Data awalnya contoh, lalu berubah sesuai catatan pengguna. Jalur AI sudah dicoba dengan Gemini sungguhan, dan tes otomatisnya memakai jawaban tiruan. Hasil tes ada di `docs/EDGE_CASES.md`. Bagian [ISI] dan [LINK] dilengkapi sebelum dikumpulkan.
 
 ## Key Features
 
@@ -46,7 +46,7 @@ Model AI hanya bisa memanggil empat alat: melihat stok, mencari jawaban di catat
 | Backend | Python, FastAPI |
 | Model AI | Gemini atau Claude, dipilih lewat `.env` |
 | Database | SQLite |
-| Hosting | Render, pengaturannya di `render.yaml` |
+| Hosting | Railway. Cadangannya Render, pengaturannya di `render.yaml` |
 
 ## Prerequisites
 
@@ -91,12 +91,16 @@ pytest
 
 ## Membuat online
 
-1. Masuk ke https://render.com dengan akun GitHub.
-2. Pilih **New**, lalu **Blueprint**, lalu pilih repo ini. Pengaturannya sudah ada di `render.yaml`.
-3. Isi `GEMINI_API_KEY` saat diminta.
-4. Setelah jadi, tulis alamatnya di bagian atas file ini.
+Aplikasinya ada di https://tech-league-2026-production.up.railway.app
 
-Paket gratisnya tidur setelah 15 menit tidak dibuka dan butuh sekitar satu menit untuk bangun. Database di server juga ikut kosong saat itu. Catatan pengguna dikirim ulang dari browsernya, tetapi hilang kalau data browsernya juga dihapus.
+1. Masuk ke https://railway.com dengan akun GitHub, lalu buat proyek baru dari repo ini.
+2. Di **Settings**, isi **Custom Start Command** dengan `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`.
+3. Di **Variables**, isi `GEMINI_API_KEY`.
+4. Di **Settings**, bagian **Networking**, tekan **Generate Domain**.
+
+Setiap perubahan di `main` dipasang otomatis. Database di server kosong lagi saat itu. Catatan pengguna dikirim ulang dari browsernya, tetapi hilang kalau data browsernya juga dihapus.
+
+Bisa juga memakai Render lewat `render.yaml`, tetapi Render bisa meminta kartu untuk verifikasi.
 
 ## Usage Example
 
