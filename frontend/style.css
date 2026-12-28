@@ -1211,3 +1211,8 @@ main > .tombol-baris .tombol.netral, .kolom > .tombol-baris .tombol.netral { bac
   .tombol-tema span { display: inline; }
   [data-halaman="mulai"] .panggung { position: sticky; }
 }
+
+/* Mode gelap: tombol utama agak timbul, menu yang sedang dibuka diberi kotak biru */
+[data-tema="gelap"] .tombol.utama:not(:disabled) { box-shadow: 0 4px 0 #C98F12; }
+[data-tema="gelap"] .tombol.utama:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #C98F12; }
+@media (max-width: 759px) { [data-tema="gelap"] #menu a[aria-current] { background: #2A3F63; } }

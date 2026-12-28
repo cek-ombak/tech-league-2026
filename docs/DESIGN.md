@@ -82,7 +82,7 @@ Diatur di bagian atas `frontend/style.css`.
 | Label | `#C6EBAE` hijau muda, `#FFE08A` kuning, `#FFCB94` oranye muda, `#FFB4AB` merah muda, `#343E4E` abu |
 | Tulisan | `#F3F6FA` |
 
-Gambar suasana versi malam ada di `frontend/gambar/malam/`. Langitnya biru malam tanpa bulan dan bintang, supaya tidak terkesan tema hari raya. Halaman pertama bergambar deretan toko, dan kulit orang di semua gambar dibuat cerah.
+Gambar suasana versi malam ada di `frontend/gambar/malam/`. Langitnya biru malam tanpa bulan dan bintang, supaya tidak terkesan tema hari raya. Tiap pekerjaan punya pulau melayang sendiri di atas laut, yang bergerak pelan dan diam kalau pengguna mengurangi animasi di perangkatnya. Halaman pertama di mode terang bergambar deretan toko, dan kulit orang di semua gambar dibuat cerah.
 
 - Tulisan di atas kuning memakai warna gelap, karena putih kurang terbaca.
 - Jangan mengandalkan warna saja. Tanda kalender juga berbeda bentuk.
