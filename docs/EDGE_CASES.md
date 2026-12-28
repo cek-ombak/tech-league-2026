@@ -208,6 +208,7 @@ Lakukan setiap kali sebelum menggabungkan kode penting:
 | 19 | 28 Des | - | Di web online, tulis "Bu Sari ambil telur 5 bayarnya besok" | Gemini melewatkan angka 5, jadi jumlahnya ditanya lagi | [ISI] | Selesai, sudah dicoba ulang online |
 | 20 | 28 Des | - | Tanpa AI, tulis "Bu Sari ambil telur 5, bayarnya besok" (pakai koma) | Kebaca dua hal terpisah, jadi ada pertanyaan yang tidak perlu | [ISI] | Selesai, belum dicoba online |
 | 21 | 28 Des | - | Buka di layar selebar 480 sampai 560 atau 760 sampai 900 piksel | Nama Cek Ombak di atas terpotong | [ISI] | Selesai, belum dicoba online |
+| 22 | 28 Des | Gio | Catat lewat tombol Bicara | Di Samsung Z Fold tulisannya dobel, karena Chrome Android mengirim ulang ucapan dari awal | [ISI] | Diperbaiki dan dites dengan suara tiruan, belum dicoba di HP |
 
 **Urutan memperbaiki:**
 

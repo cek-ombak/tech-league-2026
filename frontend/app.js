@@ -629,6 +629,22 @@ function pasangUrusan(state) {
 
 // ---------- Catat dengan suara (F17) ----------
 // Memakai pengubah suara bawaan browser. Hasilnya tetap teks biasa yang harus diperiksa.
+// Chrome di Android mengirim ulang ucapan dari awal ("kopi", "kopi laku", "kopi laku lima").
+// Potongan yang cuma mengulang dan memanjangkan ucapan sebelumnya menggantikannya, bukan disambung.
+function gabungUcapan(potongan) {
+  const kunci = (t) => t.toLowerCase().replace(/[.,!?]/g, "").replace(/\s+/g, " ").trim();
+  const hasil = [];
+  potongan.map((t) => t.trim()).filter(Boolean).forEach((teks) => {
+    const baru = kunci(teks);
+    for (let i = 0; i < hasil.length; i++) { // bandingkan dengan semua ucapan, lalu dengan ujungnya saja
+      const lama = kunci(hasil.slice(i).join(" "));
+      if (baru === lama || baru.startsWith(`${lama} `)) { hasil.length = i; break; }
+    }
+    hasil.push(teks);
+  });
+  return hasil.join(" ");
+}
+
 function pasangSuara(state) {
   const Pengenal = window.SpeechRecognition || window.webkitSpeechRecognition;
   const tombol = ambil("bicara");
@@ -660,10 +676,13 @@ function pasangSuara(state) {
     let dapat = false;
     const p = new Pengenal();
     p.lang = BAHASA === "en" ? "en-US" : "id-ID";
-    p.continuous = true;
+    // Di Android berhenti sendiri setelah satu ucapan. HP lipat dan tablet bisa mengaku sebagai Linux, jadi layar sentuhnya ikut dicek.
+    const android = /Android/i.test(navigator.userAgent) || (/Linux/i.test(navigator.userAgent) && navigator.maxTouchPoints > 0);
+    p.continuous = !android;
     p.interimResults = true;
     p.onresult = (e) => {
-      const ucapan = [...e.results].map((x) => x[0].transcript.trim()).join(" ").trim();
+      if (aktif !== p) return; // hasil yang datang terlambat tidak menimpa tulisan yang sudah dibetulkan
+      const ucapan = gabungUcapan([...e.results].map((x) => x[0].transcript));
       if (!ucapan) return;
       dapat = true;
       kotak.value = awal ? `${awal}, ${ucapan}` : ucapan;
@@ -682,7 +701,7 @@ function pasangSuara(state) {
     p.onend = () => {
       selesai();
       if (gagal) return;
-      if (dapat) beri(L("Baca lagi tulisannya. Kalau sudah benar, tekan Lanjut.", "Read it again. If it looks right, press Continue."), "sukses");
+      if (dapat) beri(L("Baca lagi tulisannya. Kalau sudah benar, tekan Lanjut. Mau menambah? Tekan Bicara lagi.", "Read it again. If it looks right, press Continue. To add more, press Speak again."), "sukses");
       else tampilkan("pesan", false);
     };
     try {
