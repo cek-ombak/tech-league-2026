@@ -350,7 +350,7 @@ Memakai pengubah suara bawaan browser, jadi suara bisa diproses layanan milik pe
 
 ### F37. Mode gelap
 
-Otomatis ikut pengaturan HP atau laptop, jadi tidak ada tombolnya di halaman utama. Kalau mau dikunci terang atau gelap, pilihannya ada di bagian bawah halaman Profil dan disimpan di browser itu saja. Semua warna diatur di bagian atas `style.css`, jadi warna baru jangan ditulis langsung di tempat lain.
+Awalnya ikut pengaturan HP atau laptop. Tombol bulan atau matahari di kanan atas setiap halaman langsung mengganti modenya. Kalau mau kembali ikut perangkat, pilihannya ada di bagian bawah halaman Profil. Pilihan disimpan di browser itu saja. Semua warna diatur di bagian atas `style.css`, jadi warna baru jangan ditulis langsung di tempat lain.
 
 ### F38. Tambah barang sendiri
 

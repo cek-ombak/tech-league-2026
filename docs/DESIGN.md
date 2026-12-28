@@ -74,15 +74,15 @@ Diatur di bagian atas `frontend/style.css`.
 
 | Fungsi | Warna |
 | --- | --- |
-| Latar | `#0B1212` |
-| Kartu | `#172020` |
-| Yang perlu diurus, uang di laporan | `#123B3D` hijau tua ke `#5A6843` zaitun |
-| Tombol langkah berikutnya | `#EBE28E` kuning lembut |
-| Pilihan yang aktif | `#FBFBE3` krem |
-| Label | `#C6EBAE` hijau muda, `#EBE28E` kuning, `#FFCB94` oranye muda, `#FFB4AB` merah muda, `#34403F` abu |
-| Tulisan | `#F4F7F2` |
+| Latar | `#10151E` |
+| Kartu | `#1A212D` |
+| Yang perlu diurus, uang di laporan | `#1C3A5C` biru |
+| Tombol langkah berikutnya | `#FFC93C` kuning |
+| Pilihan yang aktif | `#F3F6FA` putih |
+| Label | `#C6EBAE` hijau muda, `#FFE08A` kuning, `#FFCB94` oranye muda, `#FFB4AB` merah muda, `#343E4E` abu |
+| Tulisan | `#F3F6FA` |
 
-Gambar suasana versi malam ada di `frontend/gambar/malam/`.
+Gambar suasana versi malam ada di `frontend/gambar/malam/`. Langitnya biru malam tanpa bulan dan bintang, supaya tidak terkesan tema hari raya. Halaman pertama bergambar deretan toko, dan kulit orang di semua gambar dibuat cerah.
 
 - Tulisan di atas kuning memakai warna gelap, karena putih kurang terbaca.
 - Jangan mengandalkan warna saja. Tanda kalender juga berbeda bentuk.

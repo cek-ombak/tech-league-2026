@@ -20,7 +20,7 @@ function terapkanTema(pilihan = pilihanTema()) {
     warna.name = "theme-color";
     document.head.append(warna);
   }
-  warna.content = gelap ? "#0B1212" : "#E9F6E7";
+  warna.content = gelap ? "#10151E" : "#E9F6E7";
 }
 
 function pasangTema(pilihan) {

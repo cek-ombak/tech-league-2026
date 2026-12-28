@@ -139,6 +139,31 @@ const MENU = [
 ];
 const IKON_OMBAK = "M3 14c2.5-3 5-3 7.5 0s5 3 7.5 0l3-3M3 9c2.5-3 5-3 7.5 0s5 3 7.5 0";
 
+const IKON_BULAN = "M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z";
+const IKON_MATAHARI = "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4";
+
+// Tombol untuk pindah antara mode terang dan gelap. Tulisannya menyebut mode yang akan dipasang.
+function tombolTema() {
+  const btn = buat("button", "tombol-tema");
+  btn.type = "button";
+  const gambar = () => {
+    const gelap = document.documentElement.dataset.tema === "gelap";
+    const nama = gelap ? L("Terang", "Light") : L("Gelap", "Dark");
+    btn.setAttribute("aria-label", gelap ? L("Ganti ke mode terang", "Switch to light mode") : L("Ganti ke mode gelap", "Switch to dark mode"));
+    btn.title = btn.getAttribute("aria-label");
+    btn.replaceChildren(gambarIkon(gelap ? IKON_MATAHARI : IKON_BULAN), buat("span", "", nama));
+  };
+  btn.onclick = () => {
+    pasangTema(document.documentElement.dataset.tema === "gelap" ? "terang" : "gelap");
+    const pilihan = ambil("tema"); // pilihan di halaman Profil ikut berubah
+    if (pilihan) pilihan.value = pilihanTema();
+  };
+  // Ikut berubah juga kalau temanya diganti dari pilihan di Profil atau dari pengaturan perangkat.
+  new MutationObserver(gambar).observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema"] });
+  gambar();
+  return btn;
+}
+
 function pasangKerangka(aktif) {
   const topbar = ambil("topbar");
   if (topbar) {
@@ -165,7 +190,7 @@ function pasangKerangka(aktif) {
     if (aktif === "riwayat") linkRiwayat.setAttribute("aria-current", "page");
     const linkGanti = buat("a", "link-polos", L("Profil", "Profile"));
     linkGanti.href = "mulai.html";
-    kanan.append(buat("span", "tag-contoh", L("Data contoh", "Sample data")), linkRiwayat, linkGanti);
+    kanan.append(buat("span", "tag-contoh", L("Data contoh", "Sample data")), linkRiwayat, linkGanti, tombolTema());
 
     isi.append(merek, navAtas, kanan);
     topbar.replaceChildren(isi);
@@ -1651,6 +1676,7 @@ function halamanMulai() {
       else location.href = "mulai.html?bahasa=" + btn.dataset.bahasa;
     };
   });
+  ambil("panggung").append(tombolTema());
   tampilkan("baris-tema", !!profil); // tidak ditanyakan di kunjungan pertama, langsung ikut HP
   ambil("tema").value = pilihanTema();
   ambil("tema").onchange = () => pasangTema(ambil("tema").value);
