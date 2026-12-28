@@ -1,6 +1,6 @@
 # Kemungkinan dan bug: Cek Ombak
 
-> Versi 3, hasil dicek 27 Desember 2026. Yang masih `Belum` memang belum dites. Gemini sungguhan dicoba dua kali dengan 10 kalimat yang sama. Pertama, 8 dijawab Gemini dan 2 sisanya kena batas pemakaian. Setelah panggilan AI dikurangi, 10 dari 10 dijawab Gemini dan benar. Satu foto nota contoh yang diketik rapi juga terbaca benar. Nota asli dan tulisan tangan belum dicoba.
+> Versi 3, hasil dicek 27 Desember 2026. Yang masih `Belum` memang belum dites. Gemini sungguhan dicoba dua kali dengan 10 kalimat yang sama. Pertama, 8 dijawab Gemini dan 2 sisanya kena batas pemakaian. Setelah panggilan AI dikurangi, 10 dari 10 dijawab Gemini dan benar. Satu foto nota contoh yang diketik rapi juga terbaca benar. Nota asli dan tulisan tangan belum dicoba. Pada 28 Des, aplikasi yang sudah online dicoba dari Chrome: mencatat, menyimpan, stok, utang, laporan, dan data yang tetap ada setelah server dipasang ulang. HP asli dan Safari belum dicoba.
 
 Daftar ini tidak menjamin aplikasi bebas bug. Tujuannya supaya kejadian yang paling mungkin sudah punya jawaban sebelum juri menemukannya.
 
@@ -200,8 +200,8 @@ Lakukan setiap kali sebelum menggabungkan kode penting:
 | 11 | 27 Des | E4 | Gemini menolak kunci dan menyebut kuncinya di pesan error | Kuncinya ikut tertulis di log server | [ISI] | Selesai |
 | 12 | 27 Des | E3 | Catat 8 kalimat berturut-turut dengan Gemini | Jatah cepat habis karena satu catatan memanggil Gemini dua kali | [ISI] | Selesai, sudah dicoba ulang dengan Gemini |
 | 13 | 27 Des | E3 | Tanpa AI, tulis "barang apa nih yang bentar lagi abis" | Tidak dijawab, hanya disuruh melihat halaman lain | [ISI] | Selesai |
-| 14 | 28 Des | - | Di web online, tulis "bayar listrik 50rb" | Gemini tidak menaruh nominalnya di kolom harga, jadi ditanya lagi | [ISI] | Selesai, belum dicoba ulang online |
-| 15 | 28 Des | - | Di web online, tulis "bu ani ambil kopi 2 bayarnya besok" | Namanya tersimpan "bu ani", bukan "Bu Ani" | [ISI] | Selesai, belum dicoba ulang online |
+| 14 | 28 Des | - | Di web online, tulis "bayar listrik 50rb" | Gemini tidak menaruh nominalnya di kolom harga, jadi ditanya lagi | [ISI] | Selesai, sudah dicoba ulang online |
+| 15 | 28 Des | - | Di web online, tulis "bu ani ambil kopi 2 bayarnya besok" | Namanya tersimpan "bu ani", bukan "Bu Ani" | [ISI] | Selesai, sudah dicoba ulang online |
 | 16 | 28 Des | - | Buka halaman pertama di layar lebar 1024 | Tulisan di kartu pekerjaan patah dan keluar kotak | [ISI] | Selesai |
 | 17 | 28 Des | - | Gemini sedang sibuk (503) saat catatan dibaca | Langsung pindah ke aturan bahasa selama semenit | [ISI] | Selesai, dicoba ulang sekali dulu |
 | 18 | 28 Des | - | Tanpa AI, tulis "pak joko ambil mi 2 bayarnya besok" | Tercatat sebagai uang masuk, bukan utang | [ISI] | Selesai |

@@ -97,6 +97,7 @@ Aplikasinya ada di https://tech-league-2026-production.up.railway.app
 2. Di **Settings**, isi **Custom Start Command** dengan `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`.
 3. Di **Variables**, isi `GEMINI_API_KEY`.
 4. Di **Settings**, bagian **Networking**, tekan **Generate Domain**.
+5. Pasang aplikasi Railway di organisasi GitHub, lalu nyalakan **Auto deploy** di **Settings**, bagian **Source**.
 
 Setiap perubahan di `main` dipasang otomatis. Database di server kosong lagi saat itu. Catatan pengguna dikirim ulang dari browsernya, tetapi hilang kalau data browsernya juga dihapus.
 
