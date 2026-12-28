@@ -203,6 +203,8 @@ Lakukan setiap kali sebelum menggabungkan kode penting:
 | 14 | 28 Des | - | Di web online, tulis "bayar listrik 50rb" | Gemini tidak menaruh nominalnya di kolom harga, jadi ditanya lagi | [ISI] | Selesai, belum dicoba ulang online |
 | 15 | 28 Des | - | Di web online, tulis "bu ani ambil kopi 2 bayarnya besok" | Namanya tersimpan "bu ani", bukan "Bu Ani" | [ISI] | Selesai, belum dicoba ulang online |
 | 16 | 28 Des | - | Buka halaman pertama di layar lebar 1024 | Tulisan di kartu pekerjaan patah dan keluar kotak | [ISI] | Selesai |
+| 17 | 28 Des | - | Gemini sedang sibuk (503) saat catatan dibaca | Langsung pindah ke aturan bahasa selama semenit | [ISI] | Selesai, dicoba ulang sekali dulu |
+| 18 | 28 Des | - | Tanpa AI, tulis "pak joko ambil mi 2 bayarnya besok" | Tercatat sebagai uang masuk, bukan utang | [ISI] | Selesai |
 
 **Urutan memperbaiki:**
 

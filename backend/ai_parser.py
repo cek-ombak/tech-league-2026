@@ -964,7 +964,7 @@ def _product_answer(product, about_price):
 
 _OWN_DEBT = re.compile(r"\b(?:aku|saya|gue|gua|gw|kita|kami)\b[^,;]*\b(?:ngutang|utang|hutang|ngebon|kasbon)\b|\b(?:ngutang|utang|hutang)\s+(?:ke|kepada|sama|di)\b")
 _PAY_WORD = re.compile(r"\b(?:bayar|bayarin|dibayar|membayar|mbayar|lunas|lunasi|lunasin|melunasi|nyicil|cicil|setor)\b")
-_DEBT_WORD = re.compile(rf"\b(?:{'|'.join(sorted(DEBT, key=len, reverse=True))}|(?:utang|hutang)nya|belum\s+bayar|blm\s+bayar|bayar\s*nya\s+nanti|bayar\s+nanti)\b")
+_DEBT_WORD = re.compile(rf"\b(?:{'|'.join(sorted(DEBT, key=len, reverse=True))}|(?:utang|hutang)nya|belum\s+bayar|blm\s+bayar|bayar\s*(?:nya)?\s+(?:nanti|besok|besoknya|lusa|belakangan|nyusul|(?:minggu|bulan)\s+depan)(?:\s+(?:aja|saja|ya|yah|deh|kata\s*nya|dulu))*)\b")
 _CHUNK = re.compile(r"\s*(?:[;\n]|,(?!\d)|\.(?=\s|$)|\b(?:terus|trus|lalu|kemudian|dan)\b)\s*")
 
 
@@ -1003,7 +1003,7 @@ def take_debts(text, products, debtors):
             continue
         words = re.sub(r"[^\w\s.,/@+-]", " ", part).split()
         found = _find_person(words, stock_words, debtors)
-        is_debt, pays = bool(_DEBT_WORD.search(part)), bool(_PAY_WORD.search(part)) and not re.search(r"\b(?:belum|blm)\s+bayar|bayar\s*(?:nya)?\s+nanti", part)
+        is_debt, pays = bool(_DEBT_WORD.search(part)), bool(_PAY_WORD.search(part)) and not re.search(r"\b(?:belum|blm)\s+bayar|bayar\s*(?:nya)?\s+(?:nanti|besok|lusa|belakangan|nyusul|(?:minggu|bulan)\s+depan)", part)
         own = re.search(r"\b(?:utang|hutang)\s+(?:ke|kepada|di)\s+(.+)", part) if pays else None
         if own:  # "bayar utang ke grosir 100rb": uang keluar milik pemilik
             blocks.append({"own": True, "text": [part], "raw": part.strip(), "who": " ".join(w for w in own[1].split() if w.isalpha() and w not in MULTIPLIER)})
@@ -1357,11 +1357,18 @@ log = logging.getLogger("cek_ombak")
 
 MAX_STEPS = 4                # paling banyak berapa kali bolak-balik dengan model untuk satu catatan
 PAUSE_AFTER_FAILURE = 60     # setelah API gagal, pakai parser lokal dulu selama sekian detik
+BUSY = (500, 502, 503, 504)  # server AI sedang sibuk, biasanya cuma sebentar
+PAUSE_IF_BUSY = 15
+RETRY_WAIT = 1
 _live = {"failure": None, "retry_at": 0.0, "day": None, "count": 0}
 
 
 class LiveError(Exception):
     """API tidak bisa dipakai. Pesannya ditulis untuk pemilik warung."""
+
+    def __init__(self, message, pause=PAUSE_AFTER_FAILURE):
+        super().__init__(message)
+        self.pause = pause
 
 
 def _setting(name, default):
@@ -1392,7 +1399,7 @@ def ai_status():
     return {"mode": "live", "label": config["client"].name, "detail": ""}
 
 
-def _post(url, headers, body, deadline):
+def _post(url, headers, body, deadline, retry=True):
     remaining = deadline - time.monotonic()
     if remaining <= 0.5:
         raise LiveError("tidak menjawab tepat waktu")
@@ -1403,6 +1410,9 @@ def _post(url, headers, body, deadline):
     except httpx.HTTPError as error:
         log.warning("Live API gagal dihubungi: %s", type(error).__name__)
         raise LiveError("tidak bisa dihubungi") from None
+    if response.status_code in BUSY and retry and deadline - time.monotonic() > 4:  # sisakan waktu untuk percobaan kedua
+        time.sleep(RETRY_WAIT)
+        return _post(url, headers, body, deadline, retry=False)
     if response.status_code != 200:
         detail = response.text[:300]
         for secret in (os.getenv("GEMINI_API_KEY"), os.getenv("ANTHROPIC_API_KEY")):  # API kadang mengulang kuncinya di pesan error
@@ -1410,7 +1420,8 @@ def _post(url, headers, body, deadline):
                 detail = detail.replace(secret.strip(), "[kunci]")
         log.warning("Live API membalas %s: %s", response.status_code, detail)
         reason = {401: "menolak API key", 403: "menolak API key", 429: "sedang membatasi pemakaian"}
-        raise LiveError(reason.get(response.status_code, f"membalas error {response.status_code}"))
+        raise LiveError(reason.get(response.status_code, "sedang sibuk" if response.status_code in BUSY else f"membalas error {response.status_code}"),
+                        PAUSE_IF_BUSY if response.status_code in BUSY else PAUSE_AFTER_FAILURE)
     try:
         return response.json()
     except ValueError:
@@ -1835,10 +1846,11 @@ def _try_live(context, source, photo=None):
     name = config["client"].name
     if time.monotonic() < _live["retry_at"]:
         return None, f"Live API ({name}) {_live['failure']}"
+    pause = PAUSE_AFTER_FAILURE
     try:
         toolbox, text = _ask_model(config, context, source, photo)
     except LiveError as error:
-        failure = str(error)
+        failure, pause = str(error), error.pause
     except Exception:  # jawaban model bentuknya di luar dugaan: jangan sampai demonya berhenti
         log.exception("Live API gagal dibaca")
         failure = "mengirim jawaban yang tidak bisa dibaca"
@@ -1849,7 +1861,7 @@ def _try_live(context, source, photo=None):
         if toolbox.refused:
             steps.append(f"Ditolak karena tidak ada di tulisan aslinya: {join_text(toolbox.refused)}.")
         return {"toolbox": toolbox, "reply": text, "steps": steps}, None
-    _live.update(failure=failure, retry_at=time.monotonic() + PAUSE_AFTER_FAILURE)
+    _live.update(failure=failure, retry_at=time.monotonic() + pause)
     return None, f"Live API ({name}) {failure}"
 
 

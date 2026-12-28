@@ -20,6 +20,7 @@ def gemini(monkeypatch):
     monkeypatch.setenv("AI_PROVIDER", "gemini")
     monkeypatch.setenv("GEMINI_API_KEY", "kunci-tiruan")
     monkeypatch.setattr(ai_parser.httpx, "post", post)
+    monkeypatch.setattr(ai_parser, "RETRY_WAIT", 0)
     monkeypatch.setitem(ai_parser._live, "failure", None)
     monkeypatch.setitem(ai_parser._live, "retry_at", 0.0)
     return kiriman, jawaban
@@ -113,3 +114,24 @@ def test_nama_pengutang_dari_ai_dirapikan(gemini, warung):
     _, jawaban = gemini
     jawaban += [panggil("susun_catatan", baris=[{"tulisan": "bu ani ambil kopi 2", "jenis": "laku", "id_barang": "kopi", "nama": "kopi", "jumlah": 2, "pengutang": "bu ani"}])]
     assert warung.baca("bu ani ambil kopi 2 bayarnya besok")["baris"][0]["debtor"] == "Bu Ani"
+
+
+def test_ai_sibuk_sebentar_dicoba_sekali_lagi(gemini, warung):
+    """Di web online, Gemini sempat membalas 503. Sebelumnya langsung pindah ke aturan bahasa selama semenit."""
+    kiriman, jawaban = gemini
+    jawaban += [httpx.Response(503, text="overloaded"), panggil("susun_catatan", baris=[{"tulisan": "kopi laku 5", "jenis": "laku", "id_barang": "kopi", "nama": "Kopi", "jumlah": 5}])]
+    assert warung.baca("kopi laku 5")["pembaca"] == "Gemini" and len(kiriman) == 2
+
+
+def test_ai_tetap_sibuk_pindah_ke_aturan_bahasa(gemini, warung):
+    kiriman, jawaban = gemini
+    jawaban += [httpx.Response(503, text="overloaded")] * 2
+    d = warung.baca("kopi laku 5")
+    assert d["pembaca"] != "Gemini" and d["baris"][0]["qty"] == 5 and len(kiriman) == 2
+    assert ai_parser._live["retry_at"] - ai_parser.time.monotonic() <= ai_parser.PAUSE_IF_BUSY
+
+
+def test_batas_pemakaian_tidak_dicoba_ulang(gemini, warung):
+    kiriman, jawaban = gemini
+    jawaban += [httpx.Response(429, text="quota")]
+    assert warung.baca("kopi laku 5")["pembaca"] != "Gemini" and len(kiriman) == 1

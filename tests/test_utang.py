@@ -122,3 +122,19 @@ def test_laporan_bulan_lalu(warung):
     assert laporan(warung)["masuk"] == 0
     l = warung.c.get("/api/laporan", params={**warung.p, "hariIni": akhir.isoformat(), "bulanLalu": True}).json()
     assert l["masuk"] == 4000 and l["bulanPertama"] == akhir.isoformat()[:7]
+
+
+@pytest.mark.parametrize("tulisan,orang", [
+    ("bu ani ambil kopi 2 bayarnya besok katanya", "Bu Ani"),
+    ("kopi 2 bu ani bayar minggu depan", "Bu Ani"),
+    ("pak budi beli kopi 2 bayarnya belakangan aja", "Pak Budi"),
+    ("kopi laku 2 bayarnya besok", ""),
+])
+def test_bayar_nanti_tidak_dihitung_uang_masuk(warung, tulisan, orang):
+    b = warung.baca(tulisan)["baris"][0]
+    assert (b["type"], b["product_id"], b["qty"], b["debtor"]) == ("sale", "kopi", 2, orang)
+
+
+def test_bayar_tagihan_besok_bukan_utang(warung):
+    b = warung.baca("bayar listrik besok 50rb")["baris"][0]
+    assert b["type"] == "expense" and b["price"] == 50000 and not b["debtor"]
