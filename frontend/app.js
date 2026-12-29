@@ -119,6 +119,20 @@ function gambarIkon(d) {
   return svg;
 }
 
+// Maskot cuma hiasan, jadi pembaca layar cukup membaca tulisannya.
+function gambarMaskot() {
+  const img = buat("img", "maskot");
+  img.src = "gambar/maskot.svg";
+  img.alt = "";
+  return img;
+}
+
+function pesanKosong(tag, tulisan) {
+  const el = buat(tag, "daftar-kosong bermaskot");
+  el.append(gambarMaskot(), buat("span", "", tulisan));
+  return el;
+}
+
 const NAMA_ASAL = { ketikan: L("Ketikan", "Typed"), foto: L("Foto nota", "Receipt photo"), belanja: L("Belanja", "Purchase") };
 const BATAS_CATATAN = 400;
 const CATATAN_TAMPIL = 3;
@@ -137,7 +151,6 @@ const MENU = [
   ["laporan", "laporan.html", L("Laporan", "Report"), "M5 20V11M12 20V4M19 20v-6"],
   ["kalender", "kalender.html", L("Kalender", "Calendar"), "M4 6h16v14H4zM4 10.5h16M8.5 3.5V7M15.5 3.5V7"],
 ];
-const IKON_OMBAK = "M3 14c2.5-3 5-3 7.5 0s5 3 7.5 0l3-3M3 9c2.5-3 5-3 7.5 0s5 3 7.5 0";
 
 const IKON_BULAN = "M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z";
 const IKON_MATAHARI = "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4";
@@ -171,8 +184,9 @@ function pasangKerangka(aktif) {
 
     const merek = buat("a", "merek");
     merek.href = "index.html";
-    const ikon = buat("div", "merek-ikon");
-    ikon.append(gambarIkon(IKON_OMBAK));
+    const ikon = buat("img", "merek-ikon");
+    ikon.src = "gambar/logo.svg";
+    ikon.alt = "";
     merek.append(ikon, buat("span", "merek-nama", NAMA_APLIKASI));
 
     const navAtas = buat("nav", "nav-atas");
@@ -1638,7 +1652,7 @@ function halamanRiwayat(state) {
     const cocok = state.riwayat.filter((r) =>
       filter === "semua" || (filter === "catatan" ? CATATAN.includes(r.alat) : r.izin && !CATATAN.includes(r.alat)));
     if (!cocok.length) {
-      ambil("isi-riwayat").replaceChildren(buat("p", "daftar-kosong", L("Belum ada riwayat di sini. Coba buat catatan dulu.", "No history here yet. Try making a record first.")));
+      ambil("isi-riwayat").replaceChildren(pesanKosong("p", L("Belum ada riwayat di sini. Coba buat catatan dulu.", "No history here yet. Try making a record first.")));
       return;
     }
     const kelompok = new Map();

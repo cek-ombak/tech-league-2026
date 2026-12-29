@@ -84,6 +84,8 @@ Diatur di bagian atas `frontend/style.css`.
 
 Gambar suasana versi malam ada di `frontend/gambar/malam/`. Langitnya biru malam tanpa bulan dan bintang, supaya tidak terkesan tema hari raya. Tiap pekerjaan punya pulau melayang sendiri di atas laut, yang bergerak pelan dan diam kalau pengguna mengurangi animasi di perangkatnya. Halaman pertama di mode terang bergambar deretan toko, dan kulit orang di semua gambar dibuat cerah.
 
+**Logo dan maskot:** camar bertopi kapten yang membawa nota bercentang. Logonya `frontend/gambar/logo.svg` (di bagian atas halaman dan tab browser), `logo-180.png` untuk layar utama iPhone, dan maskotnya `maskot.svg`. Maskot muncul di halaman pertama, waktu catatan berhasil disimpan, dan waktu halaman masih kosong. Jangan ditaruh di pesan error. Dua-duanya SVG buatan sendiri dengan bantuan Claude.
+
 - Tulisan di atas kuning memakai warna gelap, karena putih kurang terbaca.
 - Jangan mengandalkan warna saja. Tanda kalender juga berbeda bentuk.
 

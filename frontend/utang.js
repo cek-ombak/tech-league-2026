@@ -50,7 +50,7 @@ function halamanUtang(state) {
   ambil("jumlah-orang").textContent = berutang.length ? L(`${berutang.length} orang belum bayar`, `${berutang.length} ${berutang.length > 1 ? "people have" : "person has"} not paid`) : L("Tidak ada yang berutang", "Nobody owes you");
   ambil("sudah-lunas").textContent = lunas ? L(`${lunas} orang sudah lunas.`, `${lunas} fully paid.`) : "";
 
-  if (!berutang.length) ambil("daftar-utang").replaceChildren(buat("p", "daftar-kosong", L("Belum ada utang. Kalau ada yang ambil dulu bayar nanti, tekan Catat utang.", "No debts yet. If someone takes now and pays later, press Record a debt.")));
+  if (!berutang.length) ambil("daftar-utang").replaceChildren(pesanKosong("p", L("Belum ada utang. Kalau ada yang ambil dulu bayar nanti, tekan Catat utang.", "No debts yet. If someone takes now and pays later, press Record a debt.")));
   else ambil("daftar-utang").replaceChildren(...berutang.map((o) => {
     const el = buat("section", "bidang susun");
     const kepala = buat("div", "baris bungkus");

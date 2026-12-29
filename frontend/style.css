@@ -134,23 +134,9 @@ body {
   min-width: 0;
 }
 .merek-ikon {
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
-  border-radius: 8px;
-  background: var(--utama-isi);
-  color: #FFFFFF;
-  display: grid;
-  place-items: center;
-}
-.merek-ikon svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .merek-nama {
   font-size: 15px;
@@ -917,7 +903,6 @@ dialog.selamat { position: fixed; border-radius: 22px; overflow: auto; }
 .kotak-hasil li:last-child { grid-column: 1 / -1; background: var(--kuning-muda); }
 .kotak-hasil b { font-size: var(--t4); }
 .selamat .lembar-isi > * { position: relative; }
-.centang { width: 72px; height: 72px; margin: 0 auto; padding: 18px; border-radius: 50%; background: #227A4A; fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; animation: muncul .25s ease-out; }
 @keyframes muncul { from { opacity: 0; scale: .85; } }
 
 /* ---------- Tombol keputusan selalu kelihatan di HP ---------- */
@@ -1045,9 +1030,6 @@ main > .kabar-koneksi:not(.error) { background: var(--kuning-muda); }
 
 @media (max-width: 360px) {
   :root { --t3: 17px; --t4: 20px; --t5: 25px; }
-  .merek-ikon { display: none; }
-  .topbar-isi { padding: 0 12px; gap: 8px; }
-  .topbar-kanan { gap: 9px; }
   #menu { margin: 0 6px; }
   .tombol { min-width: 90px; padding: 0 6px; }
   .hari-pekan { font-size: 12px; letter-spacing: -.3px; }
@@ -1216,3 +1198,35 @@ main > .tombol-baris .tombol.netral, .kolom > .tombol-baris .tombol.netral { bac
 [data-tema="gelap"] .tombol.utama:not(:disabled) { box-shadow: 0 4px 0 #C98F12; }
 [data-tema="gelap"] .tombol.utama:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #C98F12; }
 @media (max-width: 759px) { [data-tema="gelap"] #menu a[aria-current] { background: #2A3F63; } }
+
+/* ---------- Maskot camar ---------- */
+.maskot { flex-shrink: 0; width: 104px; height: auto; }
+.selamat .maskot { width: 132px; margin: 0 auto; animation: muncul .25s ease-out; }
+.daftar-kosong.bermaskot { display: flex; align-items: center; gap: 16px; font-size: var(--t2); color: var(--teks-kecil); }
+.salam-maskot { display: flex; align-items: center; gap: 18px; }
+.salam-maskot p {
+  position: relative;
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--utama-muda);
+  font-weight: 600;
+}
+.salam-maskot p::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: calc(50% - 9px);
+  border: solid transparent;
+  border-width: 9px 10px 9px 0;
+  border-right-color: var(--utama-muda);
+}
+@media (max-height: 700px) { .selamat .maskot { width: 92px; } }
+
+/* Layar sempit: logo dan jaraknya dikecilkan supaya nama aplikasi tidak terpotong */
+@media (max-width: 380px), (min-width: 760px) and (max-width: 799px) { .merek-ikon { width: 30px; height: 30px; } }
+@media (max-width: 380px) {
+  .topbar-isi { padding: 0 12px; gap: 8px; }
+  .topbar-kanan { gap: 9px; }
+}
+@media (max-width: 345px) { .merek-ikon { display: none; } }
