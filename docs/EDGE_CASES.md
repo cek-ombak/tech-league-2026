@@ -224,9 +224,9 @@ Lakukan setiap kali sebelum menggabungkan kode penting:
 | 35 | 29 Des | - | Tulis "uang masuk 1 miliar" | Terbaca sebagai barang bernama Miliar | [ISI] | Diperbaiki, belum dicoba online |
 | 36 | 29 Des | - | Tulis barang yang sama dua kali sampai melebihi stok | Pesannya "Stok kopi sachet cuma -3 sachet" | [ISI] | Diperbaiki, belum dicoba online |
 | 37 | 29 Des | - | Buka halaman Catat di HP selebar 320 piksel | Tulisan Langganan keluar sedikit dari tombolnya | [ISI] | Diperbaiki, belum dicoba online |
-| 38 | 29 Des | - | Tulis "2 hari lalu kopi laku 3" atau "Sabtu kemarin kopi laku 3", juga dengan Gemini | Tercatat di tanggal yang salah tanpa ditanya | [ISI] | Diperbaiki, belum dicoba online |
+| 38 | 29 Des | - | Tulis "2 hari lalu kopi laku 3" atau "Sabtu kemarin kopi laku 3", juga dengan Gemini | Tercatat di tanggal yang salah tanpa ditanya | [ISI] | Selesai, sudah dicoba online |
 | 39 | 29 Des | - | Pakai bahasa Inggris, tulis "sold 3 coffee yesterday" | Tercatat untuk hari ini | [ISI] | Diperbaiki, belum dicoba online |
-| 40 | 29 Des | - | Bu Joko dan Pak Joko sama-sama ngutang | Utangnya digabung jadi satu orang | [ISI] | Diperbaiki, belum dicoba online |
+| 40 | 29 Des | - | Bu Joko dan Pak Joko sama-sama ngutang | Utangnya digabung jadi satu orang | [ISI] | Selesai, sudah dicoba online |
 | 41 | 29 Des | - | Tulis "kopi laku 2 tapi belum dibayar" atau "dibayar besok sama Pak Budi", tanpa AI | Tercatat sebagai uang masuk, bukan utang | [ISI] | Diperbaiki, belum dicoba online |
 | 42 | 29 Des | - | Tulis "Bu Ani nyicil 2000" atau "Bu Ani bayar 5000" sebelum ada utangnya, tanpa AI | Tercatat sebagai uang keluar | [ISI] | Diperbaiki, belum dicoba online |
 | 43 | 29 Des | - | Tulis "mi tinggal setengah" | Dianggap sisa 0,5 bungkus, jadi laku 11,5 | [ISI] | Diperbaiki, belum dicoba online |

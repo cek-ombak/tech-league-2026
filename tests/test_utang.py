@@ -177,7 +177,7 @@ def test_nama_yang_cocok_dengan_dua_orang_ditanyakan(warung):
     ngutang(warung, "Bu Joko ngutang kopi 2")
     ngutang(warung, "Pak Joko ngutang telur 2")
     d = warung.baca("joko bayar utang 2000")
-    assert d["baris"][0]["kurang"] == ["debtor"]
+    assert d["baris"][0]["kurang"] == ["debtor"] and d["baris"][0]["utangnya"] is None
     assert warung.setujui(d["draf"], baris=[{"id": "L1", "debtor": "Bu Joko"}]).status_code == 200
     assert sisa(warung) == {"Bu Joko": 2000, "Pak Joko": 5000}
 

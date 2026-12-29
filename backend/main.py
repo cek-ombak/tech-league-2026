@@ -224,6 +224,12 @@ def hapus_keadaan(usaha: Usaha, orang: Orang):
 
 # ---------- AI membaca. Hasilnya selalu draf. ----------
 
+def sisa_utang(berutang, nama):
+    """Sisa utang satu orang. None kalau namanya kosong atau cocok dengan lebih dari satu orang."""
+    cocok = utang.cari_orang(berutang, nama) if nama else []
+    return None if not nama or len(cocok) > 1 else sum(o["sisa"] for o in cocok)
+
+
 def tampilan(nomor, draf, isi):
     cek = approval_gate.hitung(draf, isi)
     berutang = utang.saldo(isi, draf.get("menggantikan"))
@@ -234,7 +240,7 @@ def tampilan(nomor, draf, isi):
             **{k: b[k] for k in ("id", "type", "product_id", "name", "is_new", "qty", "unit", "unit_size", "basis", "left", "price", "price_mode", "approx", "debtor", "general", "unreadable", "amount_hint", "note")},
             "tertulis": b["raw"], "satuan": approval_gate._satuan(r), "eceran": (produk or {}).get("unit_label") or (produk or {}).get("base_unit"),
             "mirip": (b.get("unsure_product") or {}).get("typed"), "jumlah": r["base_qty"], "total": r["total"], "hargaSatuan": r["unit_price"], "stok": (produk or {}).get("current_stock"),
-            "kurang": r["missing"], "tersedia": r["available"], "utangnya": sum(o["sisa"] for o in utang.cari_orang(berutang, b["debtor"])[:1]) if b.get("debtor") else None, "hargaLalu": approval_gate.harga_terakhir(r, draf, isi), "peringatan": [{k: v for k, v in w.items() if k != "trace"} for w in r["warnings"]],
+            "kurang": r["missing"], "tersedia": r["available"], "utangnya": sisa_utang(berutang, b["debtor"]), "hargaLalu": approval_gate.harga_terakhir(r, draf, isi), "peringatan": [{k: v for k, v in w.items() if k != "trace"} for w in r["warnings"]],
             "pas": cek["receipt"]["diff"] + (r["total"] or 0) if cek["receipt"] else None,
         })
     return {"draf": nomor, "hari": draf["hari"], "teks": draf["teks"], "asal": draf["asal"], "pesan": draf["pesan"], "pembaca": draf["pembaca"], "baris": baris,
