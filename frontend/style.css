@@ -1261,3 +1261,19 @@ main > .tombol-baris .tombol.netral, .kolom > .tombol-baris .tombol.netral { bac
 #baca-privasi { align-self: flex-start; min-height: 32px; font-size: var(--t1); }
 
 #judul-selamat { text-wrap: balance; }
+
+/* HP, tablet, dan jendela dibagi dua: gambar ikut lebar jendela dan selalu menempel di bawah.
+   Kalau sapaannya jadi beberapa baris, langit di atasnya yang bertambah, jadi tulisan tidak menabrak gambar. */
+@media (max-width: 999px) {
+  .panggung, .panggung.pendek {
+    --tinggi-gambar: max(285px, 45vw);
+    min-height: var(--tinggi-gambar);
+    padding-bottom: calc(var(--tinggi-gambar) * .71);
+    background-color: #8ADACF; /* sama dengan langit paling atas di gambar */
+    background-size: auto var(--tinggi-gambar);
+  }
+  [data-tema="gelap"] .panggung { background-color: #101A35; }
+}
+@media (min-width: 760px) and (max-width: 999px) {
+  .panggung, .panggung.pendek { --tinggi-gambar: max(400px, 45vw); }
+}
