@@ -25,7 +25,6 @@ async function halamanPeriksa(state) {
   let nomorHitung = 0;
   let tersimpan = false;
 
-  ambil("gambar-tunggu").style.backgroundImage = `url("${gambarUsaha(USAHA)}")`;
   ambil("gambar-balasan").style.backgroundImage = `url("${gambarUsaha(USAHA)}")`;
 
   function balas(teks, ...aksi) {

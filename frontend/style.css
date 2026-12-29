@@ -889,11 +889,6 @@ textarea, input[type="number"], input[type="text"] { font-size: var(--t3); min-h
 /* ---------- Menunggu dan selamat ---------- */
 .tunggu { align-items: center; justify-content: center; text-align: center; gap: 14px; }
 .tunggu .foto-bulat { width: 132px; height: 132px; margin: 0 auto; }
-.titik-tunggu { display: flex; gap: 10px; }
-.titik-tunggu i { width: 14px; height: 14px; border-radius: 50%; background: var(--tombol); animation: denyut 1s ease-in-out infinite alternate; }
-.titik-tunggu i:nth-child(2) { animation-delay: .2s; }
-.titik-tunggu i:nth-child(3) { animation-delay: .4s; }
-@keyframes denyut { from { opacity: .25; } to { opacity: 1; } }
 
 dialog.selamat { position: fixed; border-radius: 22px; overflow: auto; }
 .selamat .lembar-isi { position: relative; padding: 30px 20px 22px; }
@@ -1201,6 +1196,7 @@ main > .tombol-baris .tombol.netral, .kolom > .tombol-baris .tombol.netral { bac
 
 /* ---------- Maskot camar ---------- */
 .maskot { flex-shrink: 0; width: 104px; height: auto; }
+.tunggu .maskot { width: 210px; }
 .selamat .maskot { width: 132px; margin: 0 auto; animation: muncul .25s ease-out; }
 .daftar-kosong.bermaskot { display: flex; align-items: center; gap: 16px; font-size: var(--t2); color: var(--teks-kecil); }
 .salam-maskot { display: flex; align-items: center; gap: 18px; }
