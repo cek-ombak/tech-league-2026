@@ -18,9 +18,9 @@ const poinSetuju = () => [
 ];
 
 const rincianSetuju = () => [
-  L("Catatanmu disimpan di server Cek Ombak dan di browser ini. Tim pengelola bisa membukanya kalau perlu memperbaiki masalah.", "Your records are kept on the Cek Ombak server and in this browser. Our team can open them if a problem needs fixing."),
+  L("Catatanmu disimpan di server Sauh dan di browser ini. Tim pengelola bisa membukanya kalau perlu memperbaiki masalah.", "Your records are kept on the Sauh server and in this browser. Our team can open them if a problem needs fixing."),
   L("Foto nota tidak disimpan di server kami. Setelah dibaca, langsung dibuang.", "Receipt photos are not stored on our server. They are discarded once read."),
-  L("Kalau pakai Bicara, suaramu diubah jadi tulisan oleh layanan browser. Cek Ombak hanya menerima tulisannya.", "If you use Speak, your browser's service turns your voice into text. Cek Ombak only receives the text."),
+  L("Kalau pakai Bicara, suaramu diubah jadi tulisan oleh layanan browser. Sauh hanya menerima tulisannya.", "If you use Speak, your browser's service turns your voice into text. Sauh only receives the text."),
   L("Kami memakai Gemini versi gratis. Google boleh memakai isinya untuk mengembangkan layanannya, dan petugasnya bisa ikut membaca.", "We use the free version of Gemini. Google may use what is sent to improve its services, and its reviewers may read it."),
   L("Menghapus catatan di sini tidak menghapus yang sudah dikirim ke Google.", "Deleting records here does not delete what was already sent to Google."),
   L("Aplikasi ini masih versi lomba, jadi simpan juga catatan penting di tempat lain.", "This is still a competition version, so keep important records somewhere else too."),

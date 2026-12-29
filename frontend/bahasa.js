@@ -1,7 +1,7 @@
 // Nama aplikasi dan bahasa. File ini harus dimuat paling dulu.
 
 // Ganti nama aplikasi cukup di sini.
-const NAMA_APLIKASI = "Cek Ombak";
+const NAMA_APLIKASI = "Sauh";
 
 const KUNCI_BAHASA = "cek_ombak_bahasa";
 

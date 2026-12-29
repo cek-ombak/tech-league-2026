@@ -1,5 +1,5 @@
 """
-math_engine.py: SEMUA hitungan Cek Ombak.
+math_engine.py: SEMUA hitungan Sauh.
 
 Aturan main modul ini:
 - Fungsi murni. Masuk data, keluar hasil. Tidak menyentuh database dan tidak memanggil AI.

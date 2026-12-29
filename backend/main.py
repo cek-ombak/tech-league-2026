@@ -58,7 +58,7 @@ async def mulai(_):
     yield
 
 
-app = FastAPI(title="Cek Ombak", description="AI memahami, kode menghitung, pemilik memutuskan.", lifespan=mulai)
+app = FastAPI(title="Sauh", description="AI memahami, kode menghitung, pemilik memutuskan.", lifespan=mulai)
 
 
 @app.middleware("http")

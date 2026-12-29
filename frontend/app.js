@@ -1,4 +1,4 @@
-// Tampilan Cek Ombak (HP dan laptop). Penghubung ke server ada di sambungan.js.
+// Tampilan Sauh (HP dan laptop). Penghubung ke server ada di sambungan.js.
 
 const tampilkan = (id, ya) => {
   const el = ambil(id);

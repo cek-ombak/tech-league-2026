@@ -1,4 +1,4 @@
-"""Menyalakan Cek Ombak. Di Mac cukup klik dua kali jalankan.command."""
+"""Menyalakan Sauh. Di Mac cukup klik dua kali jalankan.command."""
 
 import os
 import socket

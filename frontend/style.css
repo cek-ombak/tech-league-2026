@@ -1,4 +1,4 @@
-/* Cek Ombak
+/* Sauh
  * Warna: hijau mint, biru langit, dan kuning. Semua warna diatur di bagian :root di bawah ini.
  */
 :root {
@@ -139,7 +139,7 @@ body {
   flex-shrink: 0;
 }
 .merek-nama {
-  font-size: 15px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -814,7 +814,7 @@ body { font-size: var(--t3); background: var(--halaman); }
 html { background: var(--halaman); }
 h1 { font-size: var(--t5); }
 h2 { font-size: var(--t4); font-weight: 700; }
-.sub, .kecil, .status, .pesan-inline, .link-polos, .tabs-garis button, .nav-atas a, .kalender, .isian-tawaran label, .merek-nama { font-size: var(--t2); }
+.sub, .kecil, .status, .pesan-inline, .link-polos, .tabs-garis button, .nav-atas a, .kalender, .isian-tawaran label { font-size: var(--t2); }
 .sub, .kecil { color: var(--teks-kecil); }
 .samar, .kaki-halaman, .tautan-samar, .keterangan, .kalender .hari, .tag-contoh, #menu a { font-size: var(--t1); color: var(--teks-halus); }
 .nama, .link-biru, .tombol, .form-catat label, .pembuka legend, .pembuka .isian > label { font-size: var(--t3); }
