@@ -113,3 +113,16 @@ def test_uang_pindah_tidak_mengganggu_catatan_lain(warung):
 def test_uang_masuk_dan_keluar_lain(warung, teks, jenis, uang):
     b = warung.baca(teks)["baris"][0]
     assert (b["type"], b["total"], b["kurang"]) == (jenis, uang, [])
+
+
+@pytest.mark.parametrize("teks, uang", [("uang masuk 1 miliar", 1_000_000_000), ("uang masuk 2 milyar", 2_000_000_000), ("uang masuk satu miliar", 1_000_000_000), ("uang masuk 2 juta", 2_000_000)])
+def test_miliar_itu_uang_bukan_barang(warung, teks, uang):
+    baris = warung.baca(teks)["baris"]
+    assert len(baris) == 1 and baris[0]["general"] and baris[0]["price"] == uang
+
+
+def test_stok_tersedia_tidak_pernah_minus(warung):
+    """Dua baris barang yang sama: baris pertama bisa menghabiskan stok, sisanya nol, bukan minus."""
+    d = warung.baca("kopi laku 7, kopi laku 9")
+    assert "stock" in d["baris"][-1]["kurang"]
+    assert all(b["tersedia"] is None or b["tersedia"] >= 0 for b in d["baris"])

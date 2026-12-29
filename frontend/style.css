@@ -1227,7 +1227,7 @@ main > .tombol-baris .tombol.netral, .kolom > .tombol-baris .tombol.netral { bac
   .topbar-isi { padding: 0 12px; gap: 8px; }
   .topbar-kanan { gap: 9px; }
 }
-@media (max-width: 345px) { .merek-ikon { display: none; } }
+@media (max-width: 345px) { .merek-ikon { display: none; } .pintasan { gap: 4px; } .pintasan a { font-size: var(--t1); } }
 @media (min-width: 760px) and (max-width: 799px) { .merek { flex-shrink: 0; } }
 .salam-maskot p.kecil { font-weight: 500; }
 .lembar .salam-maskot { gap: 14px; }

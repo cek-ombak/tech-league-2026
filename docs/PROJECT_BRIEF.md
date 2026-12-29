@@ -214,6 +214,8 @@ Nama file: `SoftDev_CekOmbak_NamaKetua_Proposal`, `_Poster`, dan `_Orisinalitas`
 | 29 Des 2026 | Claude | Mencari bug, dan membetulkan tulisan yang tertimpa saat aplikasi dibuka di dua tab | [ISI] |
 | 29 Des 2026 | Claude | Layar persetujuan data sebelum mulai (ide Gio) | [ISI] |
 | 29 Des 2026 | Claude | Uji 20 kalimat di aplikasi online, 5 perbaikan bacaan, dan 10 tes baru | [ISI] |
+| 29 Des 2026 | Claude | Pilihan nama aplikasi (Sauh, dipilih Gio), logo jangkar, dan kalimat sapaan "Kapten" (ide Gio) | [ISI] |
+| 29 Des 2026 | Claude | Mencari bug di 15 ukuran layar, semua pekerjaan, dan tanggal Januari 2027, 8 perbaikan, dan 5 tes baru | [ISI] |
 
 ## 14. Yang belum diputuskan
 

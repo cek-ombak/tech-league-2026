@@ -399,7 +399,7 @@ def validate_batch(lines, products, receipt_total=None, stated_total=None, debts
             worst = next(r for r in reversed(same) if r["line"]["type"] not in ADDS_STOCK)
             worst["missing"].append("stock")
             worst["shortage"] = r3(-after)
-            worst["available"] = r3(before + plus - (minus - worst["base_qty"]))
+            worst["available"] = max(0, r3(before + plus - (minus - worst["base_qty"])))  # baris lain di catatan yang sama bisa sudah menghabiskannya
         effect["before"], effect["after"] = before, after
 
     # 5. Total uang

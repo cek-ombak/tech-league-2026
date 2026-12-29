@@ -509,6 +509,22 @@ function bukaDialogYakin(judul, isi, tulisanYa, aksi) {
   d.scrollTop = 0;
 }
 
+// Barang yang habis paling lama dua hari lagi. Dipakai halaman Catat dan pengingat di Kalender,
+// supaya dua-duanya selalu sama dengan stok yang sekarang.
+function stokMauHabis() {
+  const semua = (DATA.barang || [])
+    .map((b) => ({ b, sisa: hitungSisaHari(b.stok, b.lakuPerHari) }))
+    .filter((x) => x.sisa !== null && x.sisa <= 2);
+  if (!semua.length) return null;
+  const hari = Math.min(...semua.map((x) => x.sisa));
+  const duluan = semua.filter((x) => x.sisa === hari); // judul hanya menyebut yang habisnya paling cepat
+  const daftarNama = duluan.map((x, i) => (i ? x.b.nama.toLowerCase() : x.b.nama));
+  const nama = daftarNama.length > 1 ? daftarNama.slice(0, -1).join(", ") + L(" dan ", " and ") + daftarNama.at(-1) : daftarNama[0];
+  const judul = hari > 0 ? L(`${nama} habis ${hari} hari lagi`, `${nama} will run out in ${hari} day${hari === 1 ? "" : "s"}`)
+    : duluan.every((x) => x.b.stok <= 0) ? L(`${nama} sudah habis`, `${nama} ran out`) : L(`${nama} habis hari ini`, `${nama} will run out today`);
+  return { semua, judul };
+}
+
 // ---------- Yang perlu diurus hari ini (F35) ----------
 // Urutannya: yang paling cepat merugikan lebih dulu. Paling banyak tiga urusan.
 function urusanHariIni(state) {
@@ -530,18 +546,12 @@ function urusanHariIni(state) {
       }
     }
   } else if (!state.rencana) {
-    const hampir = DATA.barang
-      .map((b) => ({ b, sisa: hitungSisaHari(b.stok, b.lakuPerHari) }))
-      .filter((x) => x.sisa !== null && x.sisa <= 2);
-    if (hampir.length) {
-      const hari = Math.min(...hampir.map((x) => x.sisa));
-      const duluan = hampir.filter((x) => x.sisa === hari); // judul hanya menyebut yang habisnya paling cepat
-      const daftarNama = duluan.map((x, i) => (i ? x.b.nama.toLowerCase() : x.b.nama));
-      const nama = daftarNama.length > 1 ? daftarNama.slice(0, -1).join(", ") + L(" dan ", " and ") + daftarNama.at(-1) : daftarNama[0];
+    const habis = stokMauHabis();
+    if (habis) {
       semua.push({
         kode: "stok", ikon: "belanja", link: "saran.html", aksi: L("Lihat saran", "See plan"),
-        judul: hari > 0 ? L(`${nama} habis ${hari} hari lagi`, `${nama} will run out in ${hari} day${hari === 1 ? "" : "s"}`) : duluan.every((x) => x.b.stok <= 0) ? L(`${nama} sudah habis`, `${nama} ran out`) : L(`${nama} habis hari ini`, `${nama} will run out today`),
-        kenapa: hampir.map((x) => [x.b.nama, L(`sisa ${angka(x.b.stok)}, ${DATA.kataPakai} ${x.b.lakuPerHari} per hari`, `${angka(x.b.stok)} left, ${DATA.kataPakai} ${x.b.lakuPerHari} per day`)]),
+        judul: habis.judul,
+        kenapa: habis.semua.map((x) => [x.b.nama, L(`sisa ${angka(x.b.stok)}, ${DATA.kataPakai} ${x.b.lakuPerHari} per hari`, `${angka(x.b.stok)} left, ${DATA.kataPakai} ${x.b.lakuPerHari} per day`)]),
       });
     }
   }
@@ -879,25 +889,31 @@ function halamanCatat(state) {
     tampilkan("pesan", false);
   });
 
+  const beriTahu = (teks) => {
+    const p = ambil("pesan");
+    p.className = "pesan-inline error";
+    p.textContent = teks;
+    p.hidden = false;
+  };
+  let sedangPindah = false;
   ambil("rapikan").addEventListener("click", async (e) => {
+    e.preventDefault();
+    if (sedangPindah) return;
     const isi = catatanEl.value.trim();
     if (!isi) {
-      e.preventDefault();
-      const p = ambil("pesan");
-      p.className = "pesan-inline error";
-      p.textContent = L("Tulis kejadian hari ini dulu ya.", "Write what happened today first.");
-      p.hidden = false;
+      beriTahu(L("Tulis kejadian hari ini dulu ya.", "Write what happened today first."));
       catatanEl.focus();
       return;
     }
     state.drafCatatan = isi === DATA.contohCatatan ? null : isi;
     titipTulisan(isi);
     simpanState(state);
-    if (!BISA_SIMPAN) { // tulisannya harus sampai ke server dulu, karena browser ini tidak bisa menyimpan
-      e.preventDefault();
-      await hubungan.antrean;
-      location.href = denganPilihan("periksa.html");
-    }
+    sedangPindah = true;
+    const terjangkau = await serverTerjangkau();
+    if (terjangkau && !BISA_SIMPAN) await hubungan.antrean; // tulisannya harus sampai ke server dulu, karena browser ini tidak bisa menyimpan
+    sedangPindah = false;
+    if (!terjangkau) return beriTahu(L("Internetnya putus. Tulisanmu masih ada di sini. Coba lagi setelah tersambung.", "You are offline. Your text is still here. Try again once you are connected."));
+    location.href = denganPilihan("periksa.html");
   });
 
   const dlgFoto = ambil("dialog-foto");
@@ -1222,6 +1238,13 @@ function halamanKalender(state) {
   const usulan = { ...DATA.kalender.usulan };
   // Pengingat yang sudah disetujui tetap di tanggalnya, tidak ikut bergeser besoknya.
   if (state.statusKalender === "ada" && state.tanggalPengingat) usulan.tanggal = state.tanggalPengingat;
+  // Yang punya daftar stok hanya ditawari kalau stoknya memang mau habis.
+  const habis = PAKAI_TAWARAN ? null : stokMauHabis();
+  const adaUsulan = PAKAI_TAWARAN || !!habis;
+  if (habis) {
+    document.querySelector('[data-isi="kalender.usulan.alasan"]').textContent = habis.judul + ".";
+    usulan.isi = habis.semua.map((x) => x.b.nama).join(", ");
+  }
   const NAMA_TANDA = { rencana: labelRencana, "jatuh-tempo": L("Jatuh tempo", "Due"), catatan: L("Catatanmu", "Your notes"), kosong: L("Belum dicatat", "Not recorded") };
   const keTanggal = (kunci) => new Date(kunci + "T00:00:00");
   const keKunci = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -1324,8 +1347,8 @@ function halamanKalender(state) {
 
     const depan = semua.filter((x) => x.tanggal >= hariIni).length;
     ambil("ringkas").textContent = depan ? L(`${depan} jadwal terdekat`, `${depan} coming up`) : L("Tidak ada jadwal terdekat", "Nothing coming up");
-    tampilkan("usulan", state.statusKalender === "tawar" && !bulanLain);
-    tampilkan("batal", state.statusKalender === "batal" && !bulanLain);
+    tampilkan("usulan", state.statusKalender === "tawar" && adaUsulan && !bulanLain);
+    tampilkan("batal", state.statusKalender === "batal" && adaUsulan && !bulanLain);
   }
 
   function kartuJadwal(x) {
@@ -1457,6 +1480,10 @@ function halamanKalender(state) {
     if (detail) catatJejak(state, "simpan_pengingat", detail, true);
     else simpanState(state);
     gambar();
+    // Isi di bawahnya bergeser naik. Klik kedua yang terlalu cepat jangan sampai mengenai tombol lain.
+    const bawah = ambil("jadwal").closest("section");
+    bawah.inert = true;
+    setTimeout(() => { bawah.inert = false; }, 500);
   }
 
   ambil("setuju").onclick = () => putuskan("ada", L(`Setuju dibuatkan pengingat: ${usulan.judul}.`, `Approved reminder: ${usulan.judul}.`));

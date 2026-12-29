@@ -213,9 +213,17 @@ Lakukan setiap kali sebelum menggabungkan kode penting:
 | 24 | 28 Des | - | Buka halaman Catat di mode terang | Muka penjual di gambar warung tertutup atap | [ISI] | Selesai, belum dicoba online |
 | 25 | 29 Des | - | Buka aplikasi di dua tab, simpan catatan di tab pertama, lalu tulis dan tekan Lanjut di tab kedua | Yang dibaca kalimat contoh, bukan tulisan pengguna, karena tulisannya tertimpa data dari tab pertama | [ISI] | Selesai, tulisan disimpan per tab. Sudah dicoba online |
 | 26 | 29 Des | - | Baca foto nota waktu server mati, tutup jendelanya, lalu buka lagi | Pesan gagal dan gambar panik masih tampil | [ISI] | Diperbaiki, belum dicoba online |
-| 27 | 29 Des | - | Dengan Gemini, tulis "telur laku selusin" | Ditanya 1 selusin isinya berapa, padahal pasti 12 | [ISI] | Diperbaiki, belum dicoba online |
-| 28 | 29 Des | - | Dengan Gemini, tulis "beli plastik 10 ribu" | Ditanya berapa pcs, padahal itu keperluan warung | [ISI] | Diperbaiki, belum dicoba online |
+| 27 | 29 Des | - | Dengan Gemini, tulis "telur laku selusin" | Ditanya 1 selusin isinya berapa, padahal pasti 12 | [ISI] | Selesai, sudah dicoba online |
+| 28 | 29 Des | - | Dengan Gemini, tulis "beli plastik 10 ribu" | Ditanya berapa pcs, padahal itu keperluan warung | [ISI] | Selesai, sudah dicoba online |
 | 29 | 29 Des | - | Tanpa AI, tulis "kopi laku 4 eh salah 6", "beli kopi 2 renceng, totalnya 29rb", atau "Mas Andi ambil kopi 1 indomie 2, katanya bayar minggu depan" | Ralat, total, dan nama pengutangnya tidak terbaca | [ISI] | Diperbaiki, belum dicoba online |
+| 30 | 29 Des | Gio | Buka halaman Catat di jendela yang dibagi dua (lebar sekitar 640 sampai 759 piksel), atau isi nama panggilan yang panjang | Tulisan sapaan menabrak gambar | [ISI] | Selesai. Jendela dibagi dua sudah dicoba online, belum di Safari |
+| 31 | 29 Des | - | Isi stok kopi sampai banyak, lalu buka Kalender | Pengingat tetap bilang kopi habis 2 hari lagi, karena kalimatnya tulisan tetap | [ISI] | Diperbaiki, belum dicoba online |
+| 32 | 29 Des | - | Internet putus, lalu tekan Lanjut di halaman Catat atau Catat utang | Pindah ke halaman error browser | [ISI] | Diperbaiki, belum dicoba online |
+| 33 | 29 Des | - | Tulis barang yang tinggal sedikit, lalu isi sisa yang lebih banyak dari catatan | Setelah disimpan muncul "0 botol Tinta terpakai" | [ISI] | Diperbaiki, belum dicoba online |
+| 34 | 29 Des | - | Tekan Setuju dua kali cepat di pengingat Kalender | Klik kedua mengenai saringan di bawahnya, jadi pengingatnya seperti hilang | [ISI] | Diperbaiki, belum dicoba online |
+| 35 | 29 Des | - | Tulis "uang masuk 1 miliar" | Terbaca sebagai barang bernama Miliar | [ISI] | Diperbaiki, belum dicoba online |
+| 36 | 29 Des | - | Tulis barang yang sama dua kali sampai melebihi stok | Pesannya "Stok kopi sachet cuma -3 sachet" | [ISI] | Diperbaiki, belum dicoba online |
+| 37 | 29 Des | - | Buka halaman Catat di HP selebar 320 piksel | Tulisan Langganan keluar sedikit dari tombolnya | [ISI] | Diperbaiki, belum dicoba online |
 
 **Urutan memperbaiki:**
 

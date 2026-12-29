@@ -132,7 +132,7 @@ STOP = set("""hari ini tadi barusan pagi siang sore malam malem subuh semalam se
 
 DIGIT = {"satu": 1, "dua": 2, "tiga": 3, "empat": 4, "lima": 5, "enam": 6, "tujuh": 7, "delapan": 8, "sembilan": 9}
 SLANG = {"seceng": 1000, "goceng": 5000, "ceban": 10000, "noban": 20000, "goban": 50000}
-MULTIPLIER = {"ribu": 1000, "rb": 1000, "rbu": 1000, "ribuan": 1000, "k": 1000, "juta": 1_000_000, "jt": 1_000_000}
+MULTIPLIER = {"ribu": 1000, "rb": 1000, "rbu": 1000, "ribuan": 1000, "k": 1000, "juta": 1_000_000, "jt": 1_000_000, "miliar": 1_000_000_000, "milyar": 1_000_000_000}
 FRACTION = {"setengah": 0.5, "separuh": 0.5, "separo": 0.5, "seperempat": 0.25}
 
 MONTH_NAMES = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
@@ -207,7 +207,7 @@ _ENGLISH = _flip({
     "listrik": "electricity", "sewa": "rent", "parkir": "parking", "bensin": "fuel petrol", "upah": "wages wage workers worker",
     "ongkir": "delivery shipping", "ngutang": "owes owe owed", "utang": "debt debts", "ambil": "took takes", "habis": "empty", "punya": "have", "stok": "stock", "harga": "price",
     "berapa": "how", "satu": "one", "dua": "two", "tiga": "three", "empat": "four", "lima": "five", "enam": "six", "tujuh": "seven",
-    "delapan": "eight", "sembilan": "nine", "sepuluh": "ten", "ribu": "thousand", "juta": "million", "uangmasuk": "income",
+    "delapan": "eight", "sembilan": "nine", "sepuluh": "ten", "ribu": "thousand", "juta": "million", "miliar": "billion", "uangmasuk": "income",
 })
 _ENGLISH |= dict.fromkeys("the an i we my our today of for worth to at were was are is with this morning cost costs".split(), "")
 
@@ -222,7 +222,7 @@ def from_english(text):
 
 _CORRECTION = re.compile(
     r"(?<![\d.,])(\d{1,3})(\s*[a-z]+)?[\s,]*\b(?:eh|jadi(?:nya)?|ralat|maksud(?:nya|ku)|salah|harusnya|i mean|actually|sorry)\b[\s,]+"
-    r"(?:(?:cuma|cuman|hanya|itu|yang|yg|bene?r(?:nya)?|only|just)\s+)*(\d{1,3})(?![\d.,]*\d|\s*(?:rb|ribu|k|jt|juta|perak|rupiah|thousand)\b)", re.I | re.A)
+    r"(?:(?:cuma|cuman|hanya|itu|yang|yg|bene?r(?:nya)?|only|just)\s+)*(\d{1,3})(?![\d.,]*\d|\s*(?:rb|ribu|k|jt|juta|miliar|milyar|perak|rupiah|thousand)\b)", re.I | re.A)
 
 
 def take_corrections(text):

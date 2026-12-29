@@ -110,12 +110,14 @@ function halamanUtang(state) {
     siapa.input.maxLength = 40;
     const pesan = pesanDialog();
     const baris = buat("div", "tombol-baris");
-    baris.append(tombol(L("Lanjut", "Continue"), "utama", () => {
+    baris.append(tombol(L("Lanjut", "Continue"), "utama", async () => {
       if ([siapa, apa].map((k) => k.baca()).some((h) => !h.benar)) { pesan.textContent = L("Isi dua-duanya dulu, ya.", "Please fill in both."); pesan.hidden = false; return; }
       state.drafCatatan = `${siapa.input.value.trim()} ${L("ngutang", "owes")} ${apa.input.value.trim()}`;
       titipTulisan(state.drafCatatan);
       simpanState(state);
-      hubungan.antrean.then(() => kePeriksa());
+      if (!(await serverTerjangkau())) { pesan.textContent = PESAN_PUTUS; pesan.hidden = false; return; }
+      await hubungan.antrean;
+      kePeriksa();
     }));
     bukaLembar(L("Catat utang", "Record a debt"), siapa.el, apa.el, pesan, baris);
   };

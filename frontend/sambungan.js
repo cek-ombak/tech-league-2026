@@ -19,6 +19,17 @@ const PESAN_PUTUS = PUNYA_SERVER
   ? L("Belum terhubung ke server. Cek internet, lalu coba lagi.", "Not connected to the server. Check your internet, then try again.")
   : L("Halaman ini dibuka langsung dari file. Nyalakan dulu lewat jalankan.command supaya catatannya bisa dibaca.", "This page was opened straight from a file. Start it with jalankan.command so your records can be read.");
 
+// Dicek sebelum pindah halaman, supaya internet yang putus tidak berujung di halaman error browser.
+// Server yang cuma lambat tetap dianggap ada, karena halaman berikutnya yang akan menunggu.
+async function serverTerjangkau() {
+  if (!PUNYA_SERVER) return true;
+  if (navigator.onLine === false) return false;
+  try {
+    await fetch("api/status", { signal: AbortSignal.timeout(5000), cache: "no-store" });
+    return true;
+  } catch (e) { return e.name === "TimeoutError"; }
+}
+
 async function api(metode, jalur, isi, { batas = 30000, cari = {} } = {}) {
   if (!PUNYA_SERVER) throw { pesan: PESAN_PUTUS, kode: "putus" };
   const alamat = `api/${jalur}?` + new URLSearchParams({ usaha: USAHA, bahasa: BAHASA, ...cari });

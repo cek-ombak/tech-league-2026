@@ -78,7 +78,7 @@ const DATA_USAHA = {
       hariIni: "2026-12-26",
       labelRencana: L("Kerja kebun", "Farm work"),
       tanda: { "2026-12-03": "kosong", "2026-12-04": "kosong", "2026-12-05": "kosong", "2026-12-10": "rencana", "2026-12-18": "rencana", "2026-12-31": "jatuh-tempo" },
-      usulan: { soal: L("Ingatkan beli pupuk Senin, 07.00?", "Remind you to buy fertiliser Monday, 07:00?"), alasan: L("Dari catatanmu, pupuk tinggal 1 karung.", "Your records show 1 sack left."), ikon: "belanja", judul: L("Beli pupuk", "Buy fertiliser"), isi: L("Cek sisa pupuk dulu", "Check what is left first"), tanggal: "2026-12-28", mulai: "07:00", selesai: "08:00" },
+      usulan: { soal: L("Ingatkan beli pupuk Senin, 07.00?", "Remind you to buy fertiliser Monday, 07:00?"), alasan: L("Supaya pupuknya siap sebelum waktunya dipakai.", "So it is ready before you need it."), ikon: "belanja", judul: L("Beli pupuk", "Buy fertiliser"), isi: L("Cek sisa pupuk dulu", "Check what is left first"), tanggal: "2026-12-28", mulai: "07:00", selesai: "08:00" },
       tagihan: { nama: L("Bayar upah panen", "Pay harvest wages"), tanggal: L("Kamis, 31 Des", "Thursday, 31 Dec"), jumlah: 300000 },
     },
   },

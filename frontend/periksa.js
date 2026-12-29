@@ -446,6 +446,10 @@ async function halamanPeriksa(state) {
     ambil("hasil-catatan").replaceChildren(...catatan.baris.map((b) => {
       const li = buat("li");
       const uang = b.jenis === "expense" || b.jenis === "repay" || b.asli.general;
+      if (b.asli.basis === "left" && !b.jumlah) { // sisanya sama atau lebih banyak dari catatan, jadi tidak ada yang terpakai
+        li.append(buat("b", "", `${angka(b.asli.left)} ${satuanTampil(b.satuan)}`), buat("span", "", L(`${b.nama}, sisa yang dihitung`, `${b.nama} counted`)));
+        return li;
+      }
       li.append(buat("b", "", uang ? rupiah(b.total) : `${angka(b.jumlah)} ${satuanTampil(b.satuan)}`), buat("span", "", b.jenis === "repay" ? L(`${b.pihak} bayar utang`, `${b.pihak} paid`) : (uang ? b.nama : `${b.nama} ${JENIS[b.jenis].toLowerCase()}`) + (b.pihak ? L(`, ${b.pihak} ngutang`, `, ${b.pihak} owes`) : "")));
       return li;
     }));

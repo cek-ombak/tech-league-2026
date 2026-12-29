@@ -38,4 +38,4 @@ Kalimat dihitung benar kalau barang, jumlah, jenis kejadian, uang, dan nama peng
 
 Lima bacaan yang meleset sudah dibetulkan dan punya tes otomatis. Tanpa AI, sekarang 20 dari 20 benar. Angka ini tidak dipakai sebagai nilai ketepatan, karena perbaikannya dibuat setelah melihat kalimatnya. Untuk mengukur lagi, pakai 20 kalimat baru.
 
-Nomor 12 dan 16 belum dicoba ulang dengan Gemini di aplikasi online.
+Nomor 12 dan 16 sudah dicoba ulang dengan Gemini di aplikasi online pada 29 Desember 2026, dan hasilnya benar.
