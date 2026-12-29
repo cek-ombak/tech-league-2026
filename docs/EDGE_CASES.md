@@ -1,4 +1,4 @@
-# Kemungkinan dan bug: Cek Ombak
+# Kemungkinan dan bug: Sauh
 
 > Versi 3, hasil dicek 27 Desember 2026. Yang masih `Belum` memang belum dites. Gemini sungguhan dicoba dua kali dengan 10 kalimat yang sama. Pertama, 8 dijawab Gemini dan 2 sisanya kena batas pemakaian. Setelah panggilan AI dikurangi, 10 dari 10 dijawab Gemini dan benar. Satu foto nota contoh yang diketik rapi juga terbaca benar. Nota asli dan tulisan tangan belum dicoba. Pada 28 Des, aplikasi yang sudah online dicoba dari Chrome: mencatat, menyimpan, stok, utang, laporan, dan data yang tetap ada setelah server dipasang ulang. HP asli dan Safari belum dicoba.
 

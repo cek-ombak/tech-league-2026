@@ -1,4 +1,4 @@
-# Project Brief: Cek Ombak
+# Project Brief: Sauh
 
 > Dokumen acuan tim untuk Tech League 2026, kategori Software Development.
 > Bagian bertanda **[ISI]** harus dilengkapi tim.
@@ -10,11 +10,11 @@
 | --- | --- |
 | Tim | Cek Ombak |
 | Anggota | Gio, Mario, Maxi |
-| Ketua | [ISI] |
+| Ketua | Gio |
 | Lomba | Tech League 2026, GDGoC IPB |
 | Tema | Agentic Era: Human-AI Collaboration in the Digital Economy |
 | Repo | https://github.com/cek-ombak/tech-league-2026 |
-| Nama aplikasi | [ISI] |
+| Nama aplikasi | Sauh, artinya jangkar |
 | Batas kumpul karya | 6 Januari 2027, 23.59 WIB |
 
 **Satu kalimat ide:**
@@ -217,6 +217,7 @@ Nama file: `SoftDev_CekOmbak_NamaKetua_Proposal`, `_Poster`, dan `_Orisinalitas`
 | 29 Des 2026 | Claude | Pilihan nama aplikasi (Sauh, dipilih Gio), logo jangkar, dan kalimat sapaan "Kapten" (ide Gio) | [ISI] |
 | 29 Des 2026 | Claude | Mencari bug di 15 ukuran layar, semua pekerjaan, dan tanggal Januari 2027, 8 perbaikan, dan 5 tes baru | [ISI] |
 | 29 Des 2026 | Claude | Gerak pada maskot camar (ide Gio) | [ISI] |
+| 29 Des 2026 | Claude | Mengganti nama aplikasi menjadi Sauh di dokumen, dan gambar baru untuk README | [ISI] |
 
 ## 14. Yang belum diputuskan
 

@@ -1,4 +1,4 @@
-# Aturan kerja: Cek Ombak
+# Aturan kerja: Sauh
 
 Untuk anggota tim dan alat AI yang membantu mengerjakan repo ini.
 

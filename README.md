@@ -1,6 +1,6 @@
-# Cek Ombak
+# Sauh
 
-Membantu usaha kecil dan pekerjaan sehari-hari mencatat dengan bahasa sehari-hari, lalu memakai catatannya untuk keputusan harian dan laporan usaha.
+Sauh artinya jangkar. Membantu usaha kecil dan pekerjaan sehari-hari mencatat dengan bahasa sehari-hari, lalu memakai catatannya untuk keputusan harian dan laporan usaha.
 
 **Tim Cek Ombak:** Gio, Mario, Maxi
 **Lomba:** Tech League 2026, Software Development

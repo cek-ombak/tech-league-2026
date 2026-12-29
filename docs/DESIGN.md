@@ -1,4 +1,4 @@
-# Design: Cek Ombak
+# Design: Sauh
 
 Versi 2, mengikuti prototipe di folder `frontend/`. Folder `desain/` berisi gambar rancangan pertama, jadi tampilannya sudah berbeda.
 

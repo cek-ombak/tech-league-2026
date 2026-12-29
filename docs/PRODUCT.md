@@ -1,4 +1,4 @@
-# Product: Cek Ombak
+# Product: Sauh
 
 > **Draf fitur versi 3**, 26 Desember 2026. Menggabungkan ide stok, laporan modal, dan tawar harga, ditambah arah baru "cek dulu sebelum deal".
 > Arah baru ini masih menunggu persetujuan Mario dan Maxi. Setiap ide fitur baru dicatat di file ini.
@@ -26,7 +26,7 @@ Laporan usaha yang setiap angkanya punya bukti
 
 ## Pembeda: cek dulu sebelum deal
 
-Aplikasi catatan usaha biasanya hanya mencatat yang sudah terjadi. Cek Ombak juga membantu **sebelum dan sesudah kesepakatan**, supaya pengguna tidak dirugikan.
+Aplikasi catatan usaha biasanya hanya mencatat yang sudah terjadi. Sauh juga membantu **sebelum dan sesudah kesepakatan**, supaya pengguna tidak dirugikan.
 
 ```text
 Pilih tempat (F30) -> bandingkan tawaran (F12) -> simpan janji (F28)
@@ -36,7 +36,7 @@ Barang ditimbang atau diterima -> cek janji ditepati (F28)
 Hasilnya diingat untuk kesepakatan berikutnya (F29)
 ```
 
-**Kalimat jualan:** Cek Ombak, cek dulu sebelum deal.
+**Kalimat jualan:** Tinggal cerita, Sauh yang nyatet.
 
 ## Siapa penggunanya
 
@@ -446,7 +446,7 @@ Selesai kalau:
 - Tombol "Simpan ke Google Calendar" membuka Google Calendar dengan judul dan tanggal yang sudah terisi. Pengguna yang menyimpan sendiri.
 - Aplikasi tetap bisa dipakai tanpa login Google.
 
-**Batas versi lomba:** aplikasi tidak membaca isi Google Calendar pengguna. Kalau pengingat diubah di Cek Ombak, yang sudah disimpan di Google Calendar tidak ikut berubah. Sambungan otomatis adalah F24, setelah lomba.
+**Batas versi lomba:** aplikasi tidak membaca isi Google Calendar pengguna. Kalau pengingat diubah di Sauh, yang sudah disimpan di Google Calendar tidak ikut berubah. Sambungan otomatis adalah F24, setelah lomba.
 
 **Alat tambahan kalau F23 dikerjakan:** `simpan_pengingat`, butuh persetujuan pengguna. Untuk F12: `bandingkan_tawaran`, tidak butuh persetujuan karena hanya menghitung.
 
