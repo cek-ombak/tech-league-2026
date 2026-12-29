@@ -389,6 +389,17 @@ Pelengkap, bukan fitur utama. Agen utamanya tetap menyusun catatan dan belanja, 
 - Jawaban menampilkan catatan yang menjadi buktinya. Kalau tidak ada catatannya, dijawab belum ada.
 - Pertanyaan umum tetap dijawab tanpa AI, memakai aturan bahasa.
 
+### F42. Persetujuan sebelum mulai
+
+Muncul sekali sebelum pengguna mulai, dan juga untuk pengguna lama yang belum pernah ditanya. Kodenya di `frontend/persetujuan.js`.
+
+- Isinya empat hal: privasi dijaga (catatan terpisah, tidak dijual, foto tidak disimpan), tulisan dan foto dibaca Gemini, pengguna yang memutuskan, dan catatan bisa dihapus. Rinciannya ada di "Baca selengkapnya".
+- Tombolnya baru bisa ditekan setelah kotak dicentang. Kalau ditutup, aplikasi kembali ke halaman pertama dan tidak ada yang dikirim ke server.
+- Bisa dibaca lagi lewat "Privasi dan aturan pakai" di halaman Profil.
+- Batas usia 18 tahun mengikuti [syarat Gemini API](https://ai.google.dev/gemini-api/terms).
+- Persetujuan disimpan di browser. Kalau isinya berubah, naikkan `VERSI_SETUJU` supaya semua orang ditanya lagi.
+- Kalau cara menyimpan data atau versi Gemini berubah, isinya harus ikut dibetulkan.
+
 ### F31 sampai F34
 
 - **F31 Harga kemarin (sudah jadi):** di halaman Periksa, harga beli dibandingkan dengan catatan sebelumnya, misalnya "26 Des beli Rp2.000 per butir, sekarang naik Rp100". Kalau belum pernah dibeli, tidak ada yang ditampilkan.

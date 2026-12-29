@@ -1742,10 +1742,11 @@ function halamanMulai() {
     return label;
   }));
   sesuaikan();
-  ambil("form-mulai").onsubmit = (e) => {
+  ambil("baca-privasi").onclick = () => mintaSetuju({ baca: true });
+  ambil("form-mulai").onsubmit = async (e) => {
     e.preventDefault();
     const usaha = new FormData(e.target).get("usaha");
-    if (!usaha) return;
+    if (!usaha || (!sudahSetuju() && !(await mintaSetuju()))) return;
     const tersimpan = simpanProfil({
       nama: ambil("panggilan").value.trim(),
       usaha,
@@ -1782,7 +1783,7 @@ if (nama === "mulai") {
 } else {
   isiTulisan();
   pasangKerangka(nama === "periksa" ? "catat" : nama);
-  bukaHalaman();
+  mulaiSetelahSetuju();
 }
 
 // Isi awalnya contoh supaya bisa langsung dicoba. Pengguna harus tahu itu bukan datanya sendiri.
@@ -1796,6 +1797,13 @@ function pasangTandaContoh() {
   oke.onclick = () => { try { localStorage.setItem(KUNCI_TAHU_CONTOH, "1"); } catch {} kotak.remove(); };
   kotak.append(buat("span", "", L("Ini data contoh, bukan datamu.", "This is sample data, not yours.")), oke);
   document.querySelector("main").prepend(kotak);
+}
+
+// Pengguna lama yang belum pernah ditanya juga harus setuju dulu, sebelum ada yang dikirim ke AI.
+// Kalau browser menolak menyimpan, cukup ditanya di halaman pembuka supaya tidak muncul terus.
+async function mulaiSetelahSetuju() {
+  if (BISA_SIMPAN && !sudahSetuju() && !(await mintaSetuju())) { location.href = "mulai.html"; return; }
+  bukaHalaman();
 }
 
 async function bukaHalaman() {

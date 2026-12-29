@@ -1245,3 +1245,17 @@ main > .tombol-baris .tombol.netral, .kolom > .tombol-baris .tombol.netral { bac
 @media (min-width: 1000px) {
   .pintasan a { flex-direction: row; gap: 12px; padding: 12px 14px; }
 }
+
+/* ---------- Persetujuan sebelum mulai ---------- */
+.poin-setuju { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.poin-setuju li { position: relative; display: flex; flex-direction: column; gap: 2px; padding-left: 30px; font-size: var(--t2); line-height: 1.5; }
+.poin-setuju li::before { content: ""; position: absolute; left: 5px; top: 3px; width: 7px; height: 13px; border: solid var(--utama); border-width: 0 3px 3px 0; transform: rotate(42deg); }
+.poin-setuju span { color: var(--teks-redup); }
+.rincian-setuju summary { min-height: 32px; font-size: var(--t2); font-weight: 600; color: var(--utama); cursor: pointer; }
+.rincian-setuju ul { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: var(--t1); line-height: 1.55; color: var(--teks-redup); }
+.centang-setuju { padding: 12px 14px; border-radius: 14px; background: var(--utama-muda); }
+#dialog-setuju { max-height: 94dvh; }
+#dialog-setuju-isi { padding-bottom: 0; }
+.kaki-setuju { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 10px; margin: 0 -18px; padding: 12px 18px 16px; border-top: 1px solid var(--garis); background: var(--putih); }
+#dialog-setuju .tombol { flex: none; width: 100%; min-height: 52px; }
+#baca-privasi { align-self: flex-start; min-height: 32px; font-size: var(--t1); }
