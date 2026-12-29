@@ -41,6 +41,7 @@ Foto nota (F2) berupa jendela kecil di halaman Catat. Reset data (F10) ada di ha
 - Referensi gaya: aplikasi dengan ilustrasi suasana dan lembar putih melengkung. Yang diambil gayanya, bukan gambarnya.
 - Setelah catatan disimpan, muncul layar "Catatan sudah disimpan" supaya pengguna yakin.
 - Animasi mati otomatis kalau pengguna memilih "kurangi gerakan" di HP.
+- Camar bergerak pelan: napas, kedip, sayap, ekor, dan barang yang dibawa. Geraknya ada di dalam file `frontend/gambar/maskot/*.svg`, jadi halaman tidak perlu kode tambahan. Di halaman pertama ia melompat masuk, lalu balon sapaannya menyusul.
 
 ## Mudah dipakai orang tua
 

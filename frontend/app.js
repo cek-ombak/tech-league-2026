@@ -1732,7 +1732,12 @@ function halamanMulai() {
     const kode = new FormData(ambil("form-mulai")).get("usaha");
     if (kode) {
       pasangPanggung(kode);
-      ambil("maskot-mulai").src = `gambar/maskot/${kode}.svg`; // bajunya ikut pekerjaan yang dipilih
+      const camar = ambil("maskot-mulai");
+      const baju = `gambar/maskot/${kode}.svg`; // bajunya ikut pekerjaan yang dipilih
+      if (camar.getAttribute("src") !== baju) {
+        camar.src = baju;
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) camar.animate({ translate: ["0", "0 -14px", "0"], scale: ["1", "1.04 .98", "1"] }, { duration: 380, easing: "ease-out" });
+      }
     }
     tampilkan("isian-pekerjaan", kode === "umum");
   };
