@@ -1231,3 +1231,6 @@ main > .tombol-baris .tombol.netral, .kolom > .tombol-baris .tombol.netral { bac
 }
 @media (max-width: 345px) { .merek-ikon { display: none; } }
 @media (min-width: 760px) and (max-width: 799px) { .merek { flex-shrink: 0; } }
+.salam-maskot p.kecil { font-weight: 500; }
+.lembar .salam-maskot { gap: 14px; }
+.lembar .salam-maskot .maskot { width: 78px; }

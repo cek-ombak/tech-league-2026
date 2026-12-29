@@ -572,7 +572,7 @@ async function halamanLaporan(state) {
       kiri.append(buat("div", "nama", b.ringkas), buat("div", "kecil tabular", [tglPendek(b.hari), uang].filter(Boolean).join(" · ")), buat("div", "samar", `"${b.teks}"`));
       li.append(kiri, buat("span", "status " + (b.asal === "ketikan" ? "kuning" : ""), NAMA_ASAL[b.asal]));
       return li;
-    }) : [pesanKosong("li", L("Belum ada catatan. Tulis satu dulu di halaman Catat.", "No records yet. Write one on the Record page."))]));
+    }) : [pesanKosong("li", L("Belum ada catatan. Tulis satu dulu di halaman Catat.", "No records yet. Write one on the Record page."), "tidur")]));
 
     // Hari yang kosong ditanyakan satu rentang dulu. Angkanya tidak pernah diisi sendiri.
     const kosong = l.kosong[0];

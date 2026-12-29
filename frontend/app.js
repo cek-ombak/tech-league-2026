@@ -120,16 +120,16 @@ function gambarIkon(d) {
 }
 
 // Maskot cuma hiasan, jadi pembaca layar cukup membaca tulisannya.
-function gambarMaskot() {
+function gambarMaskot(versi = USAHA) {
   const img = buat("img", "maskot");
-  img.src = "gambar/maskot.svg";
+  img.src = `gambar/maskot/${versi}.svg`;
   img.alt = "";
   return img;
 }
 
-function pesanKosong(tag, tulisan) {
+function pesanKosong(tag, tulisan, versi) {
   const el = buat(tag, "daftar-kosong bermaskot");
-  el.append(gambarMaskot(), buat("span", "", tulisan));
+  el.append(gambarMaskot(versi), buat("span", "", tulisan));
   return el;
 }
 
@@ -1652,7 +1652,7 @@ function halamanRiwayat(state) {
     const cocok = state.riwayat.filter((r) =>
       filter === "semua" || (filter === "catatan" ? CATATAN.includes(r.alat) : r.izin && !CATATAN.includes(r.alat)));
     if (!cocok.length) {
-      ambil("isi-riwayat").replaceChildren(pesanKosong("p", L("Belum ada riwayat di sini. Coba buat catatan dulu.", "No history here yet. Try making a record first.")));
+      ambil("isi-riwayat").replaceChildren(pesanKosong("p", L("Belum ada riwayat di sini. Coba buat catatan dulu.", "No history here yet. Try making a record first."), "tidur"));
       return;
     }
     const kelompok = new Map();
@@ -1697,7 +1697,10 @@ function halamanMulai() {
   pasangPanggung(profil ? profil.usaha : "umum");
   const sesuaikan = () => {
     const kode = new FormData(ambil("form-mulai")).get("usaha");
-    if (kode) pasangPanggung(kode);
+    if (kode) {
+      pasangPanggung(kode);
+      ambil("maskot-mulai").src = `gambar/maskot/${kode}.svg`; // bajunya ikut pekerjaan yang dipilih
+    }
     tampilkan("isian-pekerjaan", kode === "umum");
   };
   ambil("form-mulai").onchange = sesuaikan;
