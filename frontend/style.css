@@ -134,8 +134,8 @@ body {
   min-width: 0;
 }
 .merek-ikon {
-  width: 40px;
-  height: 40px;
+  width: auto;
+  height: 50px;
   flex-shrink: 0;
 }
 .merek-nama {
@@ -1224,7 +1224,7 @@ main > .tombol-baris .tombol.netral, .kolom > .tombol-baris .tombol.netral { bac
 @media (max-height: 700px) { .selamat .maskot { width: 92px; } }
 
 /* Layar sempit: logo dan jaraknya dikecilkan supaya nama aplikasi tidak terpotong */
-@media (max-width: 380px), (min-width: 760px) and (max-width: 799px) { .merek-ikon { width: 30px; height: 30px; } }
+@media (max-width: 389px), (min-width: 760px) and (max-width: 799px) { .merek-ikon { height: 36px; } }
 @media (max-width: 380px) {
   .topbar-isi { padding: 0 12px; gap: 8px; }
   .topbar-kanan { gap: 9px; }
