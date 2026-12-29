@@ -273,10 +273,10 @@ function bukaDialogReset() {
 
 // ---------- Gambar suasana ----------
 const gambarUsaha = (kode) => `gambar/${kode}.svg`;
-// Gambar siang dan malam disiapkan dua-duanya, CSS yang memilih sesuai mode.
+// Gambarnya sama di dua mode, cuma beda siang dan malam. CSS yang memilih sesuai mode.
 const pasangPanggung = (kode) => {
   const { style } = ambil("panggung");
-  style.setProperty("--siang", `url("${gambarUsaha(kode)}")`);
+  style.setProperty("--siang", `url("${gambarUsaha(`siang/${kode}`)}")`);
   style.setProperty("--malam", `url("${gambarUsaha(`malam/${kode}`)}")`);
 };
 

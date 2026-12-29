@@ -37,7 +37,7 @@ Foto nota (F2) berupa jendela kecil di halaman Catat. Reset data (F10) ada di ha
 
 - Gambar suasana ada di `frontend/gambar/`: warung, kebun, laut, dapur, klinik, kantor, dan kota. Semuanya SVG buatan sendiri dengan bantuan Claude, bukan salinan dari desain lain.
 - Langit di bagian atas dibiarkan kosong supaya sapaan tetap terbaca.
-- Warna cerah sesuai pilihan Gio. Tetap untuk orang dewasa: wajah polos, tanpa konfeti, maskot, atau emoji.
+- Warna cerah sesuai pilihan Gio. Tetap untuk orang dewasa: wajah orangnya polos, tanpa konfeti atau emoji. Maskotnya satu saja, kapten camar.
 - Referensi gaya: aplikasi dengan ilustrasi suasana dan lembar putih melengkung. Yang diambil gayanya, bukan gambarnya.
 - Setelah catatan disimpan, muncul layar "Catatan sudah disimpan" supaya pengguna yakin.
 - Animasi mati otomatis kalau pengguna memilih "kurangi gerakan" di HP.
@@ -82,7 +82,7 @@ Diatur di bagian atas `frontend/style.css`.
 | Label | `#C6EBAE` hijau muda, `#FFE08A` kuning, `#FFCB94` oranye muda, `#FFB4AB` merah muda, `#343E4E` abu |
 | Tulisan | `#F3F6FA` |
 
-Gambar suasana versi malam ada di `frontend/gambar/malam/`. Langitnya biru malam tanpa bulan dan bintang, supaya tidak terkesan tema hari raya. Tiap pekerjaan punya pulau melayang sendiri di atas laut, yang bergerak pelan dan diam kalau pengguna mengurangi animasi di perangkatnya. Halaman pertama di mode terang bergambar deretan toko, dan kulit orang di semua gambar dibuat cerah.
+Gambar suasana di atas halaman sama di dua mode: tiap pekerjaan punya pulau melayang sendiri di atas laut. Versi siangnya di `frontend/gambar/siang/` dan versi malamnya di `frontend/gambar/malam/`, bedanya hanya langit dan warnanya. Pulaunya bergerak pelan, dan diam kalau pengguna mengurangi animasi di perangkatnya. Langit malamnya tanpa bulan dan bintang, supaya tidak terkesan tema hari raya. Gambar kecil di pilihan pekerjaan tetap memakai `frontend/gambar/`. Kulit orang di semua gambar dibuat cerah.
 
 **Logo dan maskot:** camar bertopi kapten yang membawa nota bercentang. Logonya `frontend/gambar/logo.svg` tanpa latar (di bagian atas halaman dan tab browser), `logo-180.png` berlatar hijau muda untuk layar utama iPhone, karena iPhone tidak menerima ikon tembus pandang, dan maskotnya `maskot.svg`. Maskot muncul di halaman pertama, waktu catatan berhasil disimpan, dan waktu halaman masih kosong. Jangan ditaruh di pesan error. Dua-duanya SVG buatan sendiri dengan bantuan Claude.
 
