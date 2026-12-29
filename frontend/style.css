@@ -1232,3 +1232,16 @@ main > .tombol-baris .tombol.netral, .kolom > .tombol-baris .tombol.netral { bac
 .salam-maskot p.kecil { font-weight: 500; }
 .lembar .salam-maskot { gap: 14px; }
 .lembar .salam-maskot .maskot { width: 78px; }
+
+/* ---------- Pintasan di laptop ----------
+ * Dinaikkan ke atas kolom supaya kelihatan tanpa menggulir. Di HP tetap di bawah, karena menu utamanya sudah selalu tampil.
+ */
+@media (min-width: 760px) {
+  .kolom > .pintasan { order: -1; margin: 0; gap: 14px; }
+  .pintasan a { padding: 12px 6px; border-radius: 16px; background: var(--putih); box-shadow: var(--bayangan); }
+  .pintasan a:hover { background: var(--utama-muda); }
+  .pintasan img { width: 48px; height: 48px; }
+}
+@media (min-width: 1000px) {
+  .pintasan a { flex-direction: row; gap: 12px; padding: 12px 14px; }
+}
