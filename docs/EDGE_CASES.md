@@ -209,8 +209,10 @@ Lakukan setiap kali sebelum menggabungkan kode penting:
 | 20 | 28 Des | - | Tanpa AI, tulis "Bu Sari ambil telur 5, bayarnya besok" (pakai koma) | Kebaca dua hal terpisah, jadi ada pertanyaan yang tidak perlu | [ISI] | Selesai, belum dicoba online |
 | 21 | 28 Des | - | Buka di layar selebar 480 sampai 560 atau 760 sampai 900 piksel | Nama Cek Ombak di atas terpotong | [ISI] | Selesai, belum dicoba online |
 | 22 | 28 Des | Gio | Catat lewat tombol Bicara | Di Samsung Z Fold tulisannya dobel, karena Chrome Android mengirim ulang ucapan dari awal | [ISI] | Diperbaiki dan dites dengan suara tiruan, belum dicoba di HP |
-| 23 | 28 Des | - | Tanpa AI, tulis "kopi laku 5 harga 2500" | Harga satu sachet dikira total, jadi uang masuk tercatat Rp2.500, bukan Rp12.500 | [ISI] | Selesai, belum dicoba online |
+| 23 | 28 Des | - | Tanpa AI, tulis "kopi laku 5 harga 2500" | Harga satu sachet dikira total, jadi uang masuk tercatat Rp2.500, bukan Rp12.500 | [ISI] | Selesai. Online dengan Gemini hasilnya benar, tanpa AI belum dicoba online |
 | 24 | 28 Des | - | Buka halaman Catat di mode terang | Muka penjual di gambar warung tertutup atap | [ISI] | Selesai, belum dicoba online |
+| 25 | 29 Des | - | Buka aplikasi di dua tab, simpan catatan di tab pertama, lalu tulis dan tekan Lanjut di tab kedua | Yang dibaca kalimat contoh, bukan tulisan pengguna, karena tulisannya tertimpa data dari tab pertama | [ISI] | Diperbaiki, tulisan disimpan per tab. Belum dicoba online |
+| 26 | 29 Des | - | Baca foto nota waktu server mati, tutup jendelanya, lalu buka lagi | Pesan gagal dan gambar panik masih tampil | [ISI] | Diperbaiki, belum dicoba online |
 
 **Urutan memperbaiki:**
 

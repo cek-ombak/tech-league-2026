@@ -4,6 +4,15 @@
 const PUNYA_SERVER = location.protocol.startsWith("http");
 const KUNCI_SALINAN = KUNCI_STATE + "_salinan"; // { revisi, kotor }: kotor berarti ada perubahan yang belum sampai ke server
 const KUNCI_PESAN = "cek_ombak_pesan";
+
+// Tulisan yang belum disimpan dititipkan per tab. Kalau cuma ikut data bersama, tulisannya bisa tertimpa tab lain.
+const KUNCI_TULISAN = `cek_ombak_tulisan_${USAHA}`;
+function titipTulisan(teks) {
+  try { if (teks === null) sessionStorage.removeItem(KUNCI_TULISAN); else sessionStorage.setItem(KUNCI_TULISAN, teks); } catch {}
+}
+function tulisanTitipan() {
+  try { return sessionStorage.getItem(KUNCI_TULISAN); } catch { return null; }
+}
 const hubungan = { nyala: false, revisi: 0, ai: null, urutan: 0, antrean: Promise.resolve() };
 
 const PESAN_PUTUS = PUNYA_SERVER

@@ -113,6 +113,7 @@ function halamanUtang(state) {
     baris.append(tombol(L("Lanjut", "Continue"), "utama", () => {
       if ([siapa, apa].map((k) => k.baca()).some((h) => !h.benar)) { pesan.textContent = L("Isi dua-duanya dulu, ya.", "Please fill in both."); pesan.hidden = false; return; }
       state.drafCatatan = `${siapa.input.value.trim()} ${L("ngutang", "owes")} ${apa.input.value.trim()}`;
+      titipTulisan(state.drafCatatan);
       simpanState(state);
       hubungan.antrean.then(() => kePeriksa());
     }));

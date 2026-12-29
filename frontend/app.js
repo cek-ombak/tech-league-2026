@@ -260,6 +260,7 @@ function bukaDialogReset() {
       if (hubungan.nyala) { ya.disabled = false; ya.textContent = L("Gagal. Coba lagi", "Failed. Try again"); return; }
     }
     try { localStorage.removeItem(KUNCI_STATE); localStorage.removeItem(KUNCI_SALINAN); } catch {}
+    titipTulisan(null);
     d.close();
     window.location.reload();
   };
@@ -702,6 +703,7 @@ function pasangSuara(state) {
       dapat = true;
       kotak.value = awal ? `${awal}, ${ucapan}` : ucapan;
       state.drafCatatan = kotak.value;
+      titipTulisan(kotak.value);
       simpanState(state);
     };
     p.onerror = (e) => {
@@ -746,7 +748,7 @@ function biayaSekarang(state) {
 // ---------- 1. Catat ----------
 function halamanCatat(state) {
   const catatanEl = ambil("catatan");
-  catatanEl.value = state.drafCatatan ?? DATA.contohCatatan;
+  catatanEl.value = tulisanTitipan() ?? state.drafCatatan ?? DATA.contohCatatan;
   catatanEl.placeholder = L("Contoh: ", "Example: ") + DATA.contohCatatan;
 
   // Contoh pertanyaan (F41). Menekan salah satunya sama dengan menuliskannya lalu menekan Lanjut.
@@ -872,6 +874,7 @@ function halamanCatat(state) {
 
   catatanEl.addEventListener("input", () => {
     state.drafCatatan = catatanEl.value;
+    titipTulisan(catatanEl.value);
     simpanState(state);
     tampilkan("pesan", false);
   });
@@ -888,6 +891,7 @@ function halamanCatat(state) {
       return;
     }
     state.drafCatatan = isi === DATA.contohCatatan ? null : isi;
+    titipTulisan(isi);
     simpanState(state);
     if (!BISA_SIMPAN) { // tulisannya harus sampai ke server dulu, karena browser ini tidak bisa menyimpan
       e.preventDefault();
@@ -1710,6 +1714,7 @@ function halamanMulai() {
   document.querySelectorAll("[data-bahasa]").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.dataset.bahasa === BAHASA));
     btn.onclick = () => {
+      if (tulisanTitipan() === DATA.contohCatatan) titipTulisan(null); // contohnya ikut ganti bahasa
       if (simpanBahasa(btn.dataset.bahasa)) location.href = "mulai.html";
       else location.href = "mulai.html?bahasa=" + btn.dataset.bahasa;
     };

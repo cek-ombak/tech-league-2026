@@ -38,7 +38,7 @@ async function halamanPeriksa(state) {
 
   // Jawaban pertanyaan (F41). Angkanya dihitung server, dan catatan yang menjadi buktinya bisa dibuka.
   function tampilkanJawaban(j) {
-    const pertanyaan = state.drafCatatan;
+    const pertanyaan = tulisanTitipan() ?? state.drafCatatan;
     ambil("yang-ditanya").textContent = pertanyaan;
     tampilkan("yang-ditanya", !!pertanyaan);
     const isi = [];
@@ -69,6 +69,7 @@ async function halamanPeriksa(state) {
     }
     balas(j.teks, USAHA, ...aksi);
     state.drafCatatan = null;
+    titipTulisan(null);
     simpanState(state);
     history.replaceState(null, "", denganPilihan("index.html")); // memuat ulang tidak membaca catatan contoh
   }
@@ -77,6 +78,7 @@ async function halamanPeriksa(state) {
     state.uang = Math.floor(n);
     state.rencana = null;
     state.drafCatatan = null;
+    titipTulisan(null);
     simpanState(state);
     await hubungan.antrean;
     location.replace(denganPilihan(PAKAI_TAWARAN ? "tawaran.html" : "saran.html"));
@@ -87,7 +89,7 @@ async function halamanPeriksa(state) {
     await hubungan.antrean;
     if (cari.get("ubah")) hasil = await api("POST", `catatan/${encodeURIComponent(cari.get("ubah"))}/perbaiki`, {});
     else if (cari.get("draf")) hasil = await api("POST", `draf/${Number(cari.get("draf"))}/periksa`, {});
-    else hasil = await api("POST", "baca", { teks: state.drafCatatan ?? DATA.contohCatatan, hariIni: hariLokal() }, { batas: 45000 });
+    else hasil = await api("POST", "baca", { teks: tulisanTitipan() ?? state.drafCatatan ?? DATA.contohCatatan, hariIni: hariLokal() }, { batas: 45000 });
     if (hasil.isi) terimaDariServer(state, hasil.isi, hasil.revisi);
   } catch (e) {
     const ulang = tombol(L("Coba lagi", "Try again"), "utama", () => location.reload());
@@ -421,10 +423,12 @@ async function halamanPeriksa(state) {
     try {
       const j = await api("POST", `draf/${hasil.draf}/setujui`, kirimIsian());
       tersimpan = true;
+      if (hasil.teks === tulisanTitipan()) titipTulisan(null); // memperbaiki catatan lama tidak menghapus tulisan baru
       terimaDariServer(state, j.isi, j.revisi);
       tampilkanSelamat(j);
     } catch (e) {
       if (e.kode === "sudah") { // simpanan sebelumnya ternyata sampai, hanya kabarnya yang tidak kembali
+        if (hasil.teks === tulisanTitipan()) titipTulisan(null);
         try { sessionStorage.setItem(KUNCI_PESAN, L("Catatan ini sudah tersimpan.", "This record is already saved.")); } catch {}
         location.href = denganPilihan("index.html");
         return;
@@ -482,6 +486,7 @@ function pasangFoto(state) {
   let foto = null;
   let alamatFoto = null;
   const kapten = (versi) => { ambil("maskot-foto").src = `gambar/maskot/${versi}.svg`; };
+  ambil("dialog-foto").addEventListener("close", () => { beriPesan(status, ""); kapten("foto"); }); // pesan gagal tidak menempel waktu dibuka lagi
 
   const bukaHasil = (hasil) => {
     if (hasil.isi) terimaDariServer(state, hasil.isi, hasil.revisi);
