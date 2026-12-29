@@ -351,8 +351,8 @@ async function halamanPeriksa(state) {
     tampilkan("kapten-tanya", kartu.size > 0);
     ambil("maskot-tanya").src = `gambar/maskot/${belumJelas ? "bingung" : "senang"}.svg`;
     ambil("isi-kapten-tanya").textContent = belumJelas
-      ? L("Ada yang belum jelas. Bantu jawab, ya.", "Something is not clear yet. Please help me out.")
-      : L("Makasih, sekarang sudah jelas!", "Thanks, it is clear now!");
+      ? L("Kapten, ada yang belum jelas. Bantu jawab, ya.", "Captain, something is not clear yet. Please help me out.")
+      : L("Makasih, Kapten! Sekarang sudah jelas.", "Thanks, Captain! It is clear now.");
 
     const fokus = document.activeElement && document.activeElement.dataset.fokus;
     ambil("dibaca").replaceChildren(...hasil.baris.map((b) => {
@@ -442,7 +442,7 @@ async function halamanPeriksa(state) {
 
   function tampilkanSelamat({ catatan, stok }) {
     document.querySelectorAll("#isi-periksa button, #isi-periksa input").forEach((el) => { el.disabled = true; });
-    ambil("judul-selamat").textContent = L("Catatan sudah disimpan", "Record saved");
+    ambil("judul-selamat").textContent = L("Ay ay, Kapten! Sudah disimpan.", "Aye aye, Captain! Saved.");
     ambil("hasil-catatan").replaceChildren(...catatan.baris.map((b) => {
       const li = buat("li");
       const uang = b.jenis === "expense" || b.jenis === "repay" || b.asli.general;
@@ -458,6 +458,7 @@ async function halamanPeriksa(state) {
     ambil("lanjut").href = PAKAI_TAWARAN ? "tawaran.html" : "saran.html";
     ambil("lanjut").textContent = PAKAI_TAWARAN ? L("Bandingkan tawaran", "Compare offers") : L("Lihat saran belanja", "See what to buy");
     ambil("selamat").showModal();
+    ambil("selamat").scrollTop = 0; // di layar kecil judulnya tetap terlihat dulu
   }
 
   tampilkan("tunggu", false);

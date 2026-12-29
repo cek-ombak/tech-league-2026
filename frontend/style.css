@@ -1259,3 +1259,5 @@ main > .tombol-baris .tombol.netral, .kolom > .tombol-baris .tombol.netral { bac
 .kaki-setuju { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 10px; margin: 0 -18px; padding: 12px 18px 16px; border-top: 1px solid var(--garis); background: var(--putih); }
 #dialog-setuju .tombol { flex: none; width: 100%; min-height: 52px; }
 #baca-privasi { align-self: flex-start; min-height: 32px; font-size: var(--t1); }
+
+#judul-selamat { text-wrap: balance; }
