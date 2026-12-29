@@ -82,7 +82,7 @@ Diatur di bagian atas `frontend/style.css`.
 | Label | `#C6EBAE` hijau muda, `#FFE08A` kuning, `#FFCB94` oranye muda, `#FFB4AB` merah muda, `#343E4E` abu |
 | Tulisan | `#F3F6FA` |
 
-Gambar suasana di atas halaman sama di dua mode: tiap pekerjaan punya pulau melayang sendiri di atas laut. Versi siangnya di `frontend/gambar/siang/` dan versi malamnya di `frontend/gambar/malam/`, bedanya hanya langit dan warnanya. Pulaunya bergerak pelan, dan diam kalau pengguna mengurangi animasi di perangkatnya. Langit malamnya tanpa bulan dan bintang, supaya tidak terkesan tema hari raya. Gambar kecil di pilihan pekerjaan tetap memakai `frontend/gambar/`. Kulit orang di semua gambar dibuat cerah.
+Gambar suasana di atas halaman sama di dua mode: tiap pekerjaan punya pulau melayang sendiri di atas laut. Versi siangnya di `frontend/gambar/siang/` dan versi malamnya di `frontend/gambar/malam/`, bedanya hanya langit dan warnanya. Pulaunya bergerak pelan, dan diam kalau pengguna mengurangi animasi di perangkatnya. Matahari dan bulan ada di tempat yang sama. Bulannya purnama, tanpa bintang dan bukan sabit, supaya tidak terkesan tema hari raya. Gambar kecil di pilihan pekerjaan tetap memakai `frontend/gambar/`. Kulit orang di semua gambar dibuat cerah.
 
 **Logo dan maskot:** camar bertopi kapten yang membawa nota bercentang. Logonya `frontend/gambar/logo.svg` tanpa latar (di bagian atas halaman dan tab browser), `logo-180.png` berlatar hijau muda untuk layar utama iPhone, karena iPhone tidak menerima ikon tembus pandang, dan maskotnya `maskot.svg`. Maskot muncul di halaman pertama, waktu catatan berhasil disimpan, dan waktu halaman masih kosong. Jangan ditaruh di pesan error. Dua-duanya SVG buatan sendiri dengan bantuan Claude.
 
