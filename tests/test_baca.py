@@ -14,6 +14,8 @@ def ringkas(d):
     ("Kopi laku 5 jadi 3 aja", [("kopi", "sale", 3, [])]),
     ("kopi laku 5, eh 3", [("kopi", "sale", 3, [])]),
     ("kopi laku 5 ralat 4 deh", [("kopi", "sale", 4, [])]),
+    ("kopi laku 4 eh salah 6", [("kopi", "sale", 6, [])]),
+    ("beli kopi 2 renceng, totalnya 29rb", [("kopi", "purchase", 2, [])]),
     ("kopi laku 5 eh mi laku 3", [("kopi", "sale", 5, []), ("mi", "sale", 3, [])]),
     ("telur laku 10 jadi 25000", [("telur", "sale", 10, [])]),
     ("kopi laku 10an", [("kopi", "sale", 10, ["approx", "stock"])]),

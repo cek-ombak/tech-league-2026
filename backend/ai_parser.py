@@ -231,6 +231,7 @@ def take_corrections(text):
 
     def swap(m):
         unit = (m[2] or "").strip()
+        unit = "" if unit.lower() == "eh" else unit  # "4 eh salah 6"
         if unit and unit.lower() not in UNIT_OF:
             return m[0]
         notices.append(T(f"Angka {m[1]} diganti jadi {m[3]}, sesuai tulisanmu.", f"{m[1]} was changed to {m[3]}, as you wrote."))
@@ -846,7 +847,10 @@ def _group_segments(tokens, notices):
                     continue  # basa-basi
                 only_money = g["price"] is not None and not g["qtys"] and g["left"] is None and not g["verb"]
                 if only_money and g["sums"] and groups:  # "totalnya 27 ribu"
-                    stated_total = g["price"]
+                    if len(groups) == 1 and previous["verb"] == "purchase" and previous["price"] is None:
+                        previous["price"] = g["price"]  # "beli kopi 2 renceng, totalnya 29 ribu"
+                    else:
+                        stated_total = g["price"]
                     continue
                 plain_amount = not g["qtys"] if g["price"] is not None else len(g["qtys"]) == 1 and not g["qtys"][0]["unit"]
                 if g["own_money"] and not g["verb"] and g["left"] is None and plain_amount:  # "uangku 200 ribu"
@@ -1014,6 +1018,7 @@ def _join_pay_later(parts, stock_words, debtors):
     """"Bu Sari ambil telur 5, bayarnya besok": potongan yang isinya cuma "bayarnya besok" disambung ke pembelinya."""
     joined = []
     for part in parts:
+        part = re.sub(r"^\s*kata\s*nya\s+(?=bayar)", " ", part)  # "..., katanya bayar minggu depan"
         if joined and _DEBT_WORD.fullmatch(part.strip(" .!?")):
             buyer = next((i for i in range(len(joined) - 1, -1, -1) if _find_person(joined[i].split(), stock_words, debtors)), None)
             target = buyer if buyer is not None else 0 if len(joined) == 1 else None  # beberapa barang tanpa nama: jangan ditebak
@@ -1774,6 +1779,8 @@ class Toolbox:
         if kind == "repay":
             line.update(name=T("Bayar utang", "Debt payment"), price=whole or each or self._amount(b, written, allowed), price_mode="total")
             return line
+        if kind == "purchase" and whole and b.get("jumlah") is None and not b.get("id_barang") and set(name.lower().split()) & EXPENSE_NOUN:
+            kind = line["type"] = "expense"  # "beli plastik 10 ribu": keperluan warung, bukan stok
         if kind == "expense":
             line.update(name=capital(name), price=whole or each or self._amount(b, written, allowed))
             if positive(line["price"]) and line["price"] < 100:  # "listrik 50": 50 rupiah atau 50 ribu?
@@ -1786,7 +1793,7 @@ class Toolbox:
         product = next((p for p in self.products if p["id"] == b.get("id_barang")), None) or next(
             (p for p in self.products if name.lower() in [p["name"].lower(), *(p.get("aliases") or [])]), None)
         unit = text("satuan", 20).lower()
-        unit = UNIT_OF.get(unit, unit) or None
+        unit = UNIT_OF.get(unit) or (UNIT_OF.get(unit[2:]) if unit.startswith("se") else None) or unit or None  # "selusin" menjadi "lusin"
         if product:
             line.update(product_id=product["id"], name=product["name"])
             if b.get("ragu_barang") is True:

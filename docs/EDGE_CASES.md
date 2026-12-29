@@ -211,8 +211,11 @@ Lakukan setiap kali sebelum menggabungkan kode penting:
 | 22 | 28 Des | Gio | Catat lewat tombol Bicara | Di Samsung Z Fold tulisannya dobel, karena Chrome Android mengirim ulang ucapan dari awal | [ISI] | Diperbaiki dan dites dengan suara tiruan, belum dicoba di HP |
 | 23 | 28 Des | - | Tanpa AI, tulis "kopi laku 5 harga 2500" | Harga satu sachet dikira total, jadi uang masuk tercatat Rp2.500, bukan Rp12.500 | [ISI] | Selesai. Online dengan Gemini hasilnya benar, tanpa AI belum dicoba online |
 | 24 | 28 Des | - | Buka halaman Catat di mode terang | Muka penjual di gambar warung tertutup atap | [ISI] | Selesai, belum dicoba online |
-| 25 | 29 Des | - | Buka aplikasi di dua tab, simpan catatan di tab pertama, lalu tulis dan tekan Lanjut di tab kedua | Yang dibaca kalimat contoh, bukan tulisan pengguna, karena tulisannya tertimpa data dari tab pertama | [ISI] | Diperbaiki, tulisan disimpan per tab. Belum dicoba online |
+| 25 | 29 Des | - | Buka aplikasi di dua tab, simpan catatan di tab pertama, lalu tulis dan tekan Lanjut di tab kedua | Yang dibaca kalimat contoh, bukan tulisan pengguna, karena tulisannya tertimpa data dari tab pertama | [ISI] | Selesai, tulisan disimpan per tab. Sudah dicoba online |
 | 26 | 29 Des | - | Baca foto nota waktu server mati, tutup jendelanya, lalu buka lagi | Pesan gagal dan gambar panik masih tampil | [ISI] | Diperbaiki, belum dicoba online |
+| 27 | 29 Des | - | Dengan Gemini, tulis "telur laku selusin" | Ditanya 1 selusin isinya berapa, padahal pasti 12 | [ISI] | Diperbaiki, belum dicoba online |
+| 28 | 29 Des | - | Dengan Gemini, tulis "beli plastik 10 ribu" | Ditanya berapa pcs, padahal itu keperluan warung | [ISI] | Diperbaiki, belum dicoba online |
+| 29 | 29 Des | - | Tanpa AI, tulis "kopi laku 4 eh salah 6", "beli kopi 2 renceng, totalnya 29rb", atau "Mas Andi ambil kopi 1 indomie 2, katanya bayar minggu depan" | Ralat, total, dan nama pengutangnya tidak terbaca | [ISI] | Diperbaiki, belum dicoba online |
 
 **Urutan memperbaiki:**
 

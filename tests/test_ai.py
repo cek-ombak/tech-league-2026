@@ -146,3 +146,26 @@ def test_jumlah_yang_lupa_diisi_ai(gemini, warung, tulisan, jumlah):
     jawaban += [panggil("susun_catatan", baris=[{"tulisan": tulisan, "jenis": "laku", "id_barang": "telur", "nama": "Telur"}])]
     b = warung.baca(tulisan)["baris"][0]
     assert b["qty"] == jumlah and b["kurang"] == ([] if jumlah else ["qty"])
+
+
+@pytest.mark.parametrize("satuan,jumlah", [("selusin", 12), ("lusin", 12), ("butir", 1), ("sebutir", 1), ("setray", 30)])
+def test_satuan_berawalan_se_dari_ai(gemini, warung, satuan, jumlah):
+    """Dari uji 20 kalimat di web online: Gemini menulis satuannya "selusin", jadi isinya ikut ditanyakan."""
+    _, jawaban = gemini
+    jawaban += [panggil("susun_catatan", baris=[{"tulisan": f"telur laku {satuan}", "jenis": "rusak", "id_barang": "telur", "nama": "Telur", "jumlah": 1, "satuan": satuan}])]
+    b = warung.baca(f"telur pecah {satuan if satuan.startswith('se') else '1 ' + satuan}")["baris"][0]
+    assert b["jumlah"] == jumlah and "unit_size" not in b["kurang"]
+
+
+def test_keperluan_warung_dari_ai_jadi_biaya(gemini, warung):
+    """"beli plastik 10 ribu" sebelumnya ditanya berapa pcs."""
+    _, jawaban = gemini
+    jawaban += [panggil("susun_catatan", baris=[{"tulisan": "beli plastik 10 ribu", "jenis": "beli", "nama": "plastik", "harga_total": 10000}])]
+    d = warung.baca("beli plastik 10 ribu")
+    assert d["baris"][0]["type"] == "expense" and d["keluar"] == 10000 and not d["baris"][0]["kurang"]
+
+
+def test_barang_yang_dibeli_tanpa_jumlah_tetap_ditanya(gemini, warung):
+    _, jawaban = gemini
+    jawaban += [panggil("susun_catatan", baris=[{"tulisan": "beli gula 80 ribu", "jenis": "beli", "nama": "gula", "harga_total": 80000}])]
+    assert "qty" in warung.baca("beli gula 80 ribu")["baris"][0]["kurang"]

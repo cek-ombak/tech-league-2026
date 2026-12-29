@@ -137,6 +137,7 @@ def test_bayar_nanti_tidak_dihitung_uang_masuk(warung, tulisan, orang):
 
 @pytest.mark.parametrize("tulisan,isi", [
     ("Bu Sari ambil telur 5, bayarnya besok", [("telur", 5, "Bu Sari")]),
+    ("Mas Andi ambil kopi 1 indomie 2, katanya bayar minggu depan", [("kopi", 1, "Mas Andi"), ("mi", 2, "Mas Andi")]),
     ("bu ani beli kopi 2. bayarnya nanti ya", [("kopi", 2, "Bu Ani")]),
     ("bu sari ambil kopi 2, telur 5, bayarnya besok", [("kopi", 2, "Bu Sari"), ("telur", 5, "Bu Sari")]),
     ("kopi laku 3, bu sari ambil telur 5, bayarnya lusa", [("kopi", 3, ""), ("telur", 5, "Bu Sari")]),

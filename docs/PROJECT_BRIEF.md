@@ -213,6 +213,7 @@ Nama file: `SoftDev_CekOmbak_NamaKetua_Proposal`, `_Poster`, dan `_Orisinalitas`
 | 29 Des 2026 | Claude | Gambar maskot dengan baju tiap pekerjaan dan delapan ekspresi, serta bulan di mode gelap | [ISI] |
 | 29 Des 2026 | Claude | Mencari bug, dan membetulkan tulisan yang tertimpa saat aplikasi dibuka di dua tab | [ISI] |
 | 29 Des 2026 | Claude | Layar persetujuan data sebelum mulai (ide Gio) | [ISI] |
+| 29 Des 2026 | Claude | Uji 20 kalimat di aplikasi online, 5 perbaikan bacaan, dan 10 tes baru | [ISI] |
 
 ## 14. Yang belum diputuskan
 
