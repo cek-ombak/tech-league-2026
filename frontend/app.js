@@ -674,6 +674,7 @@ function pasangSuara(state) {
   };
   const selesai = () => {
     aktif = null;
+    tampilkan("kapten-dengar", false);
     tombol.classList.remove("merekam");
     tulisan.textContent = L("Bicara", "Speak");
   };
@@ -723,7 +724,8 @@ function pasangSuara(state) {
       aktif = p;
       tombol.classList.add("merekam");
       tulisan.textContent = L("Selesai", "Done");
-      beri(L("Silakan bicara. Suaramu diubah jadi tulisan oleh layanan bawaan browser.", "Go ahead. Your voice is turned into text by your browser's own service."));
+      tampilkan("pesan", false);
+      tampilkan("kapten-dengar", true);
     } catch { selesai(); }
   };
   window.addEventListener("pagehide", () => { if (aktif) aktif.abort(); });

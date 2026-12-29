@@ -95,13 +95,15 @@ function tandaiPutus() {
   const tulisan = buat("span", "", PUNYA_SERVER
     ? L("Belum terhubung. Perubahanmu disimpan dulu di sini.", "Not connected. Your changes are kept here for now.")
     : PESAN_PUTUS);
-  kotak.append(tulisan);
+  const maskot = gambarMaskot("aduh");
+  kotak.append(maskot, tulisan);
   main.prepend(kotak);
   if (!PUNYA_SERVER) return;
   const cek = setInterval(async () => {
     try { await api("GET", "status", null, { batas: 5000 }); } catch { return; }
     clearInterval(cek);
     tulisan.textContent = L("Sudah terhubung lagi.", "Connected again.");
+    maskot.src = "gambar/maskot/menyapa.svg";
     const muat = buat("button", "", L("Muat ulang", "Reload"));
     muat.type = "button";
     muat.onclick = () => location.reload();

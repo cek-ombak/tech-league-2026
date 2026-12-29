@@ -84,7 +84,20 @@ Diatur di bagian atas `frontend/style.css`.
 
 Gambar suasana di atas halaman sama di dua mode: tiap pekerjaan punya pulau melayang sendiri di atas laut. Versi siangnya di `frontend/gambar/siang/` dan versi malamnya di `frontend/gambar/malam/`, bedanya hanya langit dan warnanya. Pulaunya bergerak pelan, dan diam kalau pengguna mengurangi animasi di perangkatnya. Matahari dan bulan ada di tempat yang sama. Bulannya purnama, tanpa bintang dan bukan sabit, supaya tidak terkesan tema hari raya. Gambar kecil di pilihan pekerjaan tetap memakai `frontend/gambar/`. Kulit orang di semua gambar dibuat cerah.
 
-**Logo dan maskot:** camar bertopi kapten yang membawa nota bercentang. Logonya `frontend/gambar/logo.svg` tanpa latar (di bagian atas halaman dan tab browser), `logo-180.png` berlatar hijau muda untuk layar utama iPhone, karena iPhone tidak menerima ikon tembus pandang, dan maskotnya di `frontend/gambar/maskot/`. Ada tujuh baju, satu untuk tiap pekerjaan, serta lima keadaan: menyapa, membaca, senang, tidur, dan memotret. Maskot muncul di halaman pertama (bajunya ikut pekerjaan yang dipilih), waktu catatan sedang dibaca (naik perahu, bergerak), waktu catatan berhasil disimpan, di jendela foto nota, dan waktu halaman masih kosong. Jangan ditaruh di pesan error. Dua-duanya SVG buatan sendiri dengan bantuan Claude.
+**Logo dan maskot:** camar bertopi kapten yang membawa nota bercentang. Logonya `frontend/gambar/logo.svg` tanpa latar (di bagian atas halaman dan tab browser), `logo-180.png` berlatar hijau muda untuk layar utama iPhone, karena iPhone tidak menerima ikon tembus pandang, dan maskotnya di `frontend/gambar/maskot/`. Ada tujuh baju, satu untuk tiap pekerjaan, dan delapan ekspresi:
+
+| Ekspresi | Munculnya |
+| --- | --- |
+| Menyapa | Halaman pertama. Setelah pekerjaan dipilih, bajunya ikut pekerjaan itu |
+| Membaca, naik perahu | Catatan atau nota sedang dibaca |
+| Bertanya | Ada yang belum jelas di halaman Periksa |
+| Mendengar | Tombol Bicara sedang aktif |
+| Memotret | Jendela foto nota |
+| Senang | Pertanyaan sudah terjawab dan catatan sudah disimpan |
+| Aduh | Koneksi putus, AI gagal, atau nota tidak terbaca |
+| Tidur | Riwayat atau laporan masih kosong |
+
+Jangan dipakai di tempat lain. Pesan kecil cukup tulisan, dan halaman yang berisi angka dibiarkan bersih. Dua-duanya SVG buatan sendiri dengan bantuan Claude.
 
 - Tulisan di atas kuning memakai warna gelap, karena putih kurang terbaca.
 - Jangan mengandalkan warna saja. Tanda kalender juga berbeda bentuk.

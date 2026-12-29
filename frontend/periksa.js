@@ -25,9 +25,8 @@ async function halamanPeriksa(state) {
   let nomorHitung = 0;
   let tersimpan = false;
 
-  ambil("gambar-balasan").style.backgroundImage = `url("${gambarUsaha(USAHA)}")`;
-
-  function balas(teks, ...aksi) {
+  function balas(teks, versi, ...aksi) {
+    ambil("maskot-balasan").src = `gambar/maskot/${versi}.svg`;
     tampilkan("tunggu", false);
     tampilkan("isi-periksa", false);
     ambil("isi-balasan").textContent = teks;
@@ -68,7 +67,7 @@ async function halamanPeriksa(state) {
       a.href = denganPilihan(tujuan[0]);
       aksi.push(a);
     }
-    balas(j.teks, ...aksi);
+    balas(j.teks, USAHA, ...aksi);
     state.drafCatatan = null;
     simpanState(state);
     history.replaceState(null, "", denganPilihan("index.html")); // memuat ulang tidak membaca catatan contoh
@@ -92,19 +91,19 @@ async function halamanPeriksa(state) {
     if (hasil.isi) terimaDariServer(state, hasil.isi, hasil.revisi);
   } catch (e) {
     const ulang = tombol(L("Coba lagi", "Try again"), "utama", () => location.reload());
-    balas(e.pesan || L("Belum bisa dibaca. Coba lagi.", "Could not read this. Please try again."), ...(e.kode === "sudah" || e.kode === "hilang" ? [] : [ulang]));
+    balas(e.pesan || L("Belum bisa dibaca. Coba lagi.", "Could not read this. Please try again."), "aduh", ...(e.kode === "sudah" || e.kode === "hilang" ? [] : [ulang]));
     return;
   }
 
   if (hasil.jawaban) { tampilkanJawaban(hasil.jawaban); return; }
-  if (hasil.jawab) { balas(hasil.jawab); return; }
+  if (hasil.jawab) { balas(hasil.jawab, "bingung"); return; }
   if (hasil.uang) {
-    if (PAKAI_TAWARAN) { balas(L("Saran belanja ada untuk pekerjaan yang punya daftar stok.", "Shopping suggestions are for jobs with a stock list.")); return; }
+    if (PAKAI_TAWARAN) { balas(L("Saran belanja ada untuk pekerjaan yang punya daftar stok.", "Shopping suggestions are for jobs with a stock list."), USAHA); return; }
     await simpanUang(hasil.uang);
     return;
   }
   if (hasil.pilihan_uang) {
-    balas(L("Uangmu yang mana?", "How much do you have?"), ...hasil.pilihan_uang.map((n) => tombol(rupiah(n), "", () => simpanUang(n))));
+    balas(L("Uangmu yang mana?", "How much do you have?"), "bingung", ...hasil.pilihan_uang.map((n) => tombol(rupiah(n), "", () => simpanUang(n))));
     return;
   }
 
@@ -345,6 +344,14 @@ async function halamanPeriksa(state) {
       kartu.forEach((el, kunci) => { if (kunci.startsWith(b.id + ":")) el.classList.toggle("terjawab", !b.kurang.includes(kunci.split(":")[1]) && !b.peringatan.some((w) => kunci.endsWith(":" + w.code))); });
     });
 
+    // Kapten ikut bertanya selama ada yang belum jelas, lalu berterima kasih. Tidak dihilangkan supaya kartunya tidak bergeser waktu mengetik.
+    const belumJelas = [...kartu.values()].some((el) => !el.classList.contains("terjawab"));
+    tampilkan("kapten-tanya", kartu.size > 0);
+    ambil("maskot-tanya").src = `gambar/maskot/${belumJelas ? "bingung" : "senang"}.svg`;
+    ambil("isi-kapten-tanya").textContent = belumJelas
+      ? L("Ada yang belum jelas. Bantu jawab, ya.", "Something is not clear yet. Please help me out.")
+      : L("Makasih, sekarang sudah jelas!", "Thanks, it is clear now!");
+
     const fokus = document.activeElement && document.activeElement.dataset.fokus;
     ambil("dibaca").replaceChildren(...hasil.baris.map((b) => {
       const li = buat("li", "baris bungkus");
@@ -474,10 +481,11 @@ function pasangFoto(state) {
   const baca = ambil("baca-foto");
   let foto = null;
   let alamatFoto = null;
+  const kapten = (versi) => { ambil("maskot-foto").src = `gambar/maskot/${versi}.svg`; };
 
   const bukaHasil = (hasil) => {
     if (hasil.isi) terimaDariServer(state, hasil.isi, hasil.revisi);
-    if (hasil.jawab) { beriPesan(status, hasil.jawab); return; }
+    if (hasil.jawab) { beriPesan(status, hasil.jawab); kapten("bingung"); return; }
     const alamat = new URLSearchParams(location.search);
     alamat.set("draf", hasil.draf);
     location.href = "periksa.html?" + alamat;
@@ -486,12 +494,14 @@ function pasangFoto(state) {
     const semua = ambil("dialog-foto").querySelectorAll("button:not([data-tutup])");
     semua.forEach((t) => { t.disabled = true; });
     beriPesan(status, L("Sedang membaca nota...", "Reading the receipt..."));
+    kapten("membaca");
     try {
       if (!(await sambung(state, 60000))) throw { pesan: PESAN_PUTUS };
       await hubungan.antrean;
       bukaHasil(await kirim());
     } catch (e) {
       beriPesan(status, e.pesan || L("Belum berhasil. Coba lagi.", "That did not work. Please try again."), "error");
+      kapten("aduh");
     }
     semua.forEach((t) => { t.disabled = false; });
   };
@@ -503,6 +513,7 @@ function pasangFoto(state) {
     baca.hidden = true;
     try { foto = await kecilkanFoto(file); } catch {
       beriPesan(status, L("File itu tidak bisa dibuka sebagai foto. Coba JPG, PNG, atau WebP.", "That file could not be opened as a photo. Try JPG, PNG or WebP."), "error");
+      kapten("aduh");
       input.value = "";
       return;
     }
@@ -511,6 +522,7 @@ function pasangFoto(state) {
     ambil("pratinjau-foto").src = alamatFoto;
     tampilkan("pratinjau-foto", true);
     beriPesan(status, "");
+    kapten("foto");
     baca.hidden = false;
   };
   baca.onclick = () => jalankan(baca, () => {
