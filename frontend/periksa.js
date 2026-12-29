@@ -176,6 +176,15 @@ async function halamanPeriksa(state) {
     return el;
   }
 
+  // Hal yang disebut di sebuah pertanyaan. Kalau berubah, kartunya dibuat ulang. Yang diubah kartu itu sendiri tidak ikut.
+  function tentangSoal(b, kode) {
+    if (["product", "name", "product_unsure"].includes(kode)) return "";
+    if (kode === "type") return b.name;
+    return JSON.stringify([b.name, b.type, b.satuan, b.basis, b.type === "repay" && kode !== "debtor" ? b.debtor : ""]);
+  }
+
+  const yangNgutang = () => daftarUtang(state.catatanTersimpan).filter((o) => o.sisa > 0).slice(0, 4);
+
   function buatPertanyaan(b, kode) {
     const nm = (b.name || L("barang ini", "this item")).toLowerCase();
     const satuan = satuanTampil(b.satuan);
@@ -198,7 +207,7 @@ async function halamanPeriksa(state) {
       const input = buat("input");
       input.type = "text"; input.maxLength = 40; input.placeholder = L("Contoh: Bu Ani", "Example: Ani");
       input.onchange = () => ubah(b.id, { debtor: input.value.trim() });
-      const dikenal = daftarUtang(state.catatanTersimpan).filter((o) => o.sisa > 0).slice(0, 4);
+      const dikenal = yangNgutang();
       return kotakTanya(b, kode, b.type === "repay" ? L("Siapa yang bayar utang?", "Who paid their debt?") : L("Siapa yang ngutang?", "Who owes this?"), "",
         [input, ...(dikenal.length ? [pilihanTombol(dikenal.map((o) => [o.nama, () => { input.value = o.nama; ubah(b.id, { debtor: o.nama }); }]))] : [])]);
     }
@@ -208,8 +217,8 @@ async function halamanPeriksa(state) {
       const tawarkan = (n, tulisan) => cepat.push([tulisan, () => { input.value = tulisAngka(n); ubah(b.id, { price: n, price_mode: "total" }); }]);
       if (b.amount_hint >= 1 && b.amount_hint < 1000) tawarkan(b.amount_hint * 1000, rupiah(b.amount_hint * 1000));
       if (b.utangnya > 0) tawarkan(b.utangnya, L(`Lunas ${rupiah(b.utangnya)}`, `In full, ${rupiah(b.utangnya)}`));
-      if (kode === "debt_over" && !(b.utangnya > 0)) return kotakTanya(b, kode, L(`${b.debtor} belum tercatat ngutang`, `No debt recorded for ${b.debtor}`), L("Catat dulu utangnya, atau hapus baris ini.", "Record the debt first, or remove this line."),
-        [pilihanTombol([[L("Hapus dari catatan ini", "Remove from this record"), () => ubah(b.id, { hapus: true })]])]);
+      if (kode === "debt_over" && !(b.utangnya > 0)) return kotakTanya(b, kode, L(`${b.debtor} belum tercatat ngutang`, `No debt recorded for ${b.debtor}`), L("Pilih orangnya, catat dulu utangnya, atau hapus baris ini.", "Choose the person, record the debt first, or remove this line."),
+        [pilihanTombol([...yangNgutang().map((o) => [o.nama, () => ubah(b.id, { debtor: o.nama })]), [L("Hapus dari catatan ini", "Remove from this record"), () => ubah(b.id, { hapus: true })]])]);
       return kotakTanya(b, kode, L(`${b.debtor || L("Pelanggan", "Customer")} bayar berapa?`, `How much did ${b.debtor || "they"} pay?`),
         kode === "debt_over" ? L(`Utangnya tinggal ${rupiah(b.utangnya)}, jadi tidak bisa lebih dari itu.`, `Only ${rupiah(b.utangnya)} is owed, so it cannot be more than that.`) : "", [input, ...(cepat.length ? [pilihanTombol(cepat)] : [])]);
     }
@@ -340,7 +349,11 @@ async function halamanPeriksa(state) {
     kartu.forEach((el, kunci) => { if (!masih.has(kunci.split(":")[0])) { el.remove(); kartu.delete(kunci); } });
     hasil.baris.forEach((b) => {
       const kode = b.kurang[0]; // satu hal dulu per barang, supaya tidak menumpuk
-      const pasang = (kunci, el) => { if (!el) return; kartu.set(kunci, el); const sesudah = [...kartu].filter(([k]) => hasil.baris.findIndex((x) => x.id === k.split(":")[0]) > hasil.baris.indexOf(b))[0]; if (sesudah) sesudah[1].before(el); else ambil("pertanyaan").append(el); };
+      kartu.forEach((el, kunci) => { // barang atau orangnya diganti lewat Ubah, jadi pertanyaan lamanya tidak berlaku
+        const [id, soal] = kunci.split(":");
+        if (id === b.id && el.dataset.tentang !== tentangSoal(b, soal)) { el.remove(); kartu.delete(kunci); }
+      });
+      const pasang = (kunci, el) => { if (!el) return; el.dataset.tentang = tentangSoal(b, kunci.split(":")[1]); kartu.set(kunci, el); const sesudah = [...kartu].filter(([k]) => hasil.baris.findIndex((x) => x.id === k.split(":")[0]) > hasil.baris.indexOf(b))[0]; if (sesudah) sesudah[1].before(el); else ambil("pertanyaan").append(el); };
       if (kode && !kartu.has(`${b.id}:${kode}`)) pasang(`${b.id}:${kode}`, buatPertanyaan(b, kode));
       b.peringatan.forEach((w) => { if (!kartu.has(`${b.id}:${w.code}`)) pasang(`${b.id}:${w.code}`, buatPeringatan(b, w)); });
       kartu.forEach((el, kunci) => { if (kunci.startsWith(b.id + ":")) el.classList.toggle("terjawab", !b.kurang.includes(kunci.split(":")[1]) && !b.peringatan.some((w) => kunci.endsWith(":" + w.code))); });

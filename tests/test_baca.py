@@ -1,8 +1,10 @@
 """Kalimat sehari-hari harus terbaca benar, dan yang tidak pasti harus ditanyakan."""
 
+from datetime import date, timedelta
+
 import pytest
 
-from tests.conftest import Warung, isi_awal
+from tests.conftest import HARI_INI, Warung, isi_awal
 
 
 def ringkas(d):
@@ -126,3 +128,49 @@ def test_stok_tersedia_tidak_pernah_minus(warung):
     d = warung.baca("kopi laku 7, kopi laku 9")
     assert "stock" in d["baris"][-1]["kurang"]
     assert all(b["tersedia"] is None or b["tersedia"] >= 0 for b in d["baris"])
+
+
+@pytest.mark.parametrize("teks, hari", [
+    ("2 hari lalu kopi laku 3", 2), ("dua hari yang lalu kopi laku 3", 2), ("kopi laku 3 seminggu lalu", 7), ("kemarin kopi laku 3", 1), ("kemarin lusa kopi laku 3", 2)])
+def test_hari_yang_lalu(warung, teks, hari):
+    """"2 hari lalu" sebelumnya tercatat hari ini, dan angka 2 dikira barang."""
+    d = warung.baca(teks)
+    assert d["hari"] == (date.today() - timedelta(days=hari)).isoformat() and ringkas(d) == [("kopi", "sale", 3, [])]
+
+
+@pytest.mark.parametrize("nama, nomor", [("senin", 0), ("rabu", 2), ("sabtu", 5)])
+def test_hari_bernama(warung, nama, nomor):
+    """"sabtu kemarin" itu Sabtu terakhir, bukan selalu kemarin."""
+    hari = date.fromisoformat(warung.baca(f"{nama} kemarin kopi laku 3")["hari"])
+    assert hari.weekday() == nomor and 1 <= (date.today() - hari).days <= 7
+
+
+def test_tanggal_dengan_kata_kemarin(warung):
+    lalu = date.today() - timedelta(days=3)
+    assert warung.baca(f"tgl {lalu.day} {['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agu', 'sep', 'okt', 'nov', 'des'][lalu.month - 1]} kemarin kopi laku 1")["hari"] == lalu.isoformat()
+
+
+@pytest.mark.parametrize("teks", ["minggu lalu kopi laku 3", "minggu kemarin kopi laku 3", "bulan lalu kopi laku 3"])
+def test_waktu_yang_tidak_pasti_diberi_tahu(warung, teks):
+    d = warung.baca(teks)
+    assert d["hari"] == HARI_INI and any("tanggal berapa" in p for p in d["pesan"])
+
+
+@pytest.mark.parametrize("teks, hari", [("sold 3 coffee yesterday", 1), ("3 days ago sold 3 coffee", 3), ("sold 3 coffee the day before yesterday", 2)])
+def test_waktu_bahasa_inggris(teks, hari):
+    d = Warung(bahasa="en").baca(teks)
+    assert d["hari"] == (date.today() - timedelta(days=hari)).isoformat() and ringkas(d) == [("kopi", "sale", 3, [])]
+
+
+@pytest.mark.parametrize("teks, sisa", [("mi tinggal setengah", None), ("mi tinggal setengah dus", 20), ("mi masih ada 5", 5)])
+def test_sisa_setengah_ditanyakan(warung, teks, sisa):
+    """Setengah bungkus mi tidak masuk akal. Sebelumnya dihitung laku 11,5 bungkus."""
+    b = warung.baca(teks)["baris"][0]
+    assert (b["kurang"] == ["left"]) if sisa is None else (b["left"] == sisa and not b["kurang"])
+
+
+@pytest.mark.parametrize("teks", ["terima uang 50rb", "dapet duit 50 ribu"])
+def test_terima_uang_itu_uang_masuk(warung, teks):
+    d = warung.baca(teks)
+    assert d["masuk"] == 50000 and d["baris"][0]["general"]
+    assert warung.baca("dapat uang 50rb buat belanja")["uang"] == 50000

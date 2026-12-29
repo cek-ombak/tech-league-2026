@@ -361,10 +361,9 @@ function segarkanHarga(state) {
   const semua = [...(DATA.barang || []), ...(DATA.kenal ??= [])];
   [...state.catatanTersimpan].reverse().forEach((c) => (c.baris || []).forEach((r) => {
     if (!r.hargaSatuan) return;
-    let b = semua.find((x) => x.id === r.barang);
+    let b = semua.find((x) => x.id === r.barang) || semua.find((x) => x.nama.toLowerCase() === r.nama.toLowerCase());
     if (!b && r.jenis === "sale") { // barang yang dijual tapi tidak ada di daftar stok
       b = { id: "k:" + r.nama.toLowerCase(), nama: r.nama, satuan: r.satuan };
-      if (semua.some((x) => x.id === b.id)) return;
       semua.push(b);
       DATA.kenal.push(b);
     }
@@ -378,7 +377,7 @@ function simpanCatatanBaru(state, catatan) {
   const ada = state.catatanTersimpan.some((c) => c.id === catatan.id);
   state.catatanTersimpan = ada
     ? state.catatanTersimpan.map((c) => (c.id === catatan.id ? catatan : c))
-    : [catatan, ...state.catatanTersimpan].slice(0, BATAS_CATATAN);
+    : [catatan, ...state.catatanTersimpan].filter((c, i) => i < BATAS_CATATAN || (c.baris || []).some((b) => b.pihak)); // catatan utang tidak dibuang, supaya sisanya benar
 }
 
 // ---------- Tambah barang sendiri (F38) ----------
@@ -477,11 +476,12 @@ function catatBarangDatang(state, daftar) {
   const id = idBaru();
   const waktu = new Date().toISOString();
   gantiPerubahan(state, id, isi.map((x) => ({ catatan: id, barang: x.barang, jenis: L("Barang datang", "Delivered"), ubah: x.jumlah, waktu })));
-  const ringkas = isi.map((x) => `${DATA.barang[x.barang].nama} +${x.jumlah} ${DATA.barang[x.barang].satuan}`).join(", ");
-  // Uangnya ikut masuk laporan, memakai harga yang tertulis di daftar barang.
+  const ringkas = isi.map((x) => `${DATA.barang[x.barang].nama} +${angka(x.jumlah)} ${DATA.barang[x.barang].satuan}`).join(", ");
+  // Uangnya ikut masuk laporan: yang benar-benar dibayar kalau diisi, atau harga yang tertulis di daftar barang.
   const baris = isi.map((x) => {
     const b = DATA.barang[x.barang];
-    return { barang: b.id, nama: b.nama, jenis: "purchase", jumlah: x.jumlah, satuan: b.satuan, hargaSatuan: b.harga, total: Math.round(b.harga * x.jumlah) };
+    const total = x.dibayar ?? Math.round(b.harga * x.jumlah);
+    return { barang: b.id, nama: b.nama, jenis: "purchase", jumlah: x.jumlah, satuan: b.satuan, hargaSatuan: x.dibayar === undefined ? b.harga : Math.round((total / x.jumlah) * 100) / 100, total };
   });
   simpanCatatanBaru(state, { id, ringkas, teks: L("Belanja datang", "Purchase arrived"), tanggal: waktu, hari: hariLokal(), asal: "belanja", baris, masuk: 0, keluar: baris.reduce((t, b) => t + b.total, 0) });
   catatJejak(state, "tambah_stok", ringkas, true);
@@ -525,6 +525,18 @@ function stokMauHabis() {
   return { semua, judul };
 }
 
+// Hari yang belum dicatat di bulan ini, sejak catatan pertama sampai kemarin. null kalau belum punya catatan sendiri.
+// Aturannya sama dengan backend/laporan.py.
+function hariBelumDicatat(state) {
+  const hari = state.catatanTersimpan.filter((c) => c.baris && c.hari).map((c) => c.hari).sort();
+  if (!hari.length) return null;
+  const hariIni = hariLokal();
+  const awalBulan = hariIni.slice(0, 8) + "01";
+  let jumlah = 0;
+  for (let h = hari[0] > awalBulan ? hari[0] : awalBulan; h < hariIni; h = tambahHari(h, 1)) if (!hari.includes(h) && !state.hariKosong[h]) jumlah++;
+  return jumlah;
+}
+
 // ---------- Yang perlu diurus hari ini (F35) ----------
 // Urutannya: yang paling cepat merugikan lebih dulu. Paling banyak tiga urusan.
 function urusanHariIni(state) {
@@ -551,7 +563,7 @@ function urusanHariIni(state) {
       semua.push({
         kode: "stok", ikon: "belanja", link: "saran.html", aksi: L("Lihat saran", "See plan"),
         judul: habis.judul,
-        kenapa: habis.semua.map((x) => [x.b.nama, L(`sisa ${angka(x.b.stok)}, ${DATA.kataPakai} ${x.b.lakuPerHari} per hari`, `${angka(x.b.stok)} left, ${DATA.kataPakai} ${x.b.lakuPerHari} per day`)]),
+        kenapa: habis.semua.map((x) => [x.b.nama, L(`sisa ${angka(x.b.stok)}, ${DATA.kataPakai} ${angka(x.b.lakuPerHari)} per hari`, `${angka(x.b.stok)} left, ${DATA.kataPakai} ${angka(x.b.lakuPerHari)} per day`)]),
       });
     }
   }
@@ -595,9 +607,10 @@ function urusanHariIni(state) {
     });
   }
 
-  if (!state.jawabanKosong) semua.push({
+  const belum = hariBelumDicatat(state);
+  if (belum === null ? !state.jawabanKosong : belum > 0) semua.push({
     kode: "kosong", ikon: "kosong", link: "laporan.html", aksi: L("Buka laporan", "Open report"),
-    judul: DATA.laporan.kosong.judul,
+    judul: belum ? L(`${belum} hari belum dicatat`, `${belum} day${belum > 1 ? "s" : ""} not recorded`) : DATA.laporan.kosong.judul,
     kenapa: [[L("Akibatnya", "Effect"), L("laporannya belum lengkap", "the report is incomplete")]],
   });
   return semua;
@@ -806,7 +819,7 @@ function halamanCatat(state) {
       const kiri = buat("div", "susun-rapat");
       kiri.append(
         buat("div", "nama", b.nama),
-        buat("div", "kecil tabular", sisa === null
+        buat("div", "kecil tabular", sisa === null && !(b.langkah || []).some((p) => ["sale", "used", "left"].includes(p.jenis))
           ? L(`Sisa ${angka(b.stok)} ${b.satuan} · belum ${DATA.kataPakai}`, `${angka(b.stok)} ${b.satuan} left · not used yet`)
           : L(`Sisa ${angka(b.stok)} ${b.satuan}`, `${angka(b.stok)} ${b.satuan} left`))
       );
@@ -1016,7 +1029,7 @@ function halamanSaran(state) {
       const kiri = buat("div", "susun-rapat");
       kiri.append(
         buat("div", "nama", b.nama),
-        buat("div", "kecil tabular", L(`Sisa ${angka(b.stok)} ${b.satuan}`, `${angka(b.stok)} ${b.satuan} left`) + (b.lakuPerHari ? L(` · ${DATA.kataPakai} ±${b.lakuPerHari}/hari`, ` · ${DATA.kataPakai} ±${b.lakuPerHari}/day`) : ""))
+        buat("div", "kecil tabular", L(`Sisa ${angka(b.stok)} ${b.satuan}`, `${angka(b.stok)} ${b.satuan} left`) + (b.lakuPerHari ? L(` · ${DATA.kataPakai} ±${angka(b.lakuPerHari)}/hari`, ` · ${DATA.kataPakai} ±${angka(b.lakuPerHari)}/day`) : ""))
       );
       atas.append(kiri, buat("span", "nama tabular", rupiah(b.harga * jumlah[i])));
 
@@ -1045,7 +1058,7 @@ function halamanSaran(state) {
       const perlu = kebutuhan(b);
       const kenapa = kotakKenapa([
         [L("Sisa sekarang", "Left now"), `${angka(b.stok)} ${b.satuan}`],
-        [L(`${DATA.kataPakai[0].toUpperCase() + DATA.kataPakai.slice(1)} per hari`, `${DATA.kataPakai[0].toUpperCase() + DATA.kataPakai.slice(1)} per day`), `${b.lakuPerHari} ${b.satuan}`],
+        [L(`${DATA.kataPakai[0].toUpperCase() + DATA.kataPakai.slice(1)} per hari`, `${DATA.kataPakai[0].toUpperCase() + DATA.kataPakai.slice(1)} per day`), `${angka(b.lakuPerHari)} ${b.satuan}`],
         [L(`Butuh untuk ${HARI_BELANJA} hari`, `Needed for ${HARI_BELANJA} days`), `${angka(b.lakuPerHari * HARI_BELANJA)} ${b.satuan}`],
         [L("Jadi perlu beli", "So you need"), `${perlu} ${b.satuan}`],
         ...(jumlah[i] !== perlu ? [[diubahSendiri || keputusan ? L("Yang dipilih", "Chosen") : L("Cukup uangnya untuk", "Budget covers"), `${jumlah[i]} ${b.satuan}`]] : []),
@@ -1257,9 +1270,11 @@ function halamanKalender(state) {
   pasangPanggung(USAHA);
   ambil("tanggal-besar").textContent = tulis(hariIni, { weekday: "long", day: "numeric", month: "long" });
 
+  const sudahDicatat = (tanggal) => state.catatanTersimpan.some((c) => c.hari === tanggal);
+
   // Yang tampil: hari kosong, tagihan, dan pengingat yang sudah disetujui.
   function daftarJadwal() {
-    const isi = Object.entries(tanda).filter(([, jenis]) => jenis !== "rencana").map(([tanggal, jenis]) => jenis === "kosong"
+    const isi = Object.entries(tanda).filter(([tanggal, jenis]) => jenis !== "rencana" && !(jenis === "kosong" && sudahDicatat(tanggal))).map(([tanggal, jenis]) => jenis === "kosong"
       ? { tanggal, jenis, ikon: "kosong", nama: L("Belum ada catatan", "No record yet"), ket: tulis(tanggal, { weekday: "long", day: "numeric", month: "short" }) }
       : { tanggal, jenis, ikon: "tagihan", nama: tagihan.nama, ket: `${tagihan.tanggal} · ${rupiah(tagihan.jumlah)}` });
     if (state.statusKalender === "ada") {
@@ -1280,7 +1295,7 @@ function halamanKalender(state) {
     if (state.statusKalender === "ada" && kunci === usulan.tanggal) return "rencana";
     const milik = state.jadwal.filter((j) => j.tanggal === kunci);
     if (milik.length) return milik.some((j) => j.jenis === "tagihan") ? "jatuh-tempo" : "catatan";
-    return tanda[kunci];
+    return tanda[kunci] === "kosong" && sudahDicatat(kunci) ? undefined : tanda[kunci];
   }
 
   function tandaTanggal(kunci) {
@@ -1557,7 +1572,7 @@ function halamanTawaran(state) {
     pilih.onclick = () => {
       isi.pilihan = i;
       state.tawaran = isi;
-      catatJejak(state, "pilih_tawaran", L(`Memilih ${t.nama} untuk ${isi.berat} kg ${hasil}, uang bersih ${rupiah(uangBersih(t, isi.berat))}.`, `Chose ${t.nama} for ${isi.berat} kg of ${hasil}, receiving ${rupiah(uangBersih(t, isi.berat))}.`), true);
+      catatJejak(state, "pilih_tawaran", L(`Memilih ${t.nama} untuk ${angka(isi.berat)} kg ${hasil}, uang bersih ${rupiah(uangBersih(t, isi.berat))}.`, `Chose ${t.nama} for ${angka(isi.berat)} kg of ${hasil}, receiving ${rupiah(uangBersih(t, isi.berat))}.`), true);
       hitung();
       ambil("balasan").focus();
     };
@@ -1587,8 +1602,8 @@ function halamanTawaran(state) {
       const buka = !!k.tempatKenapa.querySelector("details[open]");
       const kotor = Math.round(k.t.harga * isi.berat);
       const kenapa = kotakKenapa([
-        [`${rupiah(k.t.harga)} × ${isi.berat} kg`, rupiah(kotor)],
-        [L(`Potongan ${k.t.potongan}%`, `Deduction ${k.t.potongan}%`), rupiah(-kotor * k.t.potongan / 100)],
+        [`${rupiah(k.t.harga)} × ${angka(isi.berat)} kg`, rupiah(kotor)],
+        [L(`Potongan ${angka(k.t.potongan)}%`, `Deduction ${angka(k.t.potongan)}%`), rupiah(-kotor * k.t.potongan / 100)],
         [L("Ongkos", "Transport"), rupiah(-k.t.ongkos)],
         [L("Uang yang diterima", "You receive"), rupiah(nilai[i])],
       ], k.t.nama);
@@ -1613,8 +1628,8 @@ function halamanTawaran(state) {
     const dipilih = isi.pilihan === null ? null : isi.daftar[isi.pilihan];
     tampilkan("blok-balasan", !!dipilih && !ada);
     if (dipilih) {
-      const syarat = (dipilih.potongan ? L(`, potongan ${dipilih.potongan}%`, `, ${dipilih.potongan}% deduction`) : "") + (dipilih.ongkos ? L(`, ongkos ${rupiah(dipilih.ongkos)}`, `, ${rupiah(dipilih.ongkos)} transport`) : "");
-      ambil("balasan").value = L(`Halo, saya setuju ${hasil} ${isi.berat} kg dengan harga ${rupiah(dipilih.harga)} per kg${syarat}. Kapan bisa diambil?`, `Hello, I agree to sell ${isi.berat} kg of ${hasil} at ${rupiah(dipilih.harga)} per kg${syarat}. When can you collect it?`);
+      const syarat = (dipilih.potongan ? L(`, potongan ${angka(dipilih.potongan)}%`, `, ${angka(dipilih.potongan)}% deduction`) : "") + (dipilih.ongkos ? L(`, ongkos ${rupiah(dipilih.ongkos)}`, `, ${rupiah(dipilih.ongkos)} transport`) : "");
+      ambil("balasan").value = L(`Halo, saya setuju ${hasil} ${angka(isi.berat)} kg dengan harga ${rupiah(dipilih.harga)} per kg${syarat}. Kapan bisa diambil?`, `Hello, I agree to sell ${angka(isi.berat)} kg of ${hasil} at ${rupiah(dipilih.harga)} per kg${syarat}. When can you collect it?`);
       ambil("status-salin").textContent = L("Belum dikirim. Periksa dulu, lalu kirim sendiri ke pembeli.", "Not sent. Check it, then send it to the buyer yourself.");
     }
   }
@@ -1648,7 +1663,7 @@ function halamanTawaran(state) {
       tempat.potongan = t.potongan;
       tempat.ongkos = t.ongkos;
       data.janji.unshift({ id: idBaru(), tempat: tempat.id, nama: t.nama, produk: 0, jumlah: isi.berat, harga: t.harga, janji, tanggal: hariLokal() });
-      catatJejak(state, "simpan_kesepakatan", L(`${t.nama}: ${hasil} ${isi.berat} kg, ${rupiah(janji)}.`, `${t.nama}: ${isi.berat} kg of ${hasil}, ${rupiah(janji)}.`), true);
+      catatJejak(state, "simpan_kesepakatan", L(`${t.nama}: ${hasil} ${angka(isi.berat)} kg, ${rupiah(janji)}.`, `${t.nama}: ${angka(isi.berat)} kg of ${hasil}, ${rupiah(janji)}.`), true);
     }
     location.href = "langganan.html" + location.search;
   };

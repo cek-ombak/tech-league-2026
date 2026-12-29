@@ -9,7 +9,7 @@ Aturan main modul ini:
 import math
 
 from backend.hitung import jumlah_beli, sisa_hari
-from backend.utang import kunci_orang
+from backend.utang import cari_orang
 
 # Target stok: cukup untuk sekian hari ke depan. Barang di bawah target disarankan untuk dibeli.
 COVER_DAYS = 7
@@ -259,7 +259,7 @@ def validate_batch(lines, products, receipt_total=None, stated_total=None, debts
     Hitung dan periksa semua baris sekaligus.
     Dipanggil dua kali: saat pemilik memeriksa (F3), lalu dihitung ulang oleh approval_gate sebelum menyimpan.
     """
-    trace, paid = [], {}
+    trace, paid = [], {}  # paid: yang sudah dibayar tiap orang di catatan ini
     rows = [{
         "id": line["id"], "line": line, "product": product_of(line, products),
         "base_qty": None, "factor": 1, "unit_price": None, "total": None,
@@ -271,6 +271,8 @@ def validate_batch(lines, products, receipt_total=None, stated_total=None, debts
         line, product = row["line"], row["product"]
         if line.get("debtor") == "" or (line["type"] == "repay" and not line.get("debtor")):
             row["missing"].append("debtor")
+        if line["type"] == "sale" and line.get("debtor") and len(cari_orang(debts or [], line["debtor"])) > 1:
+            row["missing"].append("debtor")
         if line["type"] == "repay":  # pelanggan membayar utangnya: uang masuk, stok tidak berubah
             row["product"] = None
             if not positive(line["price"], MAX_MONEY):
@@ -278,13 +280,20 @@ def validate_batch(lines, products, receipt_total=None, stated_total=None, debts
                 continue
             row["total"] = money(line["price"])
             if debts is not None and line.get("debtor"):  # yang dibayar tidak boleh lebih dari utangnya
-                key = kunci_orang(line["debtor"])
-                owed = debts.get(key, {}).get("sisa", 0) - paid.get(key, 0)
-                paid[key] = paid.get(key, 0) + row["total"]
+                found = [o for o in cari_orang(debts, line["debtor"]) if o["sisa"] > 0]
+                if len(found) > 1:  # "joko" padahal ada Bu Joko dan Pak Joko
+                    row["missing"].append("debtor")
+                    continue
+                name = found[0]["nama"] if found else line["debtor"]
+                row["line"] = {**line, "debtor": name}  # disimpan dengan nama yang sama seperti di catatan utangnya
+                owed = (found[0]["sisa"] if found else 0) - paid.get(name, 0)
+                paid[name] = paid.get(name, 0) + row["total"]
                 if row["total"] > owed:
                     row["missing"].append("debt_over")
             continue
         if line["type"] == "expense" or line.get("general"):  # biaya, atau "uang masuk 150 ribu" tanpa menyebut barang
+            if not line["type"]:
+                row["missing"].append("type")
             if line["type"] == "expense" and not line["name"]:
                 row["missing"].append("name")
             if positive(line["price"], MAX_MONEY):
@@ -306,7 +315,8 @@ def validate_batch(lines, products, receipt_total=None, stated_total=None, debts
             if product["current_stock"] is None:
                 row["missing"].append("no_stock")
                 continue
-            if line["left"] is None or not 0 <= line["left"] <= MAX_QTY:
+            whole = product["base_unit"] not in _PIECE or isinstance(tidy(line["left"]), int)  # "mi tinggal setengah": setengah apa?
+            if line["left"] is None or not 0 <= line["left"] <= MAX_QTY or not whole:
                 row["missing"].append("left")
             continue
         known = positive(line["qty"], MAX_QTY)
@@ -395,8 +405,9 @@ def validate_batch(lines, products, receipt_total=None, stated_total=None, debts
         if recount:
             after = recount["left_calc"]["left"]
         trace.append(f"stock({product['name']}): {before}" + (f" + {plus}" if plus else "") + (f" - {minus}" if minus else "") + f" = {after}")
-        if after < 0:
-            worst = next(r for r in reversed(same) if r["line"]["type"] not in ADDS_STOCK)
+        # Memperkecil belanja lama bisa membuat catatan sesudahnya minus. Itu ditolak approval_gate dengan pesan sendiri.
+        worst = next((r for r in reversed(same) if r["line"]["type"] not in ADDS_STOCK), None)
+        if after < 0 and worst:
             worst["missing"].append("stock")
             worst["shortage"] = r3(-after)
             worst["available"] = max(0, r3(before + plus - (minus - worst["base_qty"])))  # baris lain di catatan yang sama bisa sudah menghabiskannya

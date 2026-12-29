@@ -205,3 +205,34 @@ def test_kesalahan_server_tidak_membocorkan_kode(warung, monkeypatch):
     c = TestClient(main.app, raise_server_exceptions=False, cookies=dict(warung.c.cookies))
     r = c.get("/api/laporan", params={**warung.p, "hariIni": HARI_INI})
     assert r.status_code == 500 and "rahasia" not in r.text and r.json()["detail"]
+
+
+def test_barang_yang_pernah_laku_masuk_stok_saat_dibeli(warung):
+    """Rokok yang baru pernah laku belum punya stok. Setelah dibeli, stoknya mulai dihitung."""
+    isi = copy.deepcopy(warung.isi)
+    isi["kenal"] = [{"id": "k:rokok", "nama": "Rokok", "satuan": "bungkus", "harga": None, "jual": 30000, "sebutan": [], "keterangan": [], "isi": {}}]
+    assert warung.simpan(isi).status_code == 200
+    assert warung.setujui(warung.baca("beli rokok 10 bungkus 250rb")["draf"]).status_code == 200
+    baru = warung.isi["barang"][-1]
+    assert (baru["nama"], baru["jual"], warung.stok()[baru["id"]]) == ("Rokok", 30000, 10)
+    assert warung.isi["catatanTersimpan"][0]["baris"][0]["barang"] == baru["id"]
+
+
+def test_catatan_rusak_ditolak(warung):
+    warung.setujui(warung.baca("kopi laku 1")["draf"])
+    for rusak in ({"id": 1, "baris": [1]}, {"id": "x", "baris": [{"nama": "a"}]}, {"id": "x", "asal": "belanja", "baris": [], "hari": "kapan"}):
+        isi = copy.deepcopy(warung.isi)
+        isi["catatanTersimpan"].append(rusak)
+        assert warung.simpan(isi).status_code == 400
+    isi = copy.deepcopy(warung.isi)
+    isi["rencana"] = [1]
+    assert warung.simpan(isi).status_code == 400
+
+
+def test_belanja_lama_diperkecil_padahal_sudah_laku(warung):
+    """Sebelumnya server error. Sekarang ditolak dengan pesan yang jelas."""
+    beli = warung.setujui(warung.baca("beli kopi 10 15rb")["draf"]).json()["catatan"]
+    warung.setujui(warung.baca("kopi laku 16")["draf"])
+    d = warung.terima(warung.c.post(f"/api/catatan/{beli['id']}/perbaiki", params=warung.p, json={}))
+    r = warung.setujui(d["draf"], baris=[{"id": "L1", "qty": 2}])
+    assert r.status_code == 400 and "minus" in r.json()["detail"] and warung.stok()["kopi"] == 2

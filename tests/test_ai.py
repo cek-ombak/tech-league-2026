@@ -1,6 +1,7 @@
 """Jalur AI dicoba memakai jawaban tiruan, jadi tes ini tidak memerlukan kunci."""
 
 import json
+from datetime import date, timedelta
 
 import httpx
 import pytest
@@ -169,3 +170,18 @@ def test_barang_yang_dibeli_tanpa_jumlah_tetap_ditanya(gemini, warung):
     _, jawaban = gemini
     jawaban += [panggil("susun_catatan", baris=[{"tulisan": "beli gula 80 ribu", "jenis": "beli", "nama": "gula", "harga_total": 80000}])]
     assert "qty" in warung.baca("beli gula 80 ribu")["baris"][0]["kurang"]
+
+
+def test_pertanyaan_dikirim_ke_ai_lengkap_dengan_waktunya(gemini, warung):
+    """Sebelumnya kata "kemarin" dibuang dulu, jadi AI menjawab untuk bulan ini."""
+    kiriman, jawaban = gemini
+    jawaban += [panggil("cari_catatan", soal="laku", rentang="kemarin")]
+    warung.baca("kemarin yang paling laku apa?")
+    assert "kemarin yang paling laku apa?" in json.dumps(kiriman[0][2])
+
+
+def test_tanggal_catatan_dari_ai_dihitung_kode(gemini, warung):
+    kiriman, jawaban = gemini
+    jawaban += [panggil("susun_catatan", baris=[{"tulisan": "kopi laku 3", "jenis": "laku", "id_barang": "kopi", "nama": "Kopi", "jumlah": 3}])]
+    d = warung.baca("2 hari lalu kopi laku 3")
+    assert d["hari"] == (date.today() - timedelta(days=2)).isoformat() and "hari lalu" not in json.dumps(kiriman[0][2]["contents"])

@@ -44,8 +44,8 @@ mimetypes.add_type("text/css", ".css")
 USAHA = {
     "warung": {"sebutan": "pemilik warung kecil", "left_type": "sale"},
     "makanan": {"sebutan": "penjual makanan rumahan", "left_type": "used"},
-    "klinik": {"sebutan": "petugas klinik yang mencatat alat dan biaya, bukan data pasien", "left_type": "used"},
-    "kantor": {"sebutan": "staf administrasi kantor", "left_type": "used"},
+    "klinik": {"sebutan": "petugas klinik yang mencatat alat dan biaya, bukan data pasien", "left_type": "used", "debts": False},
+    "kantor": {"sebutan": "staf administrasi kantor", "left_type": "used", "debts": False},
     "umum": {"sebutan": "pemilik usaha kecil", "left_type": "used"},
     "petani": {"sebutan": "petani", "left_type": "used", "harvests": True},
     "nelayan": {"sebutan": "nelayan", "left_type": "used", "harvests": True},
@@ -152,7 +152,7 @@ def konteks(orang, usaha, hari_ini):
     produk = approval_gate.daftar_barang(isi)
     # Pembaca hanya mendapat fungsi untuk bertanya, bukan jalan untuk mengubah catatan.
     pertanyaan = {"kenali": tanya.kenali, "jawab": partial(tanya.jawab, isi, produk, date.fromisoformat(hari_ini))}
-    return {"tanya": pertanyaan, "debtors": [o["nama"] for o in utang.saldo(isi).values() if o["sisa"] > 0], "products": produk, "usaha": USAHA[usaha]["sebutan"], "period": {"today": hari_ini, **USAHA[usaha]}}
+    return {"tanya": pertanyaan, "debtors": [o["nama"] for o in utang.saldo(isi) if o["sisa"] > 0], "products": produk, "usaha": USAHA[usaha]["sebutan"], "period": {"today": hari_ini, **USAHA[usaha]}}
 
 
 # ---------- Bentuk kiriman ----------
@@ -234,7 +234,7 @@ def tampilan(nomor, draf, isi):
             **{k: b[k] for k in ("id", "type", "product_id", "name", "is_new", "qty", "unit", "unit_size", "basis", "left", "price", "price_mode", "approx", "debtor", "general", "unreadable", "amount_hint", "note")},
             "tertulis": b["raw"], "satuan": approval_gate._satuan(r), "eceran": (produk or {}).get("unit_label") or (produk or {}).get("base_unit"),
             "mirip": (b.get("unsure_product") or {}).get("typed"), "jumlah": r["base_qty"], "total": r["total"], "hargaSatuan": r["unit_price"], "stok": (produk or {}).get("current_stock"),
-            "kurang": r["missing"], "tersedia": r["available"], "utangnya": berutang.get(utang.kunci_orang(b["debtor"]), {}).get("sisa", 0) if b.get("debtor") else None, "hargaLalu": approval_gate.harga_terakhir(r, draf, isi), "peringatan": [{k: v for k, v in w.items() if k != "trace"} for w in r["warnings"]],
+            "kurang": r["missing"], "tersedia": r["available"], "utangnya": sum(o["sisa"] for o in utang.cari_orang(berutang, b["debtor"])[:1]) if b.get("debtor") else None, "hargaLalu": approval_gate.harga_terakhir(r, draf, isi), "peringatan": [{k: v for k, v in w.items() if k != "trace"} for w in r["warnings"]],
             "pas": cek["receipt"]["diff"] + (r["total"] or 0) if cek["receipt"] else None,
         })
     return {"draf": nomor, "hari": draf["hari"], "teks": draf["teks"], "asal": draf["asal"], "pesan": draf["pesan"], "pembaca": draf["pembaca"], "baris": baris,

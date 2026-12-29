@@ -25,7 +25,7 @@ import httpx
 from backend import math_engine
 from backend.alat import boleh_dipakai_ai
 from backend.math_engine import MAX_MONEY, PIECE_UNITS, join_text, new_line, number_text, positive, rupiah, tidy
-from backend.utang import SAPAAN, kunci_orang
+from backend.utang import SAPAAN, kunci_orang, orang_sama
 
 _bahasa = contextvars.ContextVar("bahasa", default="id")
 
@@ -100,7 +100,7 @@ VERB_OF = _flip({
 
 EXPENSE_NOUN = set("""listrik token pln pdam pam plastik kresek sewa kontrakan parkir bensin solar ongkir ongkos biaya iuran
     transport transportasi ojek ojol angkot sampah kebersihan keamanan retribusi gaji upah tukang wifi internet gas lpg elpiji
-    pajak servis service sumbangan cicilan nyicil cicil angsuran bbm pertalite pertamax""".split())
+    pajak servis service sumbangan cicilan nyicil nyaur cicil angsuran bbm pertalite pertamax""".split())
 
 LEFT = set("sisa sisanya tersisa nyisa tinggal tinggalnya".split())
 STOCK = set("stok stoknya stock".split())
@@ -183,6 +183,8 @@ _CLEANUP = [(re.compile(pattern, re.A), new) for pattern, new in [
     (r"\bdi(?:makan|minum|ambil|pakai|pake)\s+sendiri\b|\b(?:kepake|kepakai)\s+sendiri\b", " dipakai "),
     (r"\bsama sekali\b", " "),
     (r"\bkas\s+bon\b", " kasbon "),
+    (r"\b(?:terima|nerima|menerima|dapat|dapet|dpt)\s+(?:uang|duit)\b(?!.*\b(?:belanja|kulakan|beli)\b)", " uangmasuk "),
+    (r"\bmasih\s+(?:ada\s+|sisa\s+)?(?=\d)", " sisa "),                         # "kopi masih ada 5"
     (r"\b(?:uang|duit|kas)\s+masuk\b|\bpemasukan\b|\bpendapatan\b|\bomzet\b|\bomset\b", " uangmasuk "),
     (r"\b(?:transfer(?:an)?|tf|trf)\s+(?:dari|masuk)\b(?:\s+(?:bu|pak|mas|mbak|mba|kak|bang|om|tante|dek)\s+[a-z]+)?", " uangmasuk "),
     (r"\b(?:uang|duit|kas)\s+keluar\b|\bpengeluaran\b", " uangkeluar "),
@@ -209,7 +211,7 @@ _ENGLISH = _flip({
     "berapa": "how", "satu": "one", "dua": "two", "tiga": "three", "empat": "four", "lima": "five", "enam": "six", "tujuh": "seven",
     "delapan": "eight", "sembilan": "nine", "sepuluh": "ten", "ribu": "thousand", "juta": "million", "miliar": "billion", "uangmasuk": "income",
 })
-_ENGLISH |= dict.fromkeys("the an i we my our today of for worth to at were was are is with this morning cost costs".split(), "")
+_ENGLISH |= dict.fromkeys("the an i we me my our today of for worth to at were was are is with this morning cost costs".split(), "")
 
 
 def from_english(text):
@@ -258,40 +260,57 @@ _MONTH = (r"(jan(?:uari)?|feb(?:ruari)?|mar(?:et)?|apr(?:il)?|mei|juni?|juli?|ag
 
 
 MAX_DAYS_BACK = 60
+_PAST = r"(?:kemarin|kemaren|kmrn|kmren|(?:(?:yang|yg)\s+)?lalu|kmrin)"
+_WEEKDAY = {"senin": 0, "selasa": 1, "rabu": 2, "kamis": 3, "jumat": 4, "sabtu": 5, "minggu": 6,
+            "monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3, "friday": 4, "saturday": 5, "sunday": 6}
+_COUNT = {"satu": 1, "dua": 2, "tiga": 3, "empat": 4, "lima": 5, "enam": 6, "tujuh": 7, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
 
 
 def take_dates(text, period):
     """Ambil tanggal dari kalimat, supaya angkanya tidak dikira jumlah barang."""
     today = date.fromisoformat(period["today"])
     year, month = today.year, today.month
-    found = []
+    found, vague = [], []
 
     def back(days):
         day = today - timedelta(days=days)
         return day.year, day.month, day.day
 
+    def last(weekday):
+        """"Sabtu kemarin" berarti Sabtu terakhir sebelum hari ini."""
+        return back((today.weekday() - _WEEKDAY[weekday.lower().replace("'", "")] - 1) % 7 + 1)
+
+    def unclear(m):
+        vague.append(" ".join(m[0].split()).lower())
+
     readers = [
+        (rf"\b(\d{{1,2}}|{'|'.join(_COUNT)})\s+(?:hari\s+(?:(?:yang|yg)\s+)?(?:lalu|kemarin|kemaren)|days?\s+ago)\b",
+         lambda m: back(int(m[1]) if m[1].isdigit() else _COUNT[m[1].lower()])),
+        (r"\bseminggu\s+(?:(?:yang|yg)\s+)?lalu\b|\ba\s+week\s+ago\b", lambda m: back(7)),
+        (rf"\b(?:hari\s+)?(senin|selasa|rabu|kamis|jum'?at|sabtu)\s+{_PAST}\b|\bhari\s+(minggu)\s+{_PAST}\b", lambda m: last(m[1] or m[2])),
+        (r"\blast\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", lambda m: last(m[1])),
+        (rf"\b(?:minggu|bulan)\s+{_PAST}\b|\blast\s+(?:week|month)\b", unclear),
         (r"\b(20\d\d)-(\d{1,2})-(\d{1,2})\b", lambda m: (int(m[1]), int(m[2]), int(m[3]))),
-        (rf"\b(?:tanggal|tgl)?\.?\s*(\d{{1,2}})\s+{_MONTH}\b(?:\s+(20\d\d))?",
+        (rf"\b(?:tanggal|tgl)?\.?\s*(\d{{1,2}})\s+{_MONTH}\b(?:\s+(20\d\d))?(?:\s+{_PAST}\b)?",
          lambda m: (int(m[3] or year), _MONTH_OF[m[2].lower()[:3]], int(m[1]))),
         (r"\b(\d{1,2})[/-](\d{1,2})[/-](20\d\d)\b", lambda m: (int(m[3]), int(m[2]), int(m[1]))),
-        (r"\b(?:tanggal|tgl)\.?\s*(\d{1,2})[/-](\d{1,2})\b", lambda m: (year, int(m[2]), int(m[1])) if int(m[2]) <= 12 else None),
-        (r"\b(?:tanggal|tgl)\.?\s*(\d{1,2})\b", lambda m: (year, month, int(m[1]))),
-        (r"\b(?:kemarin|kemaren|kmrn|kmren)\s+lusa\b", lambda m: back(2)),
-        (r"\b(?:kemarin|kemaren|kmrn|kmren)\b", lambda m: back(1)),
+        (rf"\b(?:tanggal|tgl)\.?\s*(\d{{1,2}})[/-](\d{{1,2}})\b(?:\s+{_PAST}\b)?", lambda m: (year, int(m[2]), int(m[1])) if int(m[2]) <= 12 else None),
+        (rf"\b(?:tanggal|tgl)\.?\s*(\d{{1,2}})\b(?:\s+{_PAST}\b)?", lambda m: (year, month, int(m[1]))),
+        (r"\b(?:kemarin|kemaren|kmrn|kmren)\s+lusa\b|\b(?:the\s+)?day\s+before\s+yesterday\b", lambda m: back(2)),
+        (r"\b(?:kemarin|kemaren|kmrn|kmren|yesterday)\b", lambda m: back(1)),
     ]
     rest = f" {text or ''} "
     for pattern, read in readers:
         def take(m, read=read):
             day = read(m)
             if not day:
-                return m[0]
+                return " " if read is unclear else m[0]
             found.append(day)
             return " "
         rest = re.sub(pattern, take, rest, flags=re.I | re.A)
 
     unique = list(dict.fromkeys(found))
-    result = {"rest": rest, "date": None, "notice": None, "many": len(unique) > 1}
+    result = {"rest": rest, "date": None, "notice": None, "many": len(unique) > 1, "found": ""}
     if len(unique) > 1:
         result["notice"] = T("Ada lebih dari satu tanggal di kalimat ini. Tulis satu tanggal per catatan, ya.", "There is more than one date here. Please write one date per record.")
     elif unique:
@@ -303,10 +322,12 @@ def take_dates(text, period):
         except ValueError:
             day = None
         if day and 0 <= (today - day).days <= MAX_DAYS_BACK:
-            result["date"] = day.isoformat()
+            result["date"] = result["found"] = day.isoformat()
         else:
             result["notice"] = T(f"Tanggalnya belum dipakai. Catatan bisa untuk hari ini sampai {MAX_DAYS_BACK} hari ke belakang.",
                                  f"That date was not used. Records can be for today or up to {MAX_DAYS_BACK} days back.")
+    elif vague:
+        result["notice"] = T(f"{capital(vague[0])} itu tanggal berapa? Pilih tanggalnya, ya.", f"Which date is {vague[0]}? Please choose it.")
     return result
 
 
@@ -986,8 +1007,13 @@ def _product_answer(product, about_price):
 # ======================================================================
 
 _OWN_DEBT = re.compile(r"\b(?:aku|saya|gue|gua|gw|kita|kami)\b[^,;]*\b(?:ngutang|utang|hutang|ngebon|kasbon)\b|\b(?:ngutang|utang|hutang)\s+(?:ke|kepada|sama|di)\b")
-_PAY_WORD = re.compile(r"\b(?:bayar|bayarin|dibayar|membayar|mbayar|lunas|lunasi|lunasin|melunasi|nyicil|cicil|setor)\b")
-_DEBT_WORD = re.compile(rf"\b(?:{'|'.join(sorted(DEBT, key=len, reverse=True))}|(?:utang|hutang)nya|belum\s+bayar|blm\s+bayar|bayar\s*(?:nya)?\s+(?:nanti|besok|besoknya|lusa|belakangan|nyusul|(?:minggu|bulan)\s+depan)(?:\s+(?:aja|saja|ya|yah|deh|kata\s*nya|dulu))*)\b")
+_PAY_WORD = re.compile(r"\b(?:bayar|bayarin|dibayar|membayar|mbayar|lunas|lunasi|lunasin|melunasi|nyicil|cicil|nyaur|setor)\b")
+_LATER = r"(?:nanti|besok|besoknya|lusa|belakangan|nyusul|(?:minggu|bulan)\s+depan)"
+_FILLER = r"(?:\s+(?:aja|saja|ya|yah|deh|kata\s*nya|dulu))*"
+_PAY_LATER = rf"(?:belum|blm)\s+(?:di)?bayar(?:nya)?|(?:di)?bayar\s*(?:nya)?\s+{_LATER}{_FILLER}|(?:nanti|besok|lusa)\s+(?:di)?bayar(?:nya)?(?={_FILLER}\s*$)"
+_UNPAID = re.compile(rf"\b(?:{_PAY_LATER})\b")
+_BUYING = re.compile(r"\b(?:beli|membeli|belanja|kulakan|kulak|restok|restock)\b")
+_DEBT_WORD = re.compile(rf"\b(?:{'|'.join(sorted(DEBT, key=len, reverse=True))}|(?:utang|hutang)nya|{_PAY_LATER})\b")
 _CHUNK = re.compile(r"\s*(?:[;\n]|,(?!\d)|\.(?=\s|$)|\b(?:terus|trus|lalu|kemudian|dan)\b)\s*")
 
 
@@ -1006,7 +1032,7 @@ def _find_person(words, stock_words, debtors):
         for name in debtors:
             size = len(kunci_orang(name).split())
             if words[i:i + size] == kunci_orang(name).split():
-                return name, i, i + size
+                return " ".join(words[i:i + size]), i, i + size
     end = next((i for i, w in enumerate(words) if w in DEBT or _DEBT_WORD.fullmatch(w)), 0)  # "ani ngutang"
     start = end
     while start > 0 and end - start < 3 and ordinary(words[start - 1]):
@@ -1025,11 +1051,17 @@ def _join_pay_later(parts, stock_words, debtors):
             if target is not None:
                 joined[target] += f" {part.strip(' .!?')}"
                 continue
+        if len(joined) == 1 and _UNPAID.search(part) and not _find_person(joined[0].split(), stock_words, debtors):
+            rest = _UNPAID.sub(" ", part).split()  # "kopi laku 2, dibayar besok sama Pak Budi"
+            buyer = _find_person(rest, stock_words, debtors)
+            if buyer and not set(rest[:buyer[1]] + rest[buyer[2]:]) - {"sama", "oleh"}:
+                joined[0] += f" {buyer[0]} {_UNPAID.search(part)[0]}"
+                continue
         joined.append(part)
     return joined
 
 
-def take_debts(text, products, debtors):
+def take_debts(text, products, debtors, notices, uses_debts=True):
     """
     Pisahkan bagian tentang utang. Mengembalikan (sisa kalimat, [{"pay", "who", "text", "raw"}]).
     Utang milik pemilik sendiri ("aku ngutang ke grosir") tidak diambil, karena itu belum dicatat di versi ini.
@@ -1040,17 +1072,26 @@ def take_debts(text, products, debtors):
     for part in _join_pay_later(parts, stock_words, debtors):
         words = re.sub(r"[^\w\s.,/@+-]", " ", part).split()
         found = _find_person(words, stock_words, debtors)
-        is_debt, pays = bool(_DEBT_WORD.search(part)), bool(_PAY_WORD.search(part)) and not re.search(r"\b(?:belum|blm)\s+bayar|bayar\s*(?:nya)?\s+(?:nanti|besok|lusa|belakangan|nyusul|(?:minggu|bulan)\s+depan)", part)
+        is_debt, pay_word = bool(_DEBT_WORD.search(part)), _PAY_WORD.search(_UNPAID.sub(" ", part))
+        pays, about_item = bool(pay_word), any(w in stock_words or w in EXPENSE_NOUN - {"nyicil", "nyaur", "cicil"} for w in words)
+        if _UNPAID.search(part) and not (set(words) & DEBT):
+            if not found and _BUYING.search(part):  # pemilik yang beli, jadi ini utangnya sendiri ke penjual
+                notices.append(T("Utangmu ke penjual belum bisa dicatat di versi ini, jadi belanja ini dihitung sudah dibayar.", "What you owe a seller cannot be recorded yet, so this purchase counts as paid."))
+                part, is_debt = _UNPAID.sub(" ", part), False
+            elif set(words) & EXPENSE_NOUN:  # "listrik belum dibayar": belum ada uang yang keluar
+                is_debt = False
         own = re.search(r"\b(?:utang|hutang)\s+(?:ke|kepada|di)\s+(.+)", part) if pays else None
         if own:  # "bayar utang ke grosir 100rb": uang keluar milik pemilik
             blocks.append({"own": True, "text": [part], "raw": part.strip(), "who": " ".join(w for w in own[1].split() if w.isalpha() and w not in MULTIPLIER)})
             open_block = None
             continue
-        known = found and any(kunci_orang(found[0]) == kunci_orang(d) for d in debtors)
-        if (is_debt and not _OWN_DEBT.search(part)) or (known and pays and not any(w in stock_words or w in EXPENSE_NOUN for w in words)):
+        known = found and any(orang_sama(found[0], d) for d in debtors)
+        if (is_debt and not _OWN_DEBT.search(part)) or (found and pays and not about_item and (known or (uses_debts and found[1] < words.index(pay_word[0])))):
             who = " ".join(w.capitalize() for w in found[0].split()) if found else ""
             if known:
-                who = next(d for d in debtors if kunci_orang(d) == kunci_orang(found[0]))
+                same = [d for d in debtors if orang_sama(d, found[0])]
+                fuller = SAPAAN & set(who.lower().split()) and not SAPAAN & set(same[0].lower().split())  # dulu "ani", sekarang ditulis "Bu Ani"
+                who = same[0] if len(same) == 1 and not fuller else who  # ada Bu Joko dan Pak Joko: ditanyakan nanti, bukan dipilihkan
             left = words[:found[1]] + words[found[2]:] if found else words
             left = _DEBT_WORD.sub(" ", " ".join(left))
             open_block = {"pay": pays, "who": who, "text": [_PAY_WORD.sub(" ", left) if pays else left], "raw": part.strip()}
@@ -1090,15 +1131,16 @@ def _debt_lines(block, products, notices):
 
 def parse_note(text, products, period, debtors=()):
     """Baca satu kalimat atau rekap panjang. Bagian utang dibaca terpisah, lalu digabung dengan catatan lainnya."""
-    dates = take_dates(text, period)
-    rest, blocks = ("", []) if dates["many"] else take_debts(dates["rest"], products, debtors)
+    dates, own_debt = take_dates(text, period), []
+    rest, blocks = ("", []) if dates["many"] else take_debts(dates["rest"], products, debtors, own_debt, period.get("debts", True))
     if not blocks:
-        return _parse_plain(text, products, period)
+        plain = _parse_plain(f"{rest} {dates['found']}" if own_debt else text, products, period)
+        return {**plain, "notices": [*plain["notices"], *own_debt]}
     empty = {"kind": "empty", "lines": [], "stated_total": None, "budget": None, "notices": [], "steps": []}
     base = _parse_plain(rest, products, period) if rest.strip() else empty
     if base["kind"] != "note":
         base = {**base, "lines": [], "stated_total": None, "budget": None, "notices": [n for n in base["notices"] if "\"" in n]}
-    notices = [*([dates["notice"]] if dates["notice"] else []), *base["notices"]]
+    notices = [*([dates["notice"]] if dates["notice"] else []), *base["notices"], *own_debt]
     lines = list(base["lines"])
     for block in blocks:
         lines += _debt_lines(block, products, notices)
@@ -1936,7 +1978,9 @@ def _local_answer(text, context):
 def read_note(text, context):
     """Kalimat bebas menjadi baris catatan, permintaan saran belanja, atau pesan balik."""
     local = _local_answer(text, context) or parse_note(text, context["products"], context["period"], context.get("debtors") or ())
-    live, reason = _try_live(context, take_dates(text, context["period"])["rest"])
+    # Tanggal diambil kode, jadi angkanya tidak dikira jumlah barang. Pertanyaan dikirim utuh, karena model harus tahu waktunya.
+    asks = local["kind"] == "answer" or "?" in text
+    live, reason = _try_live(context, text if asks else take_dates(text, context["period"])["rest"])
     if not live:
         return {**local, "live": False, "steps": [_local_step(reason), *local["steps"]], "reply": None}
     toolbox = live["toolbox"]

@@ -150,6 +150,7 @@ Selesai kalau:
 - AI mengubahnya menjadi: kopi terjual 5, telur rusak 2.
 - Untuk "mi tinggal dikit", AI bertanya "Mi tinggal berapa?" dan tidak menebak.
 - Barang yang tidak dikenal ditanyakan, bukan langsung dibuat.
+- "2 hari lalu", "Sabtu kemarin", dan "tgl 27" menjadi tanggal catatannya. "Minggu lalu" tidak ditebak, pengguna diminta memilih tanggalnya.
 
 ### F2. Catat dari foto nota
 
@@ -367,7 +368,8 @@ Tidak ada di klinik dan kantor, karena nama pasien tidak boleh dicatat.
 
 - "Bu Ani ngutang kopi 2" mengurangi stok, tetapi belum dihitung uang masuk.
 - "Bu Ani bayar 5rb" dihitung uang masuk dan mengurangi utangnya. Yang dibayar tidak bisa lebih dari utangnya.
-- Nama yang belum disebut ditanyakan, tidak ditebak. "Bu Ani" dan "Ani" dianggap orang yang sama.
+- Nama yang belum disebut ditanyakan, tidak ditebak. "Bu Ani" dan "Ani" dianggap orang yang sama, tetapi "Bu Joko" dan "Pak Joko" dua orang. Kalau hanya ditulis "Joko" padahal dua-duanya ada, Sauh bertanya.
+- "belum dibayar", "nanti dibayar", dan "dibayar besok" juga dibaca sebagai utang.
 - Sisa utang selalu dijumlahkan ulang dari catatan yang sudah disetujui.
 - Pesan tagihan hanya draf. Pengguna yang mengirim sendiri.
 - Utang milik pengguna sendiri belum bisa dicatat. Yang bisa hanya pembayarannya, misalnya "bayar utang ke grosir 100rb".

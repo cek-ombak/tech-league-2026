@@ -38,7 +38,7 @@ def susun(isi, hari_ini, bulan_selesai=False):
                 r["total"] += b["total"]
     return {
         "masuk": masuk, "keluar": keluar, "selisih": masuk - keluar, "tercatat": len(tercatat),
-        "utang": sum(o["sisa"] for o in saldo(isi or {"catatanTersimpan": []}).values() if o["sisa"] > 0),
+        "utang": sum(o["sisa"] for o in saldo(isi or {"catatanTersimpan": []}) if o["sisa"] > 0),
         "bulanPertama": pertama.isoformat()[:7],
         "tutup": sum(tanda.get(h.isoformat()) == "tutup" for h in rentang_hari if h not in tercatat),
         "kosong": rentang(h for h in rentang_hari if h not in tercatat and h.isoformat() not in tanda),

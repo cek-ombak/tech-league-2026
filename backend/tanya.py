@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from backend.ai_parser import T
 from backend.hitung import sisa_hari
 from backend.math_engine import number_text, rupiah
-from backend.utang import SAPAAN, kunci_orang, saldo
+from backend.utang import SAPAAN, cari_orang, saldo
 
 SOAL = ("laku", "kurang_laku", "uang", "utang", "habis", "harga")
 RENTANG = ("hari_ini", "kemarin", "minggu_ini", "minggu_lalu", "bulan_ini", "bulan_lalu", "semua")
@@ -99,16 +99,15 @@ def _isi(teks, rincian=(), bukti=(), halaman=None):
 
 
 def _utang(isi, orang):
-    berutang = sorted((o for o in saldo(isi).values() if o["sisa"] > 0), key=lambda o: -o["sisa"])
+    berutang = sorted((o for o in saldo(isi) if o["sisa"] > 0), key=lambda o: -o["sisa"])
     if orang:
-        berutang = [o for o in berutang if kunci_orang(o["nama"]) == kunci_orang(orang)]
+        berutang = cari_orang(berutang, orang)
         if not berutang:
             nama = " ".join(k.capitalize() for k in orang.split())
             return _isi(T(f"{nama} tidak punya utang di catatanmu.", f"{nama} has no debt in your records."), halaman="utang")
     if not berutang:
         return _isi(T("Tidak ada utang yang tercatat.", "No debts are recorded."), halaman="utang")
-    kunci = {kunci_orang(o["nama"]) for o in berutang}
-    bukti = [c for c in isi["catatanTersimpan"] if any(b.get("pihak") and kunci_orang(b["pihak"]) in kunci for b in c.get("baris") or [])]
+    bukti = [c for c in isi["catatanTersimpan"] if any(b.get("pihak") and cari_orang(berutang, b["pihak"]) for b in c.get("baris") or [])]
     if len(berutang) == 1:
         teks = T(f"{berutang[0]['nama']} masih ngutang {rupiah(berutang[0]['sisa'])}.", f"{berutang[0]['nama']} still owes {rupiah(berutang[0]['sisa'])}.")
         return _isi(teks, bukti=bukti, halaman="utang")

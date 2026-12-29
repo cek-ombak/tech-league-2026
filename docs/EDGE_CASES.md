@@ -224,6 +224,22 @@ Lakukan setiap kali sebelum menggabungkan kode penting:
 | 35 | 29 Des | - | Tulis "uang masuk 1 miliar" | Terbaca sebagai barang bernama Miliar | [ISI] | Diperbaiki, belum dicoba online |
 | 36 | 29 Des | - | Tulis barang yang sama dua kali sampai melebihi stok | Pesannya "Stok kopi sachet cuma -3 sachet" | [ISI] | Diperbaiki, belum dicoba online |
 | 37 | 29 Des | - | Buka halaman Catat di HP selebar 320 piksel | Tulisan Langganan keluar sedikit dari tombolnya | [ISI] | Diperbaiki, belum dicoba online |
+| 38 | 29 Des | - | Tulis "2 hari lalu kopi laku 3" atau "Sabtu kemarin kopi laku 3", juga dengan Gemini | Tercatat di tanggal yang salah tanpa ditanya | [ISI] | Diperbaiki, belum dicoba online |
+| 39 | 29 Des | - | Pakai bahasa Inggris, tulis "sold 3 coffee yesterday" | Tercatat untuk hari ini | [ISI] | Diperbaiki, belum dicoba online |
+| 40 | 29 Des | - | Bu Joko dan Pak Joko sama-sama ngutang | Utangnya digabung jadi satu orang | [ISI] | Diperbaiki, belum dicoba online |
+| 41 | 29 Des | - | Tulis "kopi laku 2 tapi belum dibayar" atau "dibayar besok sama Pak Budi", tanpa AI | Tercatat sebagai uang masuk, bukan utang | [ISI] | Diperbaiki, belum dicoba online |
+| 42 | 29 Des | - | Tulis "Bu Ani nyicil 2000" atau "Bu Ani bayar 5000" sebelum ada utangnya, tanpa AI | Tercatat sebagai uang keluar | [ISI] | Diperbaiki, belum dicoba online |
+| 43 | 29 Des | - | Tulis "mi tinggal setengah" | Dianggap sisa 0,5 bungkus, jadi laku 11,5 | [ISI] | Diperbaiki, belum dicoba online |
+| 44 | 29 Des | - | Tulis "terima uang 50rb", tanpa AI | Dikira uang belanja, bukan uang masuk | [ISI] | Diperbaiki, belum dicoba online |
+| 45 | 29 Des | - | Dengan Gemini, tanya "kemarin yang paling laku apa?" | Kata "kemarin" tidak ikut terkirim, jadi jawabannya bisa untuk waktu yang lain | [ISI] | Diperbaiki, belum dicoba online |
+| 46 | 29 Des | - | Cek janji di Langganan, isi uang yang dibayar beda dari harga biasa | Laporan memakai harga biasa, bukan uang yang dibayar | [ISI] | Diperbaiki, belum dicoba online |
+| 47 | 29 Des | - | Jual barang baru, lalu beli barang yang sama | Belanjanya tercatat, tetapi barangnya tidak masuk stok | [ISI] | Diperbaiki, belum dicoba online |
+| 48 | 29 Des | - | Simpan lebih dari 400 catatan padahal ada utang yang sudah dicicil | Utang lama hilang dan semua catatan baru ditolak | [ISI] | Diperbaiki, belum dicoba online |
+| 49 | 29 Des | - | Di halaman Periksa, ganti barang lewat Ubah waktu ada pertanyaan | Pertanyaannya masih menyebut barang yang lama | [ISI] | Diperbaiki, belum dicoba online |
+| 50 | 29 Des | - | Punya catatan sendiri, lalu lihat "Yang perlu kamu urus hari ini" | Hari kosong dari data contoh tetap muncul dan tidak bisa diselesaikan | [ISI] | Diperbaiki, belum dicoba online |
+| 51 | 29 Des | - | Pakai angka koma, misalnya tawaran 120,5 kg atau barang datang 2,5 kg | Ditulis 120.5, dan barang kiloan yang pecahan tidak bisa masuk stok | [ISI] | Diperbaiki, belum dicoba online |
+| 52 | 29 Des | - | Jual barang yang baru ditambahkan | Tetap tertulis "belum laku" | [ISI] | Diperbaiki, belum dicoba online |
+| 53 | 29 Des | - | Beli kopi 10, laku 16, lalu perbaiki belanjanya jadi 2 | Server error | [ISI] | Diperbaiki, belum dicoba online |
 
 **Urutan memperbaiki:**
 

@@ -95,6 +95,18 @@ def _angka(n, bawah=0, atas=1e10):
     return isinstance(n, (int, float)) and not isinstance(n, bool) and bawah <= n <= atas
 
 
+def _catatan_utuh(c):
+    """Catatan yang punya baris harus lengkap, karena laporan, utang, dan pertanyaan dihitung darinya."""
+    baris = c.get("baris")
+    if baris is None:
+        return True
+    return (isinstance(baris, list) and all(isinstance(c.get(k), str) for k in ("id", "tanggal", "hari", "ringkas", "asal", "teks")) and HARI.fullmatch(c["hari"]) is not None
+            and all(_angka(c.get(k)) for k in ("masuk", "keluar"))
+            and all(isinstance(b, dict) and isinstance(b.get("nama"), str) and isinstance(b.get("jenis"), str) and _angka(b.get("total"))
+                    and (b.get("jumlah") is None or _angka(b["jumlah"])) and (b.get("hargaSatuan") is None or _angka(b["hargaSatuan"])) and isinstance(b.get("pihak") or "", str)
+                    and "barang" in b and "satuan" in b for b in baris))
+
+
 def _periksa_bentuk(isi):
     """Tolak data yang bentuknya rusak, supaya halaman lain tidak ikut rusak."""
     salah = GateError(400, T("Data dari layar tidak lengkap. Muat ulang halamannya.", "The data sent was not complete. Please reload the page."))
@@ -103,6 +115,8 @@ def _periksa_bentuk(isi):
     for nama in ("catatanTersimpan", "barangBaru", "perubahanStok", "riwayat", "barang", "kenal"):
         if not isinstance(isi.get(nama), list) or not all(isinstance(x, dict) for x in isi[nama]):
             raise salah
+    if not all(map(_catatan_utuh, isi["catatanTersimpan"])) or not isinstance(isi.get("rencana") or {}, dict) or not isinstance(isi.get("hariKosong") or {}, dict):
+        raise salah
     if len(isi["barang"]) > 60 or len(isi["kenal"]) > 300 or len(isi["barangBaru"]) > BATAS_BARANG or len(isi["perubahanStok"]) > 5000:
         raise salah
     jadwal = isi.get("jadwal") or []
@@ -149,9 +163,20 @@ def _periksa_rencana(isi, lama):
         raise GateError(400, T(f"Total {rupiah(total)} lewat dari uangmu {rupiah(isi['uang'])}.", f"The total {rupiah(total)} is over your {rupiah(isi['uang'])}."))
 
 
+def _pihak(catatan):
+    """Nama yang berutang atau membayar utang di satu catatan."""
+    return [b["pihak"] for b in (catatan or {}).get("baris") or [] if b.get("pihak")]
+
+
+def _utang_minus(isi, nama):
+    """Orang di `nama` yang utangnya jadi minus, atau None."""
+    return next((o["nama"] for o in utang.saldo(isi) if o["sisa"] < 0 and any(utang.orang_sama(o["nama"], n) for n in nama)), None)
+
+
 def _tulis_keadaan(conn, pengunjung, usaha, isi, revisi):
     isi["riwayat"] = isi["riwayat"][:BATAS_RIWAYAT]
-    isi["catatanTersimpan"] = isi["catatanTersimpan"][:BATAS_CATATAN]
+    semua = isi["catatanTersimpan"]  # catatan utang yang lama tetap disimpan, supaya sisa utangnya tidak berubah
+    isi["catatanTersimpan"] = [*semua[:BATAS_CATATAN], *(c for c in semua[BATAS_CATATAN:] if _pihak(c))]
     conn.execute("INSERT INTO keadaan (pengunjung, usaha, isi, revisi, diubah) VALUES (?, ?, ?, ?, ?) ON CONFLICT (pengunjung, usaha) "
                  "DO UPDATE SET isi = excluded.isi, revisi = excluded.revisi, diubah = excluded.diubah", (pengunjung, usaha, dump(isi), revisi, sekarang()))
 
@@ -166,6 +191,10 @@ def simpan_keadaan(pengunjung, usaha, isi, revisi):
             (catatan, stok), (catatan_lama, stok_lama) = _jejak_ai(isi), _jejak_ai(lama)
             if catatan - catatan_lama or stok - stok_lama:
                 raise GateError(403, T("Catatan dari AI harus disetujui dulu lewat halaman Periksa.", "AI records must be approved on the Check page first."), "izin")
+            ada = {c.get("id") for c in isi["catatanTersimpan"]}
+            lebih = _utang_minus(isi, [n for c in lama["catatanTersimpan"] if c.get("id") not in ada for n in _pihak(c)])
+            if lebih:
+                raise GateError(400, T(f"Utang {lebih} sudah dibayar. Batalkan dulu pembayarannya.", f"{lebih}'s debt was already paid. Undo the payment first."))
         _, minus = hitung_stok(isi["barang"], isi["perubahanStok"])
         if minus:
             raise GateError(400, T(f"Stok {isi['barang'][minus['barang']]['nama'].lower()} jadi minus.", f"{isi['barang'][minus['barang']]['nama']} would go below zero."))
@@ -264,7 +293,7 @@ def catatan_kembar(draf, cek, isi):
         return None
     isi_draf = sorted((r["line"]["name"].lower(), r["line"]["type"], r["base_qty"] or 0, r["total"] or 0, r["line"].get("debtor") or "") for r in cek["rows"])
     for c in isi["catatanTersimpan"]:
-        if c.get("asal") != draf["asal"] or c.get("id") == draf.get("menggantikan"):
+        if not c.get("baris") or c.get("asal") != draf["asal"] or c.get("id") == draf.get("menggantikan"):
             continue
         jarak = abs((date.fromisoformat(c["hari"]) - date.fromisoformat(draf["hari"])).days)
         if jarak > (HARI_NOTA_SAMA if draf["asal"] == "foto" else 0):
@@ -278,7 +307,7 @@ def harga_terakhir(baris, draf, isi):
     """Harga beli satuan di catatan sebelumnya (F31). None kalau barangnya belum pernah dibeli."""
     if baris["line"]["type"] != "purchase" or not baris["product"]:
         return None
-    lama = [(c["hari"], c["tanggal"], b["hargaSatuan"]) for c in isi["catatanTersimpan"] if c.get("id") != draf.get("menggantikan") and c["hari"] <= draf["hari"]
+    lama = [(c["hari"], c["tanggal"], b["hargaSatuan"]) for c in isi["catatanTersimpan"] if c.get("baris") and c.get("id") != draf.get("menggantikan") and c["hari"] <= draf["hari"]
             for b in c.get("baris") or [] if b["jenis"] == "purchase" and b["barang"] == baris["product"]["id"] and b.get("hargaSatuan")]
     if not lama:
         return None
@@ -388,16 +417,16 @@ def setujui(pengunjung, usaha, nomor, ubahan):
         catatan = {
             "id": kunci, "asal": draf["asal"], "teks": draf["teks"], "tanggal": waktu, "hari": draf["hari"], "ringkas": ringkas(cek),
             "masuk": cek["money_in"], "keluar": cek["money_out"], "draf": nomor, "baris": [{
-                "barang": r["product"]["id"] if r["product"] and not r["product"].get("is_new") else r.get("id_baru"), "nama": r["line"]["name"], "jenis": r["line"]["type"],
+                "barang": r.get("id_baru") or (r["product"]["id"] if r["product"] and not r["product"].get("is_new") else None), "nama": r["line"]["name"], "jenis": r["line"]["type"],
                 "jumlah": r["base_qty"], "satuan": (r["product"] or {}).get("unit_label") or r["line"]["unit"], "hargaSatuan": r["unit_price"], "total": r["total"] or 0,
                 **({"pihak": r["line"]["debtor"]} if r["line"].get("debtor") else {}),
-                "asli": {**r["line"], "pre_trace": [], "product_id": r["line"]["product_id"] or r.get("id_baru"), "is_new": r["line"]["is_new"] and not r.get("id_baru")},
+                "asli": {**r["line"], "pre_trace": [], "product_id": r.get("id_baru") or r["line"]["product_id"], "is_new": r["line"]["is_new"] and not r.get("id_baru")},
             } for r in cek["rows"]],
         }
         isi["catatanTersimpan"] = [catatan if c["id"] == kunci else c for c in isi["catatanTersimpan"]] if lama else [catatan, *isi["catatanTersimpan"]]
-        lebih = next((o for o in utang.saldo(isi).values() if o["sisa"] < 0), None)
+        lebih = _utang_minus(isi, [*_pihak(catatan), *_pihak(lama)])
         if lebih:
-            raise GateError(400, T(f"Utang {lebih['nama']} jadi minus. Cek lagi jumlah yang sudah dibayar.", f"{lebih['nama']}'s debt would go below zero. Check what was already paid."))
+            raise GateError(400, T(f"Utang {lebih} jadi minus. Cek lagi jumlah yang sudah dibayar.", f"{lebih}'s debt would go below zero. Check what was already paid."))
         if perubahan and (isi.get("rencana") or {}).get("status") == "tolak":
             isi["rencana"] = None  # saran lama tidak berlaku lagi
         isi["drafCatatan"] = None if draf["teks"] == isi.get("drafCatatan") else isi.get("drafCatatan")
@@ -412,14 +441,15 @@ def _tambah_barang_baru(isi, cek):
     """Barang yang baru pertama kali dibeli masuk daftar stok. Kalau baru laku atau rusak, stok awalnya tidak diketahui, jadi tidak dikarang."""
     for r in cek["rows"]:
         produk = r["product"]
-        if not produk or not produk.get("is_new") or r["line"]["type"] not in math_engine.ADDS_STOCK or not isi["barang"]:
+        belum_distok = produk and (produk.get("is_new") or str(produk["id"]).startswith("k:"))  # "k:" berarti baru pernah laku
+        if not belum_distok or r["line"]["type"] not in math_engine.ADDS_STOCK or not isi["barang"]:
             continue
         ada = next((b for b in isi["barang"] if b["nama"].lower() == produk["name"].lower()), None)
         if not ada:
             if len(isi["barangBaru"]) >= BATAS_BARANG:
                 continue
             ada = {"id": "b" + secrets.token_hex(5), "nama": produk["name"], "satuan": produk["base_unit"], "stokAwal": 0, "stok": 0,
-                   "lakuPerHari": 0, "harga": r["unit_price"] or 0, "jual": None, "sendiri": True}
+                   "lakuPerHari": 0, "harga": r["unit_price"] or 0, "jual": produk.get("sell_price"), "sendiri": True}
             isi["barangBaru"].append(ada)
             isi["barang"].append(dict(ada))
         r["id_baru"] = ada["id"]

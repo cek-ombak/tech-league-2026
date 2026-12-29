@@ -5,6 +5,7 @@ import json
 
 import pytest
 
+from backend import approval_gate, utang
 from tests.conftest import HARI_INI, Warung
 from tests.test_ai import gemini, panggil  # noqa: F401
 
@@ -156,3 +157,74 @@ def test_beberapa_barang_tanpa_nama_tidak_ditebak_siapa_yang_utang(warung):
 def test_bayar_tagihan_besok_bukan_utang(warung):
     b = warung.baca("bayar listrik besok 50rb")["baris"][0]
     assert b["type"] == "expense" and b["price"] == 50000 and not b["debtor"]
+
+
+def sisa(w):
+    return {o["nama"]: o["sisa"] for o in utang.saldo(w.isi)}
+
+
+def test_bu_joko_dan_pak_joko_dua_orang(warung):
+    """Sebelumnya utang keduanya digabung, jadi yang satu bisa melunasi utang yang lain."""
+    ngutang(warung, "Bu Joko ngutang kopi 2")
+    ngutang(warung, "Pak Joko ngutang telur 2")
+    assert sisa(warung) == {"Bu Joko": 4000, "Pak Joko": 5000}
+    d = warung.baca("Pak Joko bayar 5000")
+    assert d["baris"][0]["debtor"] == "Pak Joko" and warung.setujui(d["draf"]).status_code == 200
+    assert sisa(warung) == {"Bu Joko": 4000, "Pak Joko": 0}
+
+
+def test_nama_yang_cocok_dengan_dua_orang_ditanyakan(warung):
+    ngutang(warung, "Bu Joko ngutang kopi 2")
+    ngutang(warung, "Pak Joko ngutang telur 2")
+    d = warung.baca("joko bayar utang 2000")
+    assert d["baris"][0]["kurang"] == ["debtor"]
+    assert warung.setujui(d["draf"], baris=[{"id": "L1", "debtor": "Bu Joko"}]).status_code == 200
+    assert sisa(warung) == {"Bu Joko": 2000, "Pak Joko": 5000}
+
+
+def test_ani_dan_bu_ani_tetap_satu_orang(warung):
+    ngutang(warung, "ani ngutang kopi 2")
+    ngutang(warung, "Bu Ani ngutang mi 1")
+    assert sisa(warung) == {"Bu Ani": 7500}
+
+
+@pytest.mark.parametrize("teks, siapa", [
+    ("kopi laku 2 tapi belum dibayar", ""), ("kopi laku 2, dibayar besok sama Pak Budi", "Pak Budi"), ("Pak Budi ambil kopi 2 nanti dibayar", "Pak Budi")])
+def test_laku_yang_belum_dibayar_itu_utang(warung, teks, siapa):
+    """Sebelumnya tercatat sebagai uang masuk."""
+    d = warung.baca(teks)
+    assert d["masuk"] == 0 and d["utang"] == 4000 and d["baris"][0]["debtor"] == siapa
+
+
+@pytest.mark.parametrize("teks", ["Bu Ani nyicil 2000", "Bu Ani bayar 2000", "Bu Ani nyaur 2000"])
+def test_orang_yang_membayar_bukan_biaya(warung, teks):
+    """Belum ada utangnya pun tidak boleh diam-diam menjadi uang keluar."""
+    d = warung.baca(teks)
+    assert d["keluar"] == 0 and d["baris"][0]["type"] == "repay" and d["baris"][0]["kurang"] == ["debt_over"]
+    ngutang(warung)
+    assert not warung.baca(teks)["baris"][0]["kurang"]
+
+
+def test_belanja_yang_belum_dibayar_diberi_tahu(warung):
+    d = warung.baca("beli kopi 10 15rb bayarnya besok")
+    assert d["baris"][0]["type"] == "purchase" and d["baris"][0]["debtor"] is None and any("belum bisa dicatat" in p for p in d["pesan"])
+    assert "jawab" in warung.baca("listrik belum dibayar 50rb")
+
+
+def test_utang_yang_sudah_dibayar_tidak_bisa_dihapus(warung):
+    catatan = ngutang(warung)
+    warung.setujui(warung.baca("bu ani bayar utang 5000")["draf"])
+    isi = copy.deepcopy(warung.isi)
+    isi["catatanTersimpan"] = [c for c in isi["catatanTersimpan"] if c["id"] != catatan["id"]]
+    isi["perubahanStok"] = [p for p in isi["perubahanStok"] if p["catatan"] != catatan["id"]]
+    assert warung.simpan(isi).status_code == 400
+
+
+def test_catatan_utang_lama_tidak_ikut_dibuang(warung, monkeypatch):
+    """Sebelumnya, setelah 400 catatan, utang lama hilang dan semua catatan baru ditolak."""
+    monkeypatch.setattr(approval_gate, "BATAS_CATATAN", 3)
+    ngutang(warung, "bu ani ngutang telur 2")
+    warung.setujui(warung.baca("bu ani bayar utang 2000")["draf"])
+    for n in range(1, 7):
+        assert warung.setujui(warung.baca(f"bayar listrik {n}000")["draf"]).status_code == 200
+    assert sisa(warung) == {"Bu Ani": 3000} and len(warung.isi["catatanTersimpan"]) == 5

@@ -164,7 +164,7 @@ function halamanLangganan(state) {
       const teks = buat("div", "susun-rapat");
       teks.append(
         buat("div", "nama", j.nama),
-        buat("div", "kecil", `${p.nama} ${j.jumlah} ${p.satuan} · ${tglPendek(j.tanggal)}`),
+        buat("div", "kecil", `${p.nama} ${angka(j.jumlah)} ${p.satuan} · ${tglPendek(j.tanggal)}`),
         buat("div", "kecil", L(`Janjinya ${rupiah(j.janji)}`, `Agreed: ${rupiah(j.janji)}`))
       );
       li.append(teks, tombol(PAKAI_TAWARAN ? L("Uangnya sudah diterima", "I have been paid") : L("Barangnya sudah datang", "It has arrived"), "utama", () => bukaCek(j)));
@@ -196,13 +196,13 @@ function halamanLangganan(state) {
       if (nilai === null) {
         el.append(buat("p", "kecil", L(`Belum ada harga ${produk().nama.toLowerCase()} di sini.`, `No price for ${produk().nama.toLowerCase()} here yet.`)));
       } else {
-        const angka = buat("div", "baris bungkus");
-        angka.append(buat("span", "kecil", PAKAI_TAWARAN ? L("Uang yang diterima", "You receive") : L("Total dengan ongkos", "Total with travel")), buat("span", "angka" + (nilai < 0 ? " minus" : ""), rupiah(nilai)));
+        const barisNilai = buat("div", "baris bungkus");
+        barisNilai.append(buat("span", "kecil", PAKAI_TAWARAN ? L("Uang yang diterima", "You receive") : L("Total dengan ongkos", "Total with travel")), buat("span", "angka" + (nilai < 0 ? " minus" : ""), rupiah(nilai)));
         const harga = t.harga[data.produk];
         const rinci = [`${rupiah(harga)} / ${produk().satuan}`];
-        if (PAKAI_TAWARAN && t.potongan) rinci.push(L(`potongan ${t.potongan}%`, `${t.potongan}% deduction`));
+        if (PAKAI_TAWARAN && t.potongan) rinci.push(L(`potongan ${angka(t.potongan)}%`, `${angka(t.potongan)}% deduction`));
         rinci.push(t.ongkos ? L(`ongkos ${rupiah(t.ongkos)}`, `travel ${rupiah(t.ongkos)}`) : L("tanpa ongkos", "no travel cost"));
-        el.append(angka, buat("p", "kecil", rinci.join(" · ")));
+        el.append(barisNilai, buat("p", "kecil", rinci.join(" · ")));
         const tgl = t.tanggalHarga[data.produk];
         const lama = umurHari(tgl) > HARI_HARGA_LAMA;
         el.append(buat("p", "samar", L(`Harga dari catatanmu, ${tglPendek(tgl)}`, `Price from your records, ${tglPendek(tgl)}`) + (lama ? L(". Sudah lama, cek lagi dulu.", ". This is old, please check again.") : "")));
@@ -289,10 +289,10 @@ function halamanLangganan(state) {
     const rincian = buat("ul", "daftar");
     const baris = (a, b) => { const li = buat("li", "baris"); li.append(buat("span", "kecil", a), buat("b", "tabular", b)); return li; };
     rincian.append(
-      baris(L("Barang", "Item"), `${p.nama} ${data.jumlah} ${p.satuan}`),
+      baris(L("Barang", "Item"), `${p.nama} ${angka(data.jumlah)} ${p.satuan}`),
       baris(L("Harga", "Price"), `${rupiah(harga)} / ${p.satuan}`)
     );
-    if (PAKAI_TAWARAN) rincian.append(baris(L("Potongan", "Deduction"), t.potongan + "%"), baris(L("Ongkos", "Transport"), rupiah(t.ongkos)));
+    if (PAKAI_TAWARAN) rincian.append(baris(L("Potongan", "Deduction"), angka(t.potongan) + "%"), baris(L("Ongkos", "Transport"), rupiah(t.ongkos)));
     rincian.append(baris(PAKAI_TAWARAN ? L("Uang yang dijanjikan", "Promised payment") : L("Harga barang yang disepakati", "Agreed price of goods"), rupiah(janji)));
 
     const ingat = pesanIngatan(t);
@@ -307,7 +307,7 @@ function halamanLangganan(state) {
       if (sudah) return;
       sudah = true;
       data.janji.unshift({ id: idBaru(), tempat: t.id, nama: t.nama, produk: data.produk, jumlah: data.jumlah, harga, janji, tanggal: hariLokal() });
-      catatJejak(state, "simpan_kesepakatan", L(`${t.nama}: ${p.nama} ${data.jumlah} ${p.satuan}, ${rupiah(janji)}.`, `${t.nama}: ${data.jumlah} ${p.satuan} of ${p.nama}, ${rupiah(janji)}.`), true);
+      catatJejak(state, "simpan_kesepakatan", L(`${t.nama}: ${p.nama} ${angka(data.jumlah)} ${p.satuan}, ${rupiah(janji)}.`, `${t.nama}: ${angka(data.jumlah)} ${p.satuan} of ${p.nama}, ${rupiah(janji)}.`), true);
       d.close();
       gambar();
       ambil("blok-janji").scrollIntoView({ block: "center" });
@@ -326,7 +326,7 @@ function halamanLangganan(state) {
       if (kolom.map((k) => k.baca()).some((h) => !h.benar)) { pesan.textContent = PESAN_ANGKA; pesan.hidden = false; return; }
       hasilCek(j, p, PAKAI_TAWARAN ? null : datang.baca().nilai, uang.baca().nilai);
     }));
-    bukaLembar(L(`Sesuai janji ${j.nama}?`, `Did ${j.nama} keep it?`), buat("p", "kecil", L(`Janjinya ${p.nama} ${j.jumlah} ${p.satuan}, ${rupiah(j.janji)}, tanggal ${tglPendek(j.tanggal)}.`, `Agreed: ${j.jumlah} ${p.satuan} of ${p.nama}, ${rupiah(j.janji)}, on ${tglPendek(j.tanggal)}.`)), ...kolom.map((k) => k.el), pesan, baris);
+    bukaLembar(L(`Sesuai janji ${j.nama}?`, `Did ${j.nama} keep it?`), buat("p", "kecil", L(`Janjinya ${p.nama} ${angka(j.jumlah)} ${p.satuan}, ${rupiah(j.janji)}, tanggal ${tglPendek(j.tanggal)}.`, `Agreed: ${angka(j.jumlah)} ${p.satuan} of ${p.nama}, ${rupiah(j.janji)}, on ${tglPendek(j.tanggal)}.`)), ...kolom.map((k) => k.el), pesan, baris);
   }
 
   function hasilCek(j, p, datang, uang) {
@@ -335,7 +335,7 @@ function halamanLangganan(state) {
     const tidakSesuai = rugi > 0 || kurangBarang;
     const banding = buat("ul", "kotak-hasil banding");
     const kotak = (judul, isi, ket) => { const li = buat("li"); li.append(buat("span", "", judul), buat("b", "", isi), buat("span", "", ket)); return li; };
-    const ketJumlah = (n) => (n === null ? "" : `${n} ${p.satuan}`);
+    const ketJumlah = (n) => (n === null ? "" : `${angka(n)} ${p.satuan}`);
     banding.append(
       kotak(L("Janji", "Promise"), rupiah(j.janji), PAKAI_TAWARAN ? "" : ketJumlah(j.jumlah)),
       kotak(L("Kenyataan", "Reality"), rupiah(uang), ketJumlah(datang)),
@@ -350,10 +350,10 @@ function halamanLangganan(state) {
     const isi = [banding];
     if (tidakSesuai) {
       const bagian = [];
-      if (PAKAI_TAWARAN) bagian.push(L(`Halo, untuk ${p.nama} ${j.jumlah} ${p.satuan} tanggal ${tglPendek(j.tanggal)}, kesepakatannya ${rupiah(j.janji)}, tapi yang saya terima ${rupiah(uang)}.`, `Hello, for the ${j.jumlah} ${p.satuan} of ${p.nama} on ${tglPendek(j.tanggal)} we agreed on ${rupiah(j.janji)}, but I received ${rupiah(uang)}.`));
+      if (PAKAI_TAWARAN) bagian.push(L(`Halo, untuk ${p.nama} ${angka(j.jumlah)} ${p.satuan} tanggal ${tglPendek(j.tanggal)}, kesepakatannya ${rupiah(j.janji)}, tapi yang saya terima ${rupiah(uang)}.`, `Hello, for the ${angka(j.jumlah)} ${p.satuan} of ${p.nama} on ${tglPendek(j.tanggal)} we agreed on ${rupiah(j.janji)}, but I received ${rupiah(uang)}.`));
       else {
-        bagian.push(L(`Halo, pesanan ${p.nama} tanggal ${tglPendek(j.tanggal)} disepakati ${j.jumlah} ${p.satuan} seharga ${rupiah(j.janji)}.`, `Hello, on ${tglPendek(j.tanggal)} we agreed on ${j.jumlah} ${p.satuan} of ${p.nama} for ${rupiah(j.janji)}.`));
-        bagian.push(L(`Yang datang ${datang} ${p.satuan} dan saya membayar ${rupiah(uang)}.`, `${datang} ${p.satuan} arrived and I paid ${rupiah(uang)}.`));
+        bagian.push(L(`Halo, pesanan ${p.nama} tanggal ${tglPendek(j.tanggal)} disepakati ${angka(j.jumlah)} ${p.satuan} seharga ${rupiah(j.janji)}.`, `Hello, on ${tglPendek(j.tanggal)} we agreed on ${angka(j.jumlah)} ${p.satuan} of ${p.nama} for ${rupiah(j.janji)}.`));
+        bagian.push(L(`Yang datang ${angka(datang)} ${p.satuan} dan saya membayar ${rupiah(uang)}.`, `${angka(datang)} ${p.satuan} arrived and I paid ${rupiah(uang)}.`));
       }
       if (rugi > 0) bagian.push(L(`Ada selisih ${rupiah(rugi)}.`, `The difference is ${rupiah(rugi)}.`));
       bagian.push(L("Boleh dibantu cek lagi? Terima kasih.", "Could you please check it again? Thank you."));
@@ -371,12 +371,12 @@ function halamanLangganan(state) {
     }
     // Stok hanya bertambah kalau dicentang, supaya belanjaan yang sama tidak terhitung dua kali (F4).
     let centang = null;
-    if (!PAKAI_TAWARAN && datang > 0 && Number.isInteger(datang)) {
+    if (!PAKAI_TAWARAN && datang > 0 && (Number.isInteger(datang) || /^(kg|kilo|liter|litres?)$/i.test(p.satuan))) {
       const label = buat("label", "centang-stok");
       centang = buat("input");
       centang.type = "checkbox";
       centang.checked = true;
-      label.append(centang, buat("span", "", L(`Tambahkan ${datang} ${p.satuan} ke stok`, `Add ${datang} ${p.satuan} to stock`)));
+      label.append(centang, buat("span", "", L(`Tambahkan ${angka(datang)} ${p.satuan} ke stok`, `Add ${angka(datang)} ${p.satuan} to stock`)));
       isi.push(label);
     }
     const aksi = buat("div", "tombol-baris");
@@ -388,7 +388,7 @@ function halamanLangganan(state) {
       // Barang kurang tetap dihitung tidak sesuai walaupun uangnya pas.
       if (t) t.catatan.unshift({ id: idBaru(), tanggal: hariLokal(), rugi, barangKurang: kurangBarang });
       data.janji = data.janji.filter((x) => x.id !== j.id);
-      if (centang && centang.checked) catatBarangDatang(state, [{ barang: j.produk, jumlah: datang }]);
+      if (centang && centang.checked) catatBarangDatang(state, [{ barang: j.produk, jumlah: datang, dibayar: uang }]);
       catatJejak(state, "cek_janji", `${j.nama}: ` + (rugi > 0 ? L(`tidak sesuai, selisih ${rupiah(rugi)}.`, `not as agreed, ${rupiah(rugi)} difference.`) : kurangBarang ? L("barangnya kurang.", "goods were short.") : L("sesuai janji.", "as agreed.")), true);
       d.close();
       gambar();

@@ -2,38 +2,50 @@
 
 const PAKAI_UTANG = !["klinik", "kantor"].includes(USAHA); // klinik tidak boleh mencatat nama pasien
 const HARI_INGATKAN_UTANG = 7;
-const SAPAAN_ORANG = new Set("bu ibu pak bapak mas mbak mba mbok kak kakak bang abang om tante dek adek bude pakde teh aa uni uda koh ci cik mr mrs ms".split(" "));
+const PEREMPUAN = new Set("bu ibu mbak mba mbok tante bude teh uni ci cik mrs ms".split(" "));
+const LAKI = new Set("pak bapak mas bang abang om pakde aa uda koh mr".split(" "));
+const SAPAAN_ORANG = new Set([...PEREMPUAN, ...LAKI, "kak", "kakak", "dek", "adek"]);
 
+const kataNama = (nama) => String(nama || "").toLowerCase().split(/\s+/).filter(Boolean);
 function kunciOrang(nama) {
-  const kata = String(nama || "").toLowerCase().split(/\s+/).filter(Boolean);
-  const inti = kata.filter((k) => !SAPAAN_ORANG.has(k));
-  return (inti.length ? inti : kata).join(" ");
+  const inti = kataNama(nama).filter((k) => !SAPAAN_ORANG.has(k));
+  return (inti.length ? inti : kataNama(nama)).join(" ");
+}
+const jenisOrang = (nama) => (kataNama(nama).some((k) => PEREMPUAN.has(k)) ? "p" : kataNama(nama).some((k) => LAKI.has(k)) ? "l" : "");
+
+// "Bu Ani" dan "ani" orang yang sama, tetapi "Bu Joko" dan "Pak Joko" dua orang.
+const orangSama = (a, b) => kunciOrang(a) === kunciOrang(b) && !(jenisOrang(a) && jenisOrang(b) && jenisOrang(a) !== jenisOrang(b));
+
+// Pemilik tiap baris utang, dicocokkan urut dari catatan yang paling dulu disimpan. Urutannya sama dengan server.
+function pemilikUtang(catatan) {
+  const orang = [];
+  const pemilik = new Map();
+  [...catatan].reverse().forEach((c) => (c.baris || []).forEach((b) => {
+    if (!b.pihak) return;
+    let o = orang.find((x) => orangSama(x.nama, b.pihak));
+    if (!o) orang.push(o = { nama: b.pihak, sisa: 0, sejak: null, rincian: [] });
+    else if (jenisOrang(b.pihak) && !jenisOrang(o.nama)) o.nama = b.pihak; // "ani" ternyata "Bu Ani"
+    pemilik.set(b, o);
+  }));
+  return { orang, pemilik };
 }
 
 // [{ nama, sisa, sejak, rincian }], yang paling besar lebih dulu.
 function daftarUtang(catatan) {
-  const orang = new Map();
+  const { orang, pemilik } = pemilikUtang(catatan);
   [...catatan].sort((a, b) => String(a.hari).localeCompare(b.hari) || String(a.tanggal).localeCompare(b.tanggal)).forEach((c) => (c.baris || []).forEach((b) => {
-    if (!b.pihak) return;
-    const kunci = kunciOrang(b.pihak);
-    if (!orang.has(kunci)) orang.set(kunci, { nama: b.pihak, sisa: 0, sejak: null, rincian: [] });
-    const o = orang.get(kunci);
+    const o = pemilik.get(b);
+    if (!o) return;
     const bayar = b.jenis === "repay";
     if (o.sisa <= 0) { o.sejak = c.hari; o.rincian = []; } // utang lama sudah lunas, mulai hitungan baru
     o.sisa += bayar ? -b.total : b.total;
     o.rincian.push({ hari: c.hari, bayar, total: b.total, tulisan: bayar ? L("Bayar", "Paid") : b.asli && b.asli.general ? L("Utang uang", "Money owed") : `${b.nama} ${angka(b.jumlah)} ${satuanTampil(b.satuan)}` });
   }));
-  return [...orang.values()].sort((a, b) => b.sisa - a.sisa);
+  return orang.sort((a, b) => b.sisa - a.sisa);
 }
 
 // Nama orang yang utangnya menjadi minus kalau sebuah catatan dibatalkan.
-const daftarUtangMinus = (catatan) => {
-  const jumlah = new Map();
-  catatan.forEach((c) => (c.baris || []).forEach((b) => {
-    if (b.pihak) jumlah.set(kunciOrang(b.pihak), { nama: b.pihak, sisa: ((jumlah.get(kunciOrang(b.pihak)) || {}).sisa || 0) + (b.jenis === "repay" ? -b.total : b.total) });
-  }));
-  return ([...jumlah.values()].find((o) => o.sisa < 0) || {}).nama || null;
-};
+const daftarUtangMinus = (catatan) => (daftarUtang(catatan).find((o) => o.sisa < 0) || {}).nama || null;
 
 function pesanTagihan(o) {
   const barang = o.rincian.filter((r) => !r.bayar).map((r) => `${r.tulisan} (${tglPendek(r.hari)})`).join(", ");
