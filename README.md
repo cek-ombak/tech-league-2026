@@ -69,7 +69,9 @@ Salin `.env.example` menjadi `.env`, lalu isi salah satu kunci. Jangan di-commit
 
 ## Getting Started
 
-Di Mac, klik dua kali `jalankan.command`. Cara lain:
+Di Mac, klik dua kali `jalankan.command`. 
+
+Cara lain:
 
 ```bash
 git clone https://github.com/cek-ombak/tech-league-2026.git
