@@ -176,7 +176,7 @@ _CLEANUP = [(re.compile(pattern, re.A), new) for pattern, new in [
      lambda m: f" harga {m[1] or m[2]} "),                                       # "gorengan laku 10 seribuan"
     (r"(?<![\d.,])(\d+)\s*-?an\b", r" kirakira \1 "),                            # "10an" itu kira-kira, bukan pas 10
     (r"\bbukan\s+\d\S*(?:\s*(?:ribu|rb|k))?", " "),                              # "kopi 4 bukan 5"
-    (r"\b(?:hampir|mau|mulai|nyaris|udah mau)\s+(?:habis|abis)\b", " sisa dikit "),
+    (r"\b(?:hampir|mau|mulai|nyaris|udah mau|bakal(?:an)?|segera|(?:se)?bentar lagi)(?:\s+(?:mau|bakal(?:an)?))?\s+(?:habis|abis)\b", " sisa dikit "),
     (r"\babis\b", "habis"),
     (r"\bsold\s*out\b", " habis "),
     (r"\bdi(?:makan|gigit)\s+(?:tikus|rayap|semut|kucing)\b", " rusak "),
@@ -1705,6 +1705,21 @@ def _numbers_of(value):
     return {value} if isinstance(value, (int, float)) and not isinstance(value, bool) else set()
 
 
+_NEARLY_OUT = re.compile(r"\b(?:hampir|nyaris|mau|mulai|bakal(?:an)?|segera|bentar lagi|sebentar lagi|almost|nearly|about to|runn?ing (?:out|low))\b", re.I)
+_ALL_GONE = re.compile(r"\b(?:habis|abis|ludes|kosong|nol|0|zero|empty|none|(?:sold|ran|run) out|all gone|(?:tidak|nggak|ngga|enggak|gak|ga) (?:ada|sisa|punya))\b", re.I)
+_HAZY = re.compile(r"\b(?:few|little|some|several|lots|many|bit)\b", re.I)
+
+
+def is_hazy(text):
+    """"mi tinggal dikit": disebut banyak atau sedikitnya, tapi tidak ada angkanya."""
+    return not numbers_in(text) and bool(VAGUE & set(re.findall(r"[a-z]+", text.lower())) or _HAZY.search(text) or _NEARLY_OUT.search(text))
+
+
+def is_all_gone(text):
+    """Sisa nol hanya diterima kalau habisnya memang ditulis. "hampir habis" dan "tinggal dikit" harus ditanyakan."""
+    return bool(_ALL_GONE.search(text)) and not is_hazy(text)
+
+
 def _same(value, allowed):
     return any(abs(value - a) < 0.01 for a in allowed)
 
@@ -1813,6 +1828,10 @@ class Toolbox:
         written, name, kind = text("tulisan", 200), text("nama"), KIND_OF.get(b.get("jenis"))
         allowed = numbers_in(re.sub(r"\S*\?\S*", " ", written)) if self.is_photo else self.allowed
         blurred = self.is_photo and "?" in written
+        # Potongan yang tidak ada di tulisan aslinya berarti karangan model, jadi yang dipercaya tulisan aslinya.
+        quoted = written if self.is_photo or " ".join(written.lower().split()) in " ".join((self.source or "").lower().split()) else (self.source or "")
+        if is_hazy(quoted):
+            allowed = set()
         line = new_line(id=f"{'N' if self.is_photo else 'L'}{n}", type=kind, raw=written, unreadable=blurred,
                         price_mode="catalog" if kind == "sale" else "total")
         each = self._number(b.get("harga_satuan"), allowed, "harga")
@@ -1852,7 +1871,10 @@ class Toolbox:
         left = b.get("sisa")
         if left is not None or b.get("yang_disebut_sisa") is True:
             line.update(basis="left", type=kind or self.left_type, price_mode="catalog" if (kind or self.left_type) == "sale" else "total")
-            line["left"] = 0 if left == 0 else self._number(left, allowed, "sisa")
+            if left == 0:
+                line["left"] = 0 if is_all_gone(quoted) else None
+            else:
+                line["left"] = self._number(left, allowed, "sisa")
             if product and line["left"]:
                 conv = math_engine.convert_unit(product, line["left"], unit)
                 line["left"], line["pre_trace"] = conv["base_qty"], conv["trace"]

@@ -47,6 +47,27 @@ def test_angka_karangan_ai_dibuang(gemini, warung):
     assert b["qty"] is None and "qty" in b["kurang"]
 
 
+@pytest.mark.parametrize("teks, sisa", [
+    ("mi tinggal dikit", None), ("mi hampir habis", None), ("mi bentar lagi abis", None), ("mi tinggal beberapa", None),
+    ("mi habis", 0), ("mi udah abis semua", 0), ("mi udah ga ada", 0), ("mi sisa 0", 0),
+])
+def test_sisa_nol_hanya_kalau_ditulis_habis(gemini, warung, teks, sisa):
+    """Gemini sungguhan pernah mengisi sisa 0 untuk "mi tinggal dikit". Yang tidak pasti harus ditanyakan."""
+    _, jawaban = gemini
+    jawaban += [panggil("susun_catatan", baris=[{"tulisan": teks, "jenis": "laku", "id_barang": "mi", "nama": "Mi", "sisa": 0}]), [{"text": "ok"}]]
+    b = warung.baca(teks)["baris"][0]
+    assert b["left"] == sisa and ("left" in b["kurang"]) == (sisa is None)
+
+
+def test_angka_barang_lain_tidak_dipinjam(gemini, warung):
+    _, jawaban = gemini
+    baris = [{"tulisan": "kopi laku 5", "jenis": "laku", "id_barang": "kopi", "nama": "Kopi", "jumlah": 5},
+             {"tulisan": "mi tinggal dikit", "jenis": "laku", "id_barang": "mi", "nama": "Mi", "sisa": 5}]
+    jawaban += [panggil("susun_catatan", baris=baris), panggil("susun_catatan", baris=baris), [{"text": "ok"}]]
+    d = warung.baca("kopi laku 5, mi tinggal dikit")["baris"]
+    assert d[0]["qty"] == 5 and d[1]["left"] is None and "left" in d[1]["kurang"]
+
+
 def test_ai_tidak_bisa_menyimpan_sendiri(gemini, warung):
     kiriman, jawaban = gemini
     jawaban += [panggil("simpan_catatan", baris=[]), [{"text": "ok"}]]

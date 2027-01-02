@@ -14,6 +14,8 @@ def ringkas(d):
 @pytest.mark.parametrize("teks, hasil", [
     ("Kopi laku 5", [("kopi", "sale", 5, [])]),
     ("Kopi laku 5 jadi 3 aja", [("kopi", "sale", 3, [])]),
+    ("mi bentar lagi habis", [("mi", "sale", ("sisa", None), ["left"])]),
+    ("telur sebentar lagi mau abis", [("telur", "sale", ("sisa", None), ["left"])]),
     ("kopi laku 5, eh 3", [("kopi", "sale", 3, [])]),
     ("kopi laku 5 ralat 4 deh", [("kopi", "sale", 4, [])]),
     ("kopi laku 4 eh salah 6", [("kopi", "sale", 6, [])]),
