@@ -2013,7 +2013,8 @@ def read_note(text, context):
     if not toolbox.used and local["kind"] != "empty":
         steps = [*live["steps"], "Modelnya tidak menyusun draf, jadi dilanjutkan Parser Cadangan Lokal.", *local["steps"]]
         return {**local, "live": False, "steps": steps, "reply": None}
-    result = {**local, "live": True, "kind": "empty", "lines": [], "stated_total": None, "budget": None, "steps": live["steps"], "reply": live["reply"]}
+    result = {**local, "live": True, "kind": "empty", "lines": [], "stated_total": None, "budget": None, "steps": live["steps"], "reply": live["reply"],
+              "tools": list(dict.fromkeys(toolbox.used)), "refused": list(toolbox.refused)}
     if toolbox.answer and not toolbox.lines:
         return {**result, "kind": "answer", "answer": toolbox.answer}
     if toolbox.lines:
@@ -2047,4 +2048,5 @@ def read_receipt_photo(data, mime, context):
     steps = [*live["steps"], f"{len(lines)} baris terbaca, total nota {number_text(total) if total else 'tidak terbaca'}."]
     if blurred:
         steps.append(f"Baris {join_text(blurred).lower()} tidak terbaca, jadi dikosongkan.")
-    return {**result, "lines": lines, "total": total, "steps": steps, "reply": live["reply"], "read": True}
+    return {**result, "lines": lines, "total": total, "steps": steps, "reply": live["reply"], "read": True,
+            "tools": list(dict.fromkeys(live["toolbox"].used)), "refused": list(live["toolbox"].refused)}

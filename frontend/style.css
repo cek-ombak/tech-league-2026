@@ -1167,6 +1167,12 @@ main > .tombol-baris .tombol.netral, .kolom > .tombol-baris .tombol.netral { bac
   [data-halaman="kalender"] main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; gap: 28px 40px; align-items: start; }
   [data-halaman="kalender"] #usulan, [data-halaman="kalender"] #batal { grid-area: 2 / 1; }
   [data-halaman="kalender"] main > .susun:last-child { grid-area: 1 / 2 / span 2; }
+  /* Pemberitahuan di atas memakai baris sendiri, supaya deretan tanggal tidak tergeser ke bawah. */
+  [data-halaman="kalender"] main:has(> .pesan-inline:first-child) { grid-template-rows: auto auto 1fr; }
+  [data-halaman="kalender"] main > .pesan-inline:first-child { grid-area: 1 / 1 / auto / -1; }
+  [data-halaman="kalender"] main:has(> .pesan-inline:first-child) > .susun { grid-area: 2 / 1; }
+  [data-halaman="kalender"] main:has(> .pesan-inline:first-child) > #usulan, [data-halaman="kalender"] main:has(> .pesan-inline:first-child) > #batal { grid-area: 3 / 1; }
+  [data-halaman="kalender"] main:has(> .pesan-inline:first-child) > .susun:last-child { grid-area: 2 / 2 / span 2; }
 }
 
 /* ---------- Tombol gelap dan terang ---------- */

@@ -116,6 +116,8 @@ Status: `Draf`, `Belum`, `Prototipe tampilan`, `Dikerjakan`, `Dites`, `Selesai`.
 | F22 | Catatan utang pelanggan | Dites | Gio dan backend |
 | F40 | Kalender per bulan dan jadwal sendiri | Dites | Gio |
 | F41 | Tanya catatanmu | Dites, menunggu kunci AI | Gio dan backend |
+| F42 | Persetujuan sebelum mulai | Dites | Gio |
+| F43 | Lihat cara kerjanya | Dites | Gio |
 
 F28, F29, dan F30 dikerjakan lebih dulu di antara fitur P1, karena inilah yang membedakan aplikasi ini.
 
@@ -403,6 +405,15 @@ Muncul sekali sebelum pengguna mulai, dan juga untuk pengguna lama yang belum pe
 - Batas usia 18 tahun mengikuti [syarat Gemini API](https://ai.google.dev/gemini-api/terms).
 - Persetujuan disimpan di browser. Kalau isinya berubah, naikkan `VERSI_SETUJU` supaya semua orang ditanya lagi.
 - Kalau cara menyimpan data atau versi Gemini berubah, isinya harus ikut dibetulkan.
+
+### F43. Lihat cara kerjanya
+
+Ada di halaman Periksa, di bawah daftar yang terbaca. Tertutup dulu supaya tidak mengganggu pengguna biasa.
+
+- Menampilkan siapa yang membaca dan alat apa yang dipakainya, misalnya "Gemini, memakai alat susun_catatan".
+- Angka dari AI yang ditolak ikut ditulis, beserta alasannya.
+- Menjelaskan bahwa hitungan dikerjakan kode, dan catatan baru disimpan setelah tombol Simpan ditekan.
+- Nama alatnya juga masuk Riwayat. Kalau AI tidak dipakai, tidak ada alat yang ditulis.
 
 ### F31 sampai F34
 

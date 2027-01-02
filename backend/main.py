@@ -243,17 +243,23 @@ def tampilan(nomor, draf, isi):
             "kurang": r["missing"], "tersedia": r["available"], "utangnya": sisa_utang(berutang, b["debtor"]), "hargaLalu": approval_gate.harga_terakhir(r, draf, isi), "peringatan": [{k: v for k, v in w.items() if k != "trace"} for w in r["warnings"]],
             "pas": cek["receipt"]["diff"] + (r["total"] or 0) if cek["receipt"] else None,
         })
-    return {"draf": nomor, "hari": draf["hari"], "teks": draf["teks"], "asal": draf["asal"], "pesan": draf["pesan"], "pembaca": draf["pembaca"], "baris": baris,
+    return {"draf": nomor, "hari": draf["hari"], "teks": draf["teks"], "asal": draf["asal"], "pesan": draf["pesan"], "pembaca": draf["pembaca"], "alat": draf.get("alat") or [], "ditolak": draf.get("ditolak") or [], "baris": baris,
             "masuk": cek["money_in"], "keluar": cek["money_out"], "utang": cek["money_owed"], "nota": cek["receipt"], "ditulis": cek["stated"], "masalah": approval_gate._masalah(cek),
             "kembar": approval_gate.catatan_kembar(draf, cek, isi)}
+
+
+def lewat_alat(baca):
+    """Nama alat yang dijalankan model, supaya kerja agennya kelihatan di Riwayat."""
+    nama = ", ".join(baca.get("tools") or [])
+    return T(f" memakai alat {nama}", f" using {nama}") if nama else ""
 
 
 def jadikan_draf(orang, usaha, baca, teks, asal, hari):
     pembaca = baca["pembaca"]
     draf = {"asal": asal, "teks": teks, "hari": hari, "baris": baca["lines"], "total_nota": baca.get("total"), "total_ditulis": baca.get("stated_total"),
-            "pesan": baca["notices"], "pembaca": pembaca}
+            "pesan": baca["notices"], "pembaca": pembaca, "alat": baca.get("tools") or [], "ditolak": baca.get("refused") or []}
     pendek = teks if len(teks) <= 80 else teks[:80] + "…"
-    nomor, isi, revisi = approval_gate.ajukan(orang, usaha, draf, T(f"Dibaca {pembaca}: \"{pendek}\"", f"Read by {pembaca}: \"{pendek}\"") if pembaca else pendek)
+    nomor, isi, revisi = approval_gate.ajukan(orang, usaha, draf, T(f"Dibaca {pembaca}{lewat_alat(baca)}: \"{pendek}\"", f"Read by {pembaca}{lewat_alat(baca)}: \"{pendek}\"") if pembaca else pendek)
     return {**tampilan(nomor, draf, isi), "isi": isi, "revisi": revisi}
 
 
@@ -277,7 +283,7 @@ def baca(body: Tulisan, usaha: Usaha, orang: Orang, _: Annotated[str, Depends(ba
         return {"uang": uang["amount"], "pilihan_uang": (uang["ambiguous"] or {}).get("options"), "isi": isi, "revisi": revisi}
     if hasil["kind"] == "answer":
         j = hasil["answer"]
-        isi, revisi = approval_gate.catat_langkah(orang, usaha, T(f"\"{teks[:80]}\" dijawab {hasil['pembaca']}: {j['teks']}", f"\"{teks[:80]}\" answered by {hasil['pembaca']}: {j['teks']}"))
+        isi, revisi = approval_gate.catat_langkah(orang, usaha, T(f"\"{teks[:80]}\" dijawab {hasil['pembaca']}{lewat_alat(hasil)}: {j['teks']}", f"\"{teks[:80]}\" answered by {hasil['pembaca']}{lewat_alat(hasil)}: {j['teks']}"))
         return {"jawaban": {**j, "pembaca": hasil["pembaca"]}, "isi": isi, "revisi": revisi}
     jawab = " ".join(hasil["notices"]) or T("Belum ketemu barang atau angkanya. Coba tulis seperti \"kopi laku 5\" atau \"bayar listrik 50rb\".",
                                             "No item or number was found. Try something like \"sold 5 coffee\" or \"paid electricity 50k\".")

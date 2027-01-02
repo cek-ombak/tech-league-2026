@@ -206,3 +206,17 @@ def test_tanggal_catatan_dari_ai_dihitung_kode(gemini, warung):
     jawaban += [panggil("susun_catatan", baris=[{"tulisan": "kopi laku 3", "jenis": "laku", "id_barang": "kopi", "nama": "Kopi", "jumlah": 3}])]
     d = warung.baca("2 hari lalu kopi laku 3")
     assert d["hari"] == (date.today() - timedelta(days=2)).isoformat() and "hari lalu" not in json.dumps(kiriman[0][2]["contents"])
+
+
+def test_alat_yang_dipakai_ai_kelihatan(gemini, warung):
+    """Pengguna dan juri bisa melihat alat mana yang dijalankan AI, di halaman Periksa dan di Riwayat."""
+    _, jawaban = gemini
+    jawaban += [panggil("susun_catatan", baris=[{"tulisan": "kopi laku 5", "jenis": "laku", "id_barang": "kopi", "nama": "Kopi", "jumlah": 5}])]
+    d = warung.baca("kopi laku 5")
+    assert d["alat"] == ["susun_catatan"] and d["ditolak"] == []
+    assert "Gemini memakai alat susun_catatan" in warung.isi["riwayat"][0]["detail"]
+
+
+def test_tanpa_ai_tidak_mengaku_memakai_alat(warung):
+    d = warung.baca("kopi laku 5")
+    assert d["alat"] == [] and "alat" not in warung.isi["riwayat"][0]["detail"]

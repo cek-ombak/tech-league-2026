@@ -120,6 +120,17 @@ async function halamanPeriksa(state) {
 
   const kirimIsian = () => ({ ...(hari && { hari }), ...(tanpaTotal && { tanpa_total: true }), baris: Object.entries(ubahan).map(([id, x]) => ({ id, ...x })) });
 
+  // Siapa mengerjakan apa: AI membaca lewat alat yang diizinkan, kode menghitung, pengguna yang memutuskan.
+  function caraKerja() {
+    const alat = hasil.alat.join(", ");
+    return kotakKenapa([
+      [L("Membaca", "Reading"), alat ? L(`${hasil.pembaca}, memakai alat ${alat}`, `${hasil.pembaca}, using ${alat}`) : hasil.pembaca],
+      ...(hasil.ditolak.length ? [[L("Ditolak", "Rejected"), L(`${hasil.ditolak.join(", ")}, karena tidak ada di tulisanmu`, `${hasil.ditolak.join(", ")}, not in your text`)]] : []),
+      [L("Menghitung", "Counting"), L("Kode Python, bukan AI", "Python code, not AI")],
+      [L("Menyimpan", "Saving"), L("Setelah kamu tekan Simpan", "After you press Save")],
+    ], L("Cara kerja pembacaan ini", "How this was read"), L("Lihat cara kerjanya", "See how it works"));
+  }
+
   async function hitungUlang() {
     const nomor = ++nomorHitung;
     try {
@@ -343,6 +354,7 @@ async function halamanPeriksa(state) {
   function gambar() {
     ambil("judul-asli").textContent = hasil.asal === "foto" ? L("Dari nota", "From the receipt") : L("Yang kamu tulis", "What you wrote");
     ambil("teks-asli").textContent = hasil.teks;
+    if (hasil.pembaca && !ambil("cara-kerja").firstChild) ambil("cara-kerja").append(caraKerja()); // sekali saja, supaya yang sudah dibuka tidak menutup sendiri
     ambil("pembaca").textContent = hasil.pembaca ? L(`Dibaca ${hasil.pembaca}`, `Read by ${hasil.pembaca}`) : "";
     ambil("pesan-baca").replaceChildren(...hasil.pesan.map((t) => buat("li", "pesan-inline", t)));
     if (document.activeElement !== ambil("hari")) ambil("hari").value = hasil.hari;
