@@ -69,7 +69,7 @@ function halamanUtang(state) {
     kepala.append(buat("h2", "nama besar", o.nama), buat("span", "angka", rupiah(o.sisa)));
     const lama = umurHari(o.sejak);
     el.append(kepala, buat("p", "kecil", lama > 0 ? L(`Sejak ${tglPendek(o.sejak)}, ${lama} hari`, `Since ${tglPendek(o.sejak)}, ${lama} day${lama > 1 ? "s" : ""}`) : L("Hari ini", "Today")));
-    el.append(kotakKenapa([...o.rincian.map((r) => [`${tglPendek(r.hari)} · ${r.tulisan}`, `${r.bayar ? "−" : ""}${rupiah(r.total)}`]), [L("Sisa", "Balance"), rupiah(o.sisa)]], o.nama, L("Lihat rincian", "See details")));
+    el.append(kotakKenapa([...o.rincian.map((r) => [`${tglPendek(r.hari)}: ${r.tulisan}`, `${r.bayar ? "−" : ""}${rupiah(r.total)}`]), [L("Sisa", "Balance"), rupiah(o.sisa)]], o.nama, L("Lihat rincian", "See details")));
     const aksi = buat("div", "tombol-baris");
     aksi.append(tombol(L("Buat pesan", "Write message"), "", () => bukaPesan(o)), tombol(L("Dibayar", "Paid"), "utama", () => bukaBayar(o)));
     el.append(aksi);

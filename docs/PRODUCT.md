@@ -242,6 +242,7 @@ Selesai kalau:
 - Ada satu warung buatan dengan catatan satu bulan dan beberapa hari bolong.
 - Ada tiga contoh foto nota buatan tim.
 - Tertulis jelas "Data contoh".
+- Kotak catatan awalnya kosong. Kalimat contoh baru terisi kalau tombol "Pakai contoh" ditekan, jadi contoh tidak bisa ikut tersimpan tanpa sengaja.
 - Setiap juri mendapat data terpisah.
 
 ## Detail fitur P1 untuk petani dan nelayan
@@ -335,7 +336,8 @@ Selesai kalau:
 Begitu aplikasi dibuka, urusan yang paling mendesak langsung muncul satu per satu: stok hampir habis atau tawaran terbaik, janji yang belum dicek, tagihan dekat, lalu hari yang kosong.
 
 Selesai kalau:
-- Ditampilkan satu urusan dulu, dengan tombol "Nanti" untuk menundanya sampai besok.
+- Ditampilkan satu urusan dulu dalam satu baris, di atas kotak catatan. Setelah ditekan, muncul alasannya, tombol "Nanti" untuk menundanya sampai besok, dan tombol ke halamannya.
+- Kotak catatan dan tombol Lanjut tetap kelihatan tanpa menggulir di HP 390 x 844 dan laptop 1280 x 800.
 - Setiap urusan punya alasan yang bisa dibuka lewat "Kenapa?".
 - Aplikasi tidak menjalankan apa pun sendiri. Tombolnya hanya membuka halaman yang sesuai.
 

@@ -48,6 +48,9 @@ Foto nota (F2) berupa jendela kecil di halaman Catat. Reset data (F10) ada di ha
 - Satu halaman punya satu tombol kuning, yaitu langkah berikutnya.
 - Tombol memakai kata kerja yang jelas: "Simpan", "Setuju", "Lanjut".
 - Ikon selalu ditemani tulisan.
+- Di halaman Catat, kotak nulis harus langsung kelihatan. Urusan hari ini cukup satu baris, dan gambar suasananya lebih pendek dari halaman lain.
+- Tulisan dipisah dengan koma atau titik dua, bukan titik tengah. Link diberi garis bawah, bukan panah.
+- Label "Data contoh" cukup sekali di satu layar.
 - Hindari istilah seperti database, browser, prototipe, dan input.
 - Tindakan yang menghapus selalu ditanya lagi.
 

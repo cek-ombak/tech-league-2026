@@ -23,12 +23,15 @@
     <div class="dua-kolom">
       <div class="kolom">
         <section class="susun" aria-labelledby="judul-urusan">
-          <h2 id="judul-urusan" data-en="To sort out today">Yang perlu kamu urus hari ini</h2>
+          <div class="baris"><h2 id="judul-urusan" data-en="To sort out today">Yang perlu kamu urus hari ini</h2><span class="label-contoh" data-en="Sample data">Data contoh</span></div>
           <div class="susun-rapat" id="urusan"></div>
         </section>
 
         <section class="bidang form-catat" aria-label="Tulis catatan" data-en-label="Write a record">
-          <label for="catatan" data-en="Write today's record">Tulis catatan hari ini</label>
+          <div class="baris">
+            <label for="catatan" data-en="Write a record">Tulis catatan</label>
+            <button type="button" class="tautan-samar" id="pakai-contoh" data-en="Use example">Pakai contoh</button>
+          </div>
           <textarea id="catatan" rows="4" maxlength="1000" placeholder=""></textarea>
           <div class="tombol-baris">
             <button type="button" class="tombol" id="bicara">
@@ -65,7 +68,7 @@
 
       <aside class="kolom">
         <section class="susun" aria-labelledby="judul-samping">
-          <div class="baris bungkus"><h2 id="judul-samping"></h2><span class="label-contoh" data-en="Sample data">Data contoh</span></div>
+          <h2 id="judul-samping"></h2>
           <ul class="daftar" id="stok"></ul>
           <button type="button" class="tombol" id="tambah-barang-catat" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-en="Add an item">Tambah barang</span></button>
           <a class="link-biru" id="link-samping" href="saran.html"></a>
@@ -91,7 +94,7 @@
     <label class="area-foto" for="input-foto">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
       <span class="nama" data-en="Choose a receipt photo">Pilih foto nota</span>
-      <span class="samar" data-en="JPG, PNG or WebP · 5 MB max">JPG, PNG, atau WebP · maks. 5 MB</span>
+      <span class="samar" data-en="JPG, PNG or WebP (5 MB max)">JPG, PNG, atau WebP (maks. 5 MB)</span>
     </label>
     <input id="input-foto" type="file" accept="image/*" hidden>
     <img id="pratinjau-foto" class="pratinjau-foto" alt="" hidden>

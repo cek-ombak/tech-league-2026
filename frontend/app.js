@@ -11,7 +11,7 @@ const BATAS_RIWAYAT = 300;
 
 function stateAwal() {
   return {
-    drafCatatan: null, // null berarti masih memakai contoh
+    drafCatatan: null, // null berarti belum menulis apa-apa
     uang: DATA.uang || 0,
     catatanTersimpan: [],
     barangBaru: [], // barang yang ditambahkan pengguna
@@ -624,6 +624,7 @@ function pasangUrusan(state) {
     catatJejak(state, "cek_harian", L(`Memeriksa stok, janji, tagihan, dan hari kosong. ${semua.length} hal ditemukan.`, `Checked stock, promises, bills and missing days. ${semua.length} found.`));
   }
 
+  // Satu baris saja supaya kotak catatan langsung kelihatan. Alasan dan tombolnya muncul setelah ditekan.
   function gambar(fokus) {
     const tampil = semua.filter((u) => !ditunda().includes(u.kode)).slice(0, 3);
     const tempat = ambil("urusan");
@@ -640,12 +641,17 @@ function pasangUrusan(state) {
       return;
     }
     const u = tampil[0];
-    const kartu = buat("div", "bidang urusan");
+    const kartu = buat("details", "bidang urusan");
+    kartu.open = !!fokus;
+    const ringkas = buat("summary");
     const img = buat("img");
     img.src = `gambar/ikon-${u.ikon}.svg`;
     img.alt = "";
-    const teks = buat("div", "susun-rapat");
-    teks.append(buat("div", "nama", u.judul), kotakKenapa(u.kenapa, u.judul));
+    const lihat = buat("span", "lihat");
+    const tulisLihat = () => { lihat.textContent = kartu.open ? L("Tutup", "Close") : tampil.length > 1 ? L(`Lihat (${tampil.length})`, `View (${tampil.length})`) : L("Lihat", "View"); };
+    kartu.addEventListener("toggle", tulisLihat);
+    tulisLihat();
+    ringkas.append(img, buat("span", "nama", u.judul), lihat);
     const tombol = buat("div", "tombol-baris");
     const nanti = buat("button", "tombol netral", L("Nanti", "Later"));
     nanti.type = "button";
@@ -657,9 +663,9 @@ function pasangUrusan(state) {
     const buka = buat("a", "tombol", u.aksi);
     buka.href = u.link;
     tombol.append(nanti, buka);
-    kartu.append(img, teks, tombol);
+    kartu.append(ringkas, kotakKenapa(u.kenapa, u.judul), tombol);
     tempat.replaceChildren(kartu);
-    if (tampil.length > 1) tempat.append(buat("p", "samar", L(`Masih ada ${tampil.length - 1} lagi setelah ini.`, `${tampil.length - 1} more after this.`)));
+    if (tampil.length > 1) kartu.append(buat("p", "samar", L(`Masih ada ${tampil.length - 1} lagi setelah ini.`, `${tampil.length - 1} more after this.`)));
     if (fokus) buka.focus();
   }
   gambar();
@@ -725,9 +731,7 @@ function pasangSuara(state) {
       if (!ucapan) return;
       dapat = true;
       kotak.value = awal ? `${awal}, ${ucapan}` : ucapan;
-      state.drafCatatan = kotak.value;
-      titipTulisan(kotak.value);
-      simpanState(state);
+      kotak.dispatchEvent(new Event("input", { bubbles: true })); // disimpan sebagai draf, sama seperti diketik
     };
     p.onerror = (e) => {
       if (e.error === "aborted") return;
@@ -771,8 +775,12 @@ function biayaSekarang(state) {
 // ---------- 1. Catat ----------
 function halamanCatat(state) {
   const catatanEl = ambil("catatan");
-  catatanEl.value = tulisanTitipan() ?? state.drafCatatan ?? DATA.contohCatatan;
-  catatanEl.placeholder = L("Contoh: ", "Example: ") + DATA.contohCatatan;
+  catatanEl.value = tulisanTitipan() ?? state.drafCatatan ?? "";
+  catatanEl.placeholder = L("Misalnya: ", "For example: ") + DATA.contohCatatan;
+  const pakaiContoh = ambil("pakai-contoh");
+  const aturContoh = () => tampilkan("pakai-contoh", !catatanEl.value.trim());
+  pakaiContoh.onclick = () => { catatanEl.value = DATA.contohCatatan; catatanEl.dispatchEvent(new Event("input", { bubbles: true })); catatanEl.focus(); };
+  aturContoh();
 
   // Contoh pertanyaan (F41). Menekan salah satunya sama dengan menuliskannya lalu menekan Lanjut.
   ambil("contoh-tanya").replaceChildren(...[
@@ -798,7 +806,7 @@ function halamanCatat(state) {
   pasangSuara(state);
   ambil("judul-samping").textContent = PAKAI_TAWARAN ? DATA.judulBiaya : DATA.judulStok;
   ambil("link-samping").href = PAKAI_TAWARAN ? "tawaran.html" : "saran.html";
-  ambil("link-samping").textContent = PAKAI_TAWARAN ? L("Bandingkan tawaran pembeli →", "Compare buyer offers →") : L("Lihat saran belanja →", "See what to buy →");
+  ambil("link-samping").textContent = PAKAI_TAWARAN ? L("Bandingkan tawaran pembeli", "Compare buyer offers") : L("Lihat saran belanja", "See what to buy");
 
   const daftarStok = ambil("stok");
   if (PAKAI_TAWARAN) {
@@ -820,7 +828,7 @@ function halamanCatat(state) {
       kiri.append(
         buat("div", "nama", b.nama),
         buat("div", "kecil tabular", sisa === null && !(b.langkah || []).some((p) => ["sale", "used", "left"].includes(p.jenis))
-          ? L(`Sisa ${angka(b.stok)} ${b.satuan} · belum ${DATA.kataPakai}`, `${angka(b.stok)} ${b.satuan} left · not used yet`)
+          ? L(`Sisa ${angka(b.stok)} ${b.satuan}, belum ${DATA.kataPakai}`, `${angka(b.stok)} ${b.satuan} left, not used yet`)
           : L(`Sisa ${angka(b.stok)} ${b.satuan}`, `${angka(b.stok)} ${b.satuan} left`))
       );
 
@@ -896,10 +904,11 @@ function halamanCatat(state) {
   }
 
   catatanEl.addEventListener("input", () => {
-    state.drafCatatan = catatanEl.value;
+    state.drafCatatan = catatanEl.value === DATA.contohCatatan ? null : catatanEl.value; // contoh tidak ikut kalau bahasanya diganti
     titipTulisan(catatanEl.value);
     simpanState(state);
     tampilkan("pesan", false);
+    aturContoh();
   });
 
   const beriTahu = (teks) => {
@@ -918,7 +927,7 @@ function halamanCatat(state) {
       catatanEl.focus();
       return;
     }
-    state.drafCatatan = isi === DATA.contohCatatan ? null : isi;
+    state.drafCatatan = isi;
     titipTulisan(isi);
     simpanState(state);
     sedangPindah = true;
@@ -1029,7 +1038,7 @@ function halamanSaran(state) {
       const kiri = buat("div", "susun-rapat");
       kiri.append(
         buat("div", "nama", b.nama),
-        buat("div", "kecil tabular", L(`Sisa ${angka(b.stok)} ${b.satuan}`, `${angka(b.stok)} ${b.satuan} left`) + (b.lakuPerHari ? L(` · ${DATA.kataPakai} ±${angka(b.lakuPerHari)}/hari`, ` · ${DATA.kataPakai} ±${angka(b.lakuPerHari)}/day`) : ""))
+        buat("div", "kecil tabular", L(`Sisa ${angka(b.stok)} ${b.satuan}`, `${angka(b.stok)} ${b.satuan} left`) + (b.lakuPerHari ? L(`, ${DATA.kataPakai} ±${angka(b.lakuPerHari)}/hari`, `, ${DATA.kataPakai} ±${angka(b.lakuPerHari)}/day`) : ""))
       );
       atas.append(kiri, buat("span", "nama tabular", rupiah(b.harga * jumlah[i])));
 
@@ -1202,7 +1211,7 @@ function laporanContoh(state) {
     daftarBukti.replaceChildren(...tersaring.map((b) => {
       const li = buat("li", "baris");
       const kiri = buat("div", "susun-rapat");
-      kiri.append(buat("div", "nama", b.nama), buat("div", "kecil tabular", `${b.tanggal} · ${rupiah(b.jumlah)}`));
+      kiri.append(buat("div", "nama", b.nama), buat("div", "kecil tabular", `${b.tanggal}, ${rupiah(b.jumlah)}`));
       li.append(kiri, buat("span", "status " + (b.asal === "ketikan" ? "kuning" : ""), NAMA_ASAL[b.asal]));
       return li;
     }));
@@ -1276,15 +1285,15 @@ function halamanKalender(state) {
   function daftarJadwal() {
     const isi = Object.entries(tanda).filter(([tanggal, jenis]) => jenis !== "rencana" && !(jenis === "kosong" && sudahDicatat(tanggal))).map(([tanggal, jenis]) => jenis === "kosong"
       ? { tanggal, jenis, ikon: "kosong", nama: L("Belum ada catatan", "No record yet"), ket: tulis(tanggal, { weekday: "long", day: "numeric", month: "short" }) }
-      : { tanggal, jenis, ikon: "tagihan", nama: tagihan.nama, ket: `${tagihan.tanggal} · ${rupiah(tagihan.jumlah)}` });
+      : { tanggal, jenis, ikon: "tagihan", nama: tagihan.nama, ket: `${tagihan.tanggal}, ${rupiah(tagihan.jumlah)}` });
     if (state.statusKalender === "ada") {
       isi.push({ tanggal: usulan.tanggal, jenis: "rencana", ikon: usulan.ikon, nama: usulan.judul, pengingat: true,
-        ket: `${tulis(usulan.tanggal, { weekday: "long", day: "numeric", month: "short" })} · ${usulan.mulai.replace(":", L(".", ":"))}` });
+        ket: `${tulis(usulan.tanggal, { weekday: "long", day: "numeric", month: "short" })}, ${usulan.mulai.replace(":", L(".", ":"))}` });
     }
     state.jadwal.forEach((j) => {
       const tagihannya = j.jenis === "tagihan";
       isi.push({ tanggal: j.tanggal, jenis: tagihannya ? "jatuh-tempo" : "catatan", ikon: tagihannya ? "tagihan" : "janji", nama: j.nama, sendiri: j,
-        ket: [tulis(j.tanggal, { weekday: "long", day: "numeric", month: "short" }), j.jam && j.jam.replace(":", L(".", ":")), j.jumlah && rupiah(j.jumlah)].filter(Boolean).join(" · ") });
+        ket: [tulis(j.tanggal, { weekday: "long", day: "numeric", month: "short" }), j.jam && j.jam.replace(":", L(".", ":")), j.jumlah && rupiah(j.jumlah)].filter(Boolean).join(", ") });
     });
     // Yang akan datang lebih dulu, lalu hari yang sudah lewat.
     const lewat = (x) => (x.tanggal < hariIni ? 1 : 0);
@@ -1834,9 +1843,10 @@ if (nama === "mulai") {
 }
 
 // Isi awalnya contoh supaya bisa langsung dicoba. Pengguna harus tahu itu bukan datanya sendiri.
+// Halaman Catat tidak ikut, karena tandanya sudah ada di bagian urusan dan di bawah daftar stok.
 const KUNCI_TAHU_CONTOH = "cek_ombak_tahu_contoh";
 function pasangTandaContoh() {
-  if (!["catat", "saran", "tawaran", "kalender", "langganan"].includes(nama)) return;
+  if (!["saran", "tawaran", "kalender", "langganan"].includes(nama)) return;
   try { if (localStorage.getItem(KUNCI_TAHU_CONTOH)) return; } catch {}
   const kotak = buat("div", "pesan-inline kabar-koneksi");
   const oke = buat("button", "", L("Oke", "OK"));

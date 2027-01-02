@@ -87,9 +87,12 @@ async function halamanPeriksa(state) {
   try {
     if (!(await sambung(state, 60000))) throw { pesan: PESAN_PUTUS, kode: "putus" };
     await hubungan.antrean;
+    // Dibuka tanpa tulisan, misalnya lewat tombol kembali setelah menyimpan: tidak ada yang perlu dibaca.
+    const tulisannya = (tulisanTitipan() ?? state.drafCatatan ?? "").trim();
+    if (!tulisannya && !cari.get("ubah") && !cari.get("draf")) { location.replace(denganPilihan("index.html")); return; }
     if (cari.get("ubah")) hasil = await api("POST", `catatan/${encodeURIComponent(cari.get("ubah"))}/perbaiki`, {});
     else if (cari.get("draf")) hasil = await api("POST", `draf/${Number(cari.get("draf"))}/periksa`, {});
-    else hasil = await api("POST", "baca", { teks: tulisanTitipan() ?? state.drafCatatan ?? DATA.contohCatatan, hariIni: hariLokal() }, { batas: 45000 });
+    else hasil = await api("POST", "baca", { teks: tulisannya, hariIni: hariLokal() }, { batas: 45000 });
     if (hasil.isi) terimaDariServer(state, hasil.isi, hasil.revisi);
   } catch (e) {
     const ulang = tombol(L("Coba lagi", "Try again"), "utama", () => location.reload());
@@ -268,10 +271,10 @@ async function halamanPeriksa(state) {
   function keterangan(b) {
     if (b.type === "repay") {
       if (!b.total) return b.debtor || "";
-      return `${b.debtor || "?"} · ${rupiah(b.total)}` + (b.debtor && b.utangnya >= b.total ? L(`, sisa utangnya ${rupiah(b.utangnya - b.total)}`, `, ${rupiah(b.utangnya - b.total)} still owed`) : "");
+      return `${b.debtor || "?"}: ${rupiah(b.total)}` + (b.debtor && b.utangnya >= b.total ? L(`, sisa utangnya ${rupiah(b.utangnya - b.total)}`, `, ${rupiah(b.utangnya - b.total)} still owed`) : "");
     }
     if (b.general) return b.total ? rupiah(b.total) : "";
-    if (b.type === "expense") return b.total ? `${JENIS.expense} · ${rupiah(b.total)}` : JENIS.expense;
+    if (b.type === "expense") return b.total ? `${JENIS.expense}: ${rupiah(b.total)}` : JENIS.expense;
     if (b.basis === "left") {
       if (b.left === null || b.jumlah === null) return L("Sisa stok", "Stock left");
       if (b.peringatan.some((w) => w.code === "left_more")) return L(`Stok jadi ${angka(b.left)}. Lebih banyak dari catatan, jadi tidak dihitung ${JENIS[b.type].toLowerCase()}.`, `Stock becomes ${angka(b.left)}. That is more than recorded, so nothing counts as ${JENIS[b.type].toLowerCase()}.`);
@@ -279,7 +282,7 @@ async function halamanPeriksa(state) {
     }
     const jenis = b.type ? JENIS[b.type] : L("Belum jelas", "Not clear yet");
     const satuan = satuanTampil(b.satuan);
-    if (b.total && b.jumlah && b.hargaSatuan) return `${jenis} · ${angka(b.jumlah)} ${b.eceran} × ${rupiah(b.hargaSatuan)} = ${rupiah(b.total)}`;
+    if (b.total && b.jumlah && b.hargaSatuan) return `${jenis}: ${angka(b.jumlah)} ${b.eceran} × ${rupiah(b.hargaSatuan)} = ${rupiah(b.total)}`;
     return `${jenis}, ${b.jumlah && b.jumlah !== b.qty ? `${satuan} = ${angka(b.jumlah)} ${b.eceran}` : satuan}`;
   }
 
@@ -581,7 +584,7 @@ async function halamanLaporan(state) {
     ambil("bulan-depan").disabled = !mundurBulan;
     ambil("bulan-lalu").disabled = hariLokal(hariLaporan()).slice(0, 7) <= l.bulanPertama;
     tampilkan("belum-dibayar", l.utang > 0 && !mundurBulan);
-    ambil("belum-dibayar").textContent = L(`Belum dibayar pelanggan ${rupiah(l.utang)} →`, `Customers still owe ${rupiah(l.utang)} →`);
+    ambil("belum-dibayar").textContent = L(`Belum dibayar pelanggan ${rupiah(l.utang)}`, `Customers still owe ${rupiah(l.utang)}`);
     ambil("judul-laporan").textContent = L("Laporan ", "Report, ") + bulan;
     ambil("ket-laporan").textContent = l.tercatat ? L(`${l.tercatat} hari tercatat${l.tutup ? `, ${l.tutup} hari tutup` : ""}`, `${l.tercatat} day${l.tercatat > 1 ? "s" : ""} recorded${l.tutup ? `, ${l.tutup} closed` : ""}`) : L("Belum ada catatan di bulan ini", "No records in this month");
     const terbesar = Math.max(l.masuk, l.keluar, 1);
@@ -603,7 +606,7 @@ async function halamanLaporan(state) {
       const li = buat("li", "baris");
       const kiri = buat("div", "susun-rapat");
       const uang = [b.masuk && `+${rupiah(b.masuk)}`, b.keluar && `−${rupiah(b.keluar)}`].filter(Boolean).join(", ");
-      kiri.append(buat("div", "nama", b.ringkas), buat("div", "kecil tabular", [tglPendek(b.hari), uang].filter(Boolean).join(" · ")), buat("div", "samar", `"${b.teks}"`));
+      kiri.append(buat("div", "nama", b.ringkas), buat("div", "kecil tabular", [tglPendek(b.hari), uang].filter(Boolean).join(", ")), buat("div", "samar", `"${b.teks}"`));
       li.append(kiri, buat("span", "status " + (b.asal === "ketikan" ? "kuning" : ""), NAMA_ASAL[b.asal]));
       return li;
     }) : [pesanKosong("li", L("Belum ada catatan. Tulis satu dulu di halaman Catat.", "No records yet. Write one on the Record page."), "tidur")]));

@@ -1283,3 +1283,38 @@ main > .tombol-baris .tombol.netral, .kolom > .tombol-baris .tombol.netral { bac
 @keyframes balon { from { opacity: 0; scale: .6; } 70% { opacity: 1; scale: 1.04; } }
 [data-halaman="mulai"] .salam-maskot .maskot { animation: lompat .6s ease-out both; }
 [data-halaman="mulai"] .salam-maskot p { transform-origin: left center; animation: balon .34s .42s ease-out both; }
+
+/* ---------- Halaman Catat: kotak nulis langsung kelihatan ----------
+ * Urusan hari ini diringkas jadi satu baris, dan gambar suasananya dipendekkan.
+ */
+.link-biru { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+#judul-urusan { font-size: var(--t2); font-weight: 600; }
+[data-halaman="catat"] .susun:has(> #urusan) { gap: 8px; }
+.bidang.urusan { display: block; padding: 0 16px; border-radius: 20px; }
+.urusan > summary { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; list-style: none; cursor: pointer; }
+.urusan > summary::-webkit-details-marker { display: none; }
+.urusan > summary img { width: 40px; height: 40px; flex: none; }
+.urusan > summary .nama { flex: 1; text-wrap: balance; min-width: 0; font-size: var(--t2); line-height: 1.35; }
+.urusan .lihat { flex: none; color: var(--utama-tua); font-size: var(--t2); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+.urusan > .kenapa { margin-bottom: 8px; }
+.urusan > .tombol-baris { padding-bottom: 14px; }
+.urusan > .samar { padding-bottom: 14px; }
+#pakai-contoh { flex: none; padding: 0; font-size: var(--t2); color: var(--utama); font-weight: 600; }
+.form-catat > .baris { min-height: 44px; margin: -6px 0; }
+.form-catat textarea { min-height: 96px; height: 96px; }
+@media (max-width: 759px) {
+  [data-halaman="catat"] .panggung { min-height: 205px; padding-top: 14px; }
+  [data-halaman="catat"] .lembaran { padding-top: 18px; }
+  [data-halaman="catat"] .kolom { gap: 14px; }
+  [data-halaman="catat"] .susun > .baris { gap: 4px 8px; flex-wrap: wrap; }
+  [data-halaman="catat"] .label-contoh { padding: 2px 6px; }
+  #judul-urusan { letter-spacing: -.02em; }
+  .form-catat { gap: 10px; }
+}
+@media (min-width: 1000px) {
+  [data-halaman="catat"] .panggung { min-height: 190px; background-image: linear-gradient(90deg, var(--awan) 50%, transparent 68%), var(--siang); background-size: 100% 100%, 54% auto; }
+  [data-tema="gelap"] [data-halaman="catat"] .panggung { background-image: linear-gradient(90deg, var(--awan) 50%, transparent 68%), var(--malam); }
+  [data-halaman="catat"] .label-contoh { display: none; }
+  [data-halaman="catat"] .lembaran { padding-top: 24px; }
+  [data-halaman="catat"] .pintasan a { padding: 6px 14px; }
+}

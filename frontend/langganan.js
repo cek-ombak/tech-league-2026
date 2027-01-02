@@ -164,7 +164,7 @@ function halamanLangganan(state) {
       const teks = buat("div", "susun-rapat");
       teks.append(
         buat("div", "nama", j.nama),
-        buat("div", "kecil", `${p.nama} ${angka(j.jumlah)} ${p.satuan} · ${tglPendek(j.tanggal)}`),
+        buat("div", "kecil", `${p.nama} ${angka(j.jumlah)} ${p.satuan}, ${tglPendek(j.tanggal)}`),
         buat("div", "kecil", L(`Janjinya ${rupiah(j.janji)}`, `Agreed: ${rupiah(j.janji)}`))
       );
       li.append(teks, tombol(PAKAI_TAWARAN ? L("Uangnya sudah diterima", "I have been paid") : L("Barangnya sudah datang", "It has arrived"), "utama", () => bukaCek(j)));
@@ -202,7 +202,7 @@ function halamanLangganan(state) {
         const rinci = [`${rupiah(harga)} / ${produk().satuan}`];
         if (PAKAI_TAWARAN && t.potongan) rinci.push(L(`potongan ${angka(t.potongan)}%`, `${angka(t.potongan)}% deduction`));
         rinci.push(t.ongkos ? L(`ongkos ${rupiah(t.ongkos)}`, `travel ${rupiah(t.ongkos)}`) : L("tanpa ongkos", "no travel cost"));
-        el.append(barisNilai, buat("p", "kecil", rinci.join(" · ")));
+        el.append(barisNilai, buat("p", "kecil", rinci.join(", ")));
         const tgl = t.tanggalHarga[data.produk];
         const lama = umurHari(tgl) > HARI_HARGA_LAMA;
         el.append(buat("p", "samar", L(`Harga dari catatanmu, ${tglPendek(tgl)}`, `Price from your records, ${tglPendek(tgl)}`) + (lama ? L(". Sudah lama, cek lagi dulu.", ". This is old, please check again.") : "")));
