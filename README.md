@@ -7,7 +7,7 @@ Sauh artinya jangkar. Membantu usaha kecil dan pekerjaan sehari-hari mencatat de
 **Aplikasi:** https://tech-league-2026-production.up.railway.app
 **Video demo:** [LINK]
 
-> **Status:** bagian utamanya sudah jalan dari tulisan sampai laporan. Data awalnya contoh, lalu berubah sesuai catatan pengguna. Jalur AI sudah dicoba dengan Gemini sungguhan, dan tes otomatisnya memakai jawaban tiruan. Hasil tes ada di `docs/EDGE_CASES.md`.
+
 
 ## Key Features
 
