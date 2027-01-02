@@ -221,6 +221,7 @@ Nama file: `SoftDev_CekOmbak_NamaKetua_Proposal`, `_Poster`, dan `_Orisinalitas`
 | 29 Des 2026 | Claude | Membaca ulang semua kode, uji acak ke server, 16 perbaikan, dan 37 tes baru | [ISI] |
 | 2 Jan 2027 | Claude | Merapikan halaman Catat, mencari dan membetulkan 7 bug (catatan contoh ikut terbaca, jawaban uang keluar, tombol contoh, biaya bahasa Inggris, AI mengisi sisa 0 untuk "tinggal dikit"), dan 21 tes baru | [ISI] |
 | 2 Jan 2027 | Claude | F43 lihat cara kerjanya, perbaikan halaman Kalender di laptop, 2 tes baru, serta video promo dan alat perekam video demo | [ISI] |
+| 2 Jan 2027 | Claude | Uji 30 kalimat baru di aplikasi online, simulasi serangan, membetulkan 5 bug bacaan (baris dobel, janji bayar yang tidak menjadi utang, tanggal janji, salah ketik, kata ralat), 31 tes baru, lisensi, dan proposal versi kedua | [ISI] |
 
 ## 14. Yang belum diputuskan
 

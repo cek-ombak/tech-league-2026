@@ -226,7 +226,7 @@ def from_english(text):
 
 
 _CORRECTION = re.compile(
-    r"(?<![\d.,])(\d{1,3})(\s*[a-z]+)?[\s,]*\b(?:eh|jadi(?:nya)?|ralat|maksud(?:nya|ku)|salah|harusnya|i mean|actually|sorry)\b[\s,]+"
+    r"(?<![\d.,])(\d{1,3})(\s*[a-z]+)?[\s,]*\b(?:eh|jadi(?:nya)?|ralat|maksud(?:nya|ku)|salah|harusnya|i mean|actually|sorry|bukan(?=\s*,))\b[\s,]+"
     r"(?:(?:cuma|cuman|hanya|itu|yang|yg|bene?r(?:nya)?|only|just)\s+)*(\d{1,3})(?![\d.,]*\d|\s*(?:rb|ribu|k|jt|juta|miliar|milyar|perak|rupiah|thousand)\b)", re.I | re.A)
 
 
@@ -269,11 +269,25 @@ _WEEKDAY = {"senin": 0, "selasa": 1, "rabu": 2, "kamis": 3, "jumat": 4, "sabtu":
 _COUNT = {"satu": 1, "dua": 2, "tiga": 3, "empat": 4, "lima": 5, "enam": 6, "tujuh": 7, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
 
 
+_PROMISE = re.compile(rf"\b(janji(?:nya)?\s+)?((?:di)?bayar(nya)?)\s+(?:nanti\s+)?(?:tanggal|tgl)\.?\s*(\d{{1,2}})(?:[/-](\d{{1,2}})\b|\s+{_MONTH}\b)?", re.I | re.A)
+
+
+def drop_promised_dates(text, today):
+    """"bayarnya tanggal 5" itu janji bayar, bukan tanggal catatannya. "bayar tanggal 1" yang sudah lewat tetap tanggal catatan."""
+    def later(m):
+        month = int(m[5]) if m[5] else _MONTH_OF[m[6].lower()[:3]] if m[6] else today.month
+        ahead = (month, int(m[4])) > (today.month, today.day)
+        return f"{m[2]} nanti" if m[1] or m[3] or ahead else m[0]
+
+    return _PROMISE.sub(later, text or "")
+
+
 def take_dates(text, period):
     """Ambil tanggal dari kalimat, supaya angkanya tidak dikira jumlah barang."""
     today = date.fromisoformat(period["today"])
     year, month = today.year, today.month
     found, vague = [], []
+    text = drop_promised_dates(text, today)
 
     def back(days):
         day = today - timedelta(days=days)
@@ -1011,7 +1025,10 @@ def _product_answer(product, about_price):
 
 _OWN_DEBT = re.compile(r"\b(?:aku|saya|gue|gua|gw|kita|kami)\b[^,;]*\b(?:ngutang|utang|hutang|ngebon|kasbon)\b|\b(?:ngutang|utang|hutang)\s+(?:ke|kepada|sama|di)\b")
 _PAY_WORD = re.compile(r"\b(?:bayar|bayarin|dibayar|membayar|mbayar|lunas|lunasi|lunasin|melunasi|nyicil|cicil|nyaur|setor)\b")
-_LATER = r"(?:nanti|besok|besoknya|lusa|belakangan|nyusul|(?:minggu|bulan)\s+depan)"
+_TIME = r"(?:\s+(?:pagi|siang|sore|malam|malem))?"
+_LATER = (rf"(?:(?:nanti|entar|ntar|besok|besoknya|lusa){_TIME}|belakangan|nyusul|kapan\W?kapan|(?:minggu|bulan)\s+depan|(?:akhir|awal)\s+bulan"
+          rf"|(?:hari\s+)?(?:senin|selasa|rabu|kamis|jumat|sabtu|minggu){_TIME}|(?:tanggal|tgl)\s+(?:\d{{1,2}}|muda)"
+          r"|(?:(?:nanti|sekalian|pas|waktu|tunggu|nunggu|kalau|kalo|habis|abis|setelah)\s+)+(?:gajian|panen|ada\s+(?:uang|duit)|punya\s+(?:uang|duit)))")
 _FILLER = r"(?:\s+(?:aja|saja|ya|yah|deh|kata\s*nya|dulu))*"
 _PAY_LATER = rf"(?:belum|blm)\s+(?:di)?bayar(?:nya)?|(?:di)?bayar\s*(?:nya)?\s+{_LATER}{_FILLER}|(?:nanti|besok|lusa)\s+(?:di)?bayar(?:nya)?(?={_FILLER}\s*$)"
 _UNPAID = re.compile(rf"\b(?:{_PAY_LATER})\b")
@@ -1047,7 +1064,7 @@ def _join_pay_later(parts, stock_words, debtors):
     """"Bu Sari ambil telur 5, bayarnya besok": potongan yang isinya cuma "bayarnya besok" disambung ke pembelinya."""
     joined = []
     for part in parts:
-        part = re.sub(r"^\s*kata\s*nya\s+(?=bayar)", " ", part)  # "..., katanya bayar minggu depan"
+        part = re.sub(r"^\s*(?:kata|janji)\s*(?:nya)?\s+(?=bayar)", " ", part)  # "..., katanya bayar minggu depan"
         if joined and _DEBT_WORD.fullmatch(part.strip(" .!?")):
             buyer = next((i for i in range(len(joined) - 1, -1, -1) if _find_person(joined[i].split(), stock_words, debtors)), None)
             target = buyer if buyer is not None else 0 if len(joined) == 1 else None  # beberapa barang tanpa nama: jangan ditebak
@@ -1684,14 +1701,33 @@ Daftar barang (id: nama, satuan eceran, isi satuan grosir):
 {products}"""
 
 
-def numbers_in(text):
-    """Semua angka yang benar-benar tertulis di sebuah teks: "dua dus 50rb" menjadi {2, 50000}."""
-    words, found, i = normalize(text).split(), set(), 0
+def number_list(text):
+    """Semua angka yang tertulis, berurutan dan termasuk yang berulang: "kopi 2, mi 2" menjadi [2, 2]."""
+    words, found, i = normalize(text).split(), [], 0
     while i < len(words):
         number = read_number(words, i)
-        found |= {number["v"]} if number else set()
+        found += [number["v"]] if number else []
         i = number["next"] if number else i + 1
     return found
+
+
+def numbers_in(text):
+    """Semua angka yang benar-benar tertulis di sebuah teks: "dua dus 50rb" menjadi {2, 50000}."""
+    return set(number_list(text))
+
+
+def drop_repeats(lines, source):
+    """Buang baris kembar dari model kalau angkanya tidak ditulis sebanyak itu.
+    "ongkir 12rb" yang dikirim dua kali menjadi satu, tapi "parkir 2000, parkir 2000" tetap dua."""
+    written, seen, kept = number_list(source or ""), {}, []
+    for line in lines:
+        key = tuple(str(line.get(k) or "").lower() for k in ("type", "product_id", "name", "debtor", "qty", "left", "unit", "price"))
+        main = next((line[k] for k in ("qty", "left", "price") if line.get(k)), None)
+        times = None if main is None else sum(_same(main, {v}) for v in written)
+        seen[key] = seen.get(key, 0) + 1
+        if times == 0 or seen[key] <= (times or 1):
+            kept.append(line)
+    return kept
 
 
 def _numbers_of(value):
@@ -1770,6 +1806,14 @@ class Toolbox:
         if len(rows) == 1 and rows[0]["product_id"] == line["product_id"] and rows[0]["qty"] and _same(rows[0]["qty"], allowed):
             line.update(qty=rows[0]["qty"], unit=rows[0]["unit"], approx=rows[0]["approx"])
 
+    def _misspelled(self, name):
+        """Barang yang salah ketik dan tidak dikenali model, misalnya "indomi". Dicocokkan dengan aturan bahasa,
+        dan hanya dipakai kalau pasti satu barang. Nama yang lain dari daftar tetap dianggap barang baru."""
+        rows = parse_note(f"{name} laku 1", self.products, self.period)["lines"] if name and not self.is_photo else []
+        if len(rows) == 1 and rows[0]["product_id"] and not rows[0].get("unsure_product"):
+            return next((p for p in self.products if p["id"] == rows[0]["product_id"]), None)
+        return None
+
     def finished(self):
         """Hasilnya sudah lengkap, jadi model tidak perlu dipanggil lagi hanya untuk kalimat penutup yang tidak ditampilkan.
         Model tetap diberi kesempatan kedua kalau ada angka yang ditolak atau total notanya belum cocok."""
@@ -1801,6 +1845,8 @@ class Toolbox:
         rows = [b for b in args.get("baris") or [] if isinstance(b, dict)][:60]
         self.refused = []
         self.lines = [self._line(b, n) for n, b in enumerate(rows, 1)]
+        if not self.is_photo:  # nota boleh memuat baris yang sama dua kali
+            self.lines = drop_repeats(self.lines, self.source)
         total = args.get("total") if self.is_photo else self._number(args.get("total"), self.allowed, "total")
         self.total = tidy(total) if positive(total, MAX_MONEY) else None
         if self.is_photo:
@@ -1852,11 +1898,11 @@ class Toolbox:
                 line.update(amount_hint=line["price"], price=None)
             return line
         if b.get("tanpa_barang") is True:
-            return {**line, "type": "sale", "general": True, "name": GENERAL_SALE, "price": whole or each, "price_mode": "total",
+            return {**line, "type": "sale", "general": True, "name": GENERAL_SALE, "price": whole or each or self._amount(b, written, allowed), "price_mode": "total",
                     "note": GENERAL_NOTE}
 
         product = next((p for p in self.products if p["id"] == b.get("id_barang")), None) or next(
-            (p for p in self.products if name.lower() in [p["name"].lower(), *(p.get("aliases") or [])]), None)
+            (p for p in self.products if name.lower() in [p["name"].lower(), *(p.get("aliases") or [])]), None) or self._misspelled(name)
         unit = text("satuan", 20).lower()
         unit = UNIT_OF.get(unit) or (UNIT_OF.get(unit[2:]) if unit.startswith("se") else None) or unit or None  # "selusin" menjadi "lusin"
         if product:
@@ -1869,6 +1915,8 @@ class Toolbox:
         line["unit_size"] = self._number(b.get("isi_satuan"), allowed, "isi")
 
         left = b.get("sisa")
+        if left is None and b.get("jumlah") is None and kind in (None, "sale") and not numbers_in(quoted) and is_all_gone(quoted):
+            left = 0  # "kopi ludes": habisnya tertulis, tapi model lupa mengisi sisanya
         if left is not None or b.get("yang_disebut_sisa") is True:
             line.update(basis="left", type=kind or self.left_type, price_mode="catalog" if (kind or self.left_type) == "sale" else "total")
             if left == 0:

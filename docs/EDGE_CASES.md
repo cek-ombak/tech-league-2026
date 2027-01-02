@@ -240,6 +240,11 @@ Lakukan setiap kali sebelum menggabungkan kode penting:
 | 51 | 29 Des | - | Pakai angka koma, misalnya tawaran 120,5 kg atau barang datang 2,5 kg | Ditulis 120.5, dan barang kiloan yang pecahan tidak bisa masuk stok | [ISI] | Diperbaiki, belum dicoba online |
 | 52 | 29 Des | - | Jual barang yang baru ditambahkan | Tetap tertulis "belum laku" | [ISI] | Diperbaiki, belum dicoba online |
 | 53 | 29 Des | - | Beli kopi 10, laku 16, lalu perbaiki belanjanya jadi 2 | Server error | [ISI] | Diperbaiki, belum dicoba online |
+| 54 | 2 Jan | Gemini | Tulis "ongkir 12rb, kopi laku 6, mi laku 2" | Ongkirnya muncul dua kali di draf | [ISI] | Diperbaiki, belum dicoba online |
+| 55 | 2 Jan | Cadangan | Tulis "Mbak Sri ambil mi 3, bayarnya sekalian gajian" | Dicatat sebagai uang masuk, padahal utang | [ISI] | Diperbaiki, belum dicoba online |
+| 56 | 2 Jan | - | Tulis "Bu Ani ambil kopi 2, bayarnya tanggal 5" | Dicatat lunas, dan tanggal 5 bisa dipakai sebagai tanggal catatan | [ISI] | Diperbaiki, belum dicoba online |
+| 57 | 2 Jan | Gemini | Tulis "indomi laku 6", "kopi ludes", atau "uang masuk hari ini 85 ribu" | Ditanya lagi, padahal jawabannya sudah tertulis | [ISI] | Diperbaiki, belum dicoba online |
+| 58 | 2 Jan | Cadangan | Tulis "kopi laku 3, bukan, 2 deng" | Muncul dua baris | [ISI] | Diperbaiki, belum dicoba online |
 
 **Urutan memperbaiki:**
 

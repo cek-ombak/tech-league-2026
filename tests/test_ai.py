@@ -59,6 +59,21 @@ def test_sisa_nol_hanya_kalau_ditulis_habis(gemini, warung, teks, sisa):
     assert b["left"] == sisa and ("left" in b["kurang"]) == (sisa is None)
 
 
+@pytest.mark.parametrize("teks, baris, jumlah", [
+    ("ongkir 12rb, kopi laku 6", [("ongkir 12rb", "biaya", None, 12000)] * 2 + [("kopi laku 6", "laku", "kopi", 6)], 2),
+    ("kopi laku 6", [("kopi laku 6", "laku", "kopi", 6)] * 3, 1),
+    ("parkir 2000, kopi laku 2, parkir 2000", [("parkir 2000", "biaya", None, 2000), ("kopi laku 2", "laku", "kopi", 2), ("parkir 2000", "biaya", None, 2000)], 3),
+    ("kopi laku 2 pagi, kopi laku 2 sore", [("kopi laku 2", "laku", "kopi", 2)] * 2, 2),
+    ("kopi laku dua, mi laku 2", [("kopi laku dua", "laku", "kopi", 2), ("mi laku 2", "laku", "mi", 2)], 2),
+])
+def test_baris_kembar_dari_ai_dibuang(gemini, warung, teks, baris, jumlah):
+    """Gemini sungguhan pernah mengirim "ongkir 12rb" dua kali. Yang memang ditulis dua kali tetap dua."""
+    _, jawaban = gemini
+    isi = [{"tulisan": t, "jenis": j, "nama": b or t.split()[0], **({"id_barang": b, "jumlah": n} if b else {"harga_total": n})} for t, j, b, n in baris]
+    jawaban += [panggil("susun_catatan", baris=isi), [{"text": "ok"}]]
+    assert len(warung.baca(teks)["baris"]) == jumlah
+
+
 def test_angka_barang_lain_tidak_dipinjam(gemini, warung):
     _, jawaban = gemini
     baris = [{"tulisan": "kopi laku 5", "jenis": "laku", "id_barang": "kopi", "nama": "Kopi", "jumlah": 5},
@@ -220,3 +235,23 @@ def test_alat_yang_dipakai_ai_kelihatan(gemini, warung):
 def test_tanpa_ai_tidak_mengaku_memakai_alat(warung):
     d = warung.baca("kopi laku 5")
     assert d["alat"] == [] and "alat" not in warung.isi["riwayat"][0]["detail"]
+
+
+@pytest.mark.parametrize("teks, isi, hasil", [
+    ("indomi laku 6", {"nama": "indomi", "jumlah": 6}, ("mi", 6, None)),
+    ("kopi ludes", {"nama": "Kopi", "id_barang": "kopi"}, ("kopi", None, 0)),
+    ("mi goreng laku 6", {"nama": "mi goreng", "jumlah": 6}, (None, 6, None)),  # bisa jadi barang lain, jadi tidak disamakan
+    ("kopi hampir habis", {"nama": "Kopi", "id_barang": "kopi"}, ("kopi", None, None)),
+])
+def test_barang_salah_ketik_dan_habis(gemini, warung, teks, isi, hasil):
+    _, jawaban = gemini
+    jawaban += [panggil("susun_catatan", baris=[{"tulisan": teks, "jenis": "laku", **isi}]), [{"text": "ok"}]]
+    b = warung.baca(teks)["baris"][0]
+    assert (b["product_id"], b["qty"], b["left"]) == hasil
+
+
+def test_uang_masuk_tanpa_barang_diambil_dari_tulisan(gemini, warung):
+    _, jawaban = gemini
+    teks = "uang masuk hari ini 85 ribu"
+    jawaban += [panggil("susun_catatan", baris=[{"tulisan": teks, "jenis": "laku", "nama": "uang masuk", "tanpa_barang": True}]), [{"text": "ok"}]]
+    assert warung.baca(teks)["baris"][0]["total"] == 85000
