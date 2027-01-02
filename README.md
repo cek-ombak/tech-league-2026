@@ -7,7 +7,7 @@ Sauh artinya jangkar. Membantu usaha kecil dan pekerjaan sehari-hari mencatat de
 **Aplikasi:** https://tech-league-2026-production.up.railway.app
 **Video demo:** [LINK]
 
-> **Status:** bagian utamanya sudah jalan dari tulisan sampai laporan. Data awalnya contoh, lalu berubah sesuai catatan pengguna. Jalur AI sudah dicoba dengan Gemini sungguhan, dan tes otomatisnya memakai jawaban tiruan. Hasil tes ada di `docs/EDGE_CASES.md`. Bagian [ISI] dan [LINK] dilengkapi sebelum dikumpulkan.
+> **Status:** bagian utamanya sudah jalan dari tulisan sampai laporan. Data awalnya contoh, lalu berubah sesuai catatan pengguna. Jalur AI sudah dicoba dengan Gemini sungguhan, dan tes otomatisnya memakai jawaban tiruan. Hasil tes ada di `docs/EDGE_CASES.md`.
 
 ## Key Features
 
@@ -105,7 +105,7 @@ Bisa juga memakai Render lewat `render.yaml`, tetapi Render bisa meminta kartu u
 
 ## Usage Example
 
-1. Pilih **Warung**, lalu tekan **Mulai**. Di halaman Catat, tekan **Lanjut**.
+1. Pilih **Warung**, lalu tekan **Mulai**. Di halaman Catat, tekan **Pakai contoh**, lalu **Lanjut**.
 2. Isi jumlah mi yang ditanyakan, lalu tekan **Simpan**.
 3. Buka saran belanja, ubah jumlahnya kalau perlu, lalu tekan **Setuju**.
 
@@ -119,7 +119,7 @@ Tidak perlu login.
 
 ## License dan Acknowledgments
 
-**Lisensi:** [ISI]
+**Lisensi:** [MIT](LICENSE)
 
 **Library dan aset:**
 
@@ -133,4 +133,4 @@ Tidak perlu login.
 | HTTPX | BSD-3-Clause |
 | Poppins | SIL Open Font License 1.1 |
 
-**Pemakaian AI:** Claude dipakai untuk usulan ide, draf dokumen, desain dan kode prototipe tampilan, serta kerangka backend dan tes. Mesin baca dan hitung awalnya dibuat anggota tim dengan bantuan Claude, lalu digabung, diperbaiki, dan dites ulang dengan bantuan Claude. Antigravity dipakai untuk perbaikan tampilan. [ISI alat lain, samakan dengan surat orisinalitas]
+**Pemakaian AI:** Claude dipakai untuk usulan ide, draf dokumen, desain dan kode prototipe tampilan, serta kerangka backend dan tes. Mesin baca dan hitung awalnya dibuat anggota tim dengan bantuan Claude, lalu digabung, diperbaiki, dan dites ulang dengan bantuan Claude. Antigravity dipakai untuk perbaikan tampilan. Claude juga dipakai untuk ilustrasi dan video. Gemini menjadi model AI di dalam aplikasi.
