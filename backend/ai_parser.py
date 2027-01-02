@@ -202,7 +202,7 @@ _FRACTION_CHARS = {"½": " 1/2", "¼": " 1/4", "¾": " 3/4"}
 
 # Kata Inggris diubah dulu ke padanannya, lalu dibaca oleh aturan yang sama.
 _ENGLISH = _flip({
-    "laku": "sold sell sells", "beli": "bought buy buys restocked", "bayar": "paid pay pays", "dipakai": "used use uses",
+    "laku": "sold sell sells", "beli": "bought buy buys restocked", "bayar": "paid pay pays spent spend", "dipakai": "used use uses",
     "rusak": "broke broken damaged expired spoiled spilled", "panen": "harvested harvest caught catch", "selesai": "finished completed",
     "sisa": "left remaining", "dikit": "few little", "lumayan": "decent some several", "banyak": "lots many",
     "sekitar": "about around roughly approximately", "kemarin": "yesterday", "per": "each", "dan": "and then", "tidak": "no not none",
@@ -219,6 +219,9 @@ def from_english(text):
         return text
     text = re.sub(r"\b(?:ran|run|sold) out\b", " habis ", text, flags=re.I)
     text = re.sub(r"\bdid(?:n't| not) sell\b", " tidak laku ", text, flags=re.I)
+    # "spent 50k on transport" itu biaya, "spent 21k on 10 eggs" itu belanja barang
+    text = re.sub(r"\bspen[dt]\s+((?:rp\s*)?\d[\d.,]*(?:\s*(?:k|thousand|million)\b)?)\s+on\s+((?:(?!\b(?:and|then)\b)[^,;.\n])+)",
+                  lambda m: f"{'bought' if m[2][0].isdigit() else 'paid'} {m[2].strip()} {m[1]} ", text, flags=re.I)
     return re.sub(r"[A-Za-z]+", lambda m: _ENGLISH.get(m[0].lower(), m[0]), text)
 
 
@@ -1768,7 +1771,8 @@ class Toolbox:
         self.answer = self.ask["jawab"](
             soal=topic, rentang=period if period in choices["rentang"]["enum"] else None,
             barang=args.get("id_barang") if any(p["id"] == args.get("id_barang") for p in self.products) else None,
-            orang=who if who and who.lower() in (self.source or "").lower() else None)
+            orang=who if who and who.lower() in (self.source or "").lower() else None,
+            arah=self.ask["arah"](self.source or "") if topic == "uang" else None)
         return {"jawaban": self.answer["teks"], "rincian": self.answer["rincian"]}
 
     def _see_stock(self, args):

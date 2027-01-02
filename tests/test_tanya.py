@@ -27,6 +27,12 @@ def berisi(warung):
     ("utang bu ani berapa", "Bu Ani masih ngutang Rp7.000"),
     ("bu rina utangnya berapa", "Bu Rina tidak punya utang"),
     ("bulan ini untung berapa", "uang keluar lebih besar Rp35.000"),
+    ("uang keluar bulan ini berapa?", "total uang keluar Rp50.000"),
+    ("pengeluaran bulan ini berapa", "total uang keluar Rp50.000"),
+    ("uang masuk bulan ini berapa", "total uang masuk Rp15.000"),
+    ("uang masuk dan uang keluar bulan ini berapa", "uang keluar lebih besar Rp35.000"),
+    ("untung bulan ini setelah biaya berapa", "uang keluar lebih besar Rp35.000"),
+    ("uang keluar bulan lalu berapa", "total uang keluar Rp21.000"),
     ("harga telur terakhir berapa", "Rp2.100"),
     ("apa yang mau habis", "paling cepat habis"),
     ("barang apa nih yang bentar lagi abis", "paling cepat habis"),
@@ -59,11 +65,21 @@ def test_bahasa_inggris():
     w = Warung(bahasa="en")
     w.setujui(w.baca("sold 3 coffees")["draf"])
     assert "best seller is Kopi sachet, 3" in w.baca("what sold the most this week?")["jawaban"]["teks"]
+    w.setujui(w.baca("spent 50000 on electricity")["draf"])
+    assert w.baca("How much money out this month?")["jawaban"]["teks"] == "Total money out this month: Rp50,000."
 
 
 def nyalakan_ai_lagi():
     """Menyiapkan catatan tadi membuat AI tiruan kehabisan jawaban, jadi jeda setelah gagal dihapus."""
     ai_parser._live.update(failure=None, retry_at=0.0)
+
+
+def test_ai_soal_uang_menjawab_arahnya(gemini, berisi):  # noqa: F811
+    nyalakan_ai_lagi()
+    kiriman, jawaban = gemini
+    jawaban += [panggil("cari_catatan", soal="uang", rentang="bulan_ini"), [{"text": "Rp999"}]]
+    j = berisi.baca("bulan ini duit keluar habis ke mana aja")["jawaban"]
+    assert "total uang keluar Rp50.000" in j["teks"]
 
 
 def test_ai_memilih_soal_kode_menghitung(gemini, berisi):  # noqa: F811

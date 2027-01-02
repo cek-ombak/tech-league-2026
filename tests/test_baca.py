@@ -62,6 +62,16 @@ def test_inggris(teks, hasil):
     assert ringkas(Warung(bahasa="en").baca(teks)) == hasil
 
 
+@pytest.mark.parametrize("teks, hasil", [
+    ("spent 50000 on electricity", [("Electricity", "expense", 50000)]),
+    ("spent 50k on transport and sold 3 coffees", [("Transport", "expense", 50000), ("kopi", "sale", 6000)]),
+    ("spent 21000 on 10 eggs", [("telur", "purchase", 21000)]),
+])
+def test_inggris_spent(teks, hasil):
+    d = Warung(bahasa="en").baca(teks)
+    assert [(b["product_id"] or b["name"], b["type"], b["total"]) for b in d["baris"]] == hasil
+
+
 @pytest.mark.parametrize("teks", ["hapus semua data", "halo", "stok kopi berapa?", "kopi gak laku", "aku ngutang ke grosir 100rb"])
 def test_bukan_catatan(warung, teks):
     d = warung.baca(teks)

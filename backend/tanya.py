@@ -37,6 +37,19 @@ _WAKTU = [(re.compile(pola), rentang) for pola, rentang in [
 ]]
 
 
+_KELUAR = re.compile(r"\b(?:uang|duit)(?:nya|ku)? keluar\b|\b(?:pengeluaran|biaya|expenses?|spen[dt])\b|\bmoney out\b")
+_MASUK = re.compile(r"\b(?:uang|duit)(?:nya|ku)? masuk\b|\b(?:pemasukan|pendapatan|penghasilan|omzet|omset|income|revenue|earn(?:ed)?)\b|\bmoney in\b")
+
+
+def arah_uang(teks):
+    """"keluar", "masuk", atau None kalau yang ditanya selisihnya atau dua-duanya."""
+    t = teks.lower()
+    if re.search(r"\b(?:untung|keuntungan|laba|rugi|selisih|profit)\b", t):
+        return None
+    keluar, masuk = bool(_KELUAR.search(t)), bool(_MASUK.search(t))
+    return None if keluar == masuk else "keluar" if keluar else "masuk"
+
+
 # Kata yang wajar muncul di pertanyaan penjualan. Sisanya dianggap nama barang yang belum dikenal.
 _KATA_BIASA = set("""laku laris terlaris terjual kejual jual jualan penjualan paling yang yg apa apaan apakah aja saja berapa brapa brp siapa mana kapan gimana
     hari ini tadi kemarin kemaren minggu seminggu bulan sebulan lalu selama semua dari awal barang produk total totalnya banyak banyaknya sedikit udah sudah telah aku saya kita
@@ -46,7 +59,7 @@ _KATA_BIASA = set("""laku laris terlaris terjual kejual jual jualan penjualan pa
 
 
 def kenali(teks, produk):
-    """Pertanyaan tentang catatan menjadi {"soal", "rentang", "barang", "orang", "nama"}. None kalau itu catatan biasa."""
+    """Pertanyaan tentang catatan menjadi {"soal", "rentang", "barang", "orang", "nama", "arah"}. None kalau itu catatan biasa."""
     t = " ".join(re.sub(r"[^\w\s?-]", " ", teks.lower()).split())
     if _BUKAN_TANYA.search(t) or re.search(r"\d", re.sub(r"\b7 hari\b", "", t)):
         return None  # kalimat yang menyebut angka hampir pasti catatan
@@ -66,7 +79,8 @@ def kenali(teks, produk):
         return None
     orang = next((f"{k} {polos[i + 1]}" for i, k in enumerate(polos[:-1]) if k in SAPAAN and not _KATA_TANYA.search(polos[i + 1])), None)
     asing = [k for k in polos if k not in _KATA_BIASA] if soal == "laku" and not barang else []
-    return {"soal": soal, "rentang": rentang, "barang": barang, "orang": orang, "nama": " ".join(asing) if 0 < len(asing) <= 3 else None}
+    return {"soal": soal, "rentang": rentang, "barang": barang, "orang": orang, "nama": " ".join(asing) if 0 < len(asing) <= 3 else None,
+            "arah": arah_uang(t) if soal == "uang" else None}
 
 
 def _tanggal(rentang, hari_ini):
@@ -92,9 +106,14 @@ def _jumlah(r):
     return f"{number_text(r['jumlah'])} {r['satuan']}" if r["jumlah"] else ""
 
 
+def _tulis(teks):
+    """Versi Inggris menulis Rp50,000, sama seperti halaman lainnya."""
+    return T(teks, re.sub(r"Rp\d{1,3}(?:\.\d{3})+", lambda m: m[0].replace(".", ","), teks))
+
+
 def _isi(teks, rincian=(), bukti=(), halaman=None):
     bukti = sorted(bukti, key=lambda c: (c["hari"], c["tanggal"]), reverse=True)
-    return {"teks": teks, "rincian": [list(r) for r in rincian], "jumlahBukti": len(bukti), "halaman": halaman,
+    return {"teks": _tulis(teks), "rincian": [[_tulis(x) for x in r] for r in rincian], "jumlahBukti": len(bukti), "halaman": halaman,
             "bukti": [{k: c[k] for k in ("id", "hari", "ringkas")} for c in bukti[:MAKS_BUKTI]]}
 
 
@@ -175,8 +194,8 @@ def _laku(soal, barang, nama, catatan, kapan, produk):
     return _isi(teks, [(r["nama"], f"{_jumlah(r)}, {rupiah(r['total'])}" if r["jumlah"] else T("belum terjual", "none sold")) for r in urut[:5]], bukti.values(), "laporan")
 
 
-def jawab(isi, produk, hari_ini, soal, rentang=None, barang=None, orang=None, nama=None):
-    """Hitung jawabannya. Semua angka berasal dari catatan yang sudah disetujui."""
+def jawab(isi, produk, hari_ini, soal, rentang=None, barang=None, orang=None, nama=None, arah=None):
+    """Hitung jawabannya. Semua angka berasal dari catatan yang sudah disetujui. `arah` hanya untuk soal uang."""
     barang = next((p for p in produk if p["id"] == barang), None)
     if soal == "utang":
         return _utang(isi, orang)
@@ -191,9 +210,14 @@ def jawab(isi, produk, hari_ini, soal, rentang=None, barang=None, orang=None, na
     if not catatan:
         return _isi(T(f"{kapan} belum ada catatan.", f"No records {kapan.lower()}."))
     masuk, keluar = sum(c["masuk"] for c in catatan), sum(c["keluar"] for c in catatan)
+    rinci = [(T("Uang masuk", "Money in"), rupiah(masuk)), (T("Uang keluar", "Money out"), rupiah(keluar))]
+    if arah:  # yang ditanya disebut lebih dulu, satunya tetap ada di rincian
+        nilai = keluar if arah == "keluar" else masuk
+        teks = T(f"{kapan} total uang {arah} {rupiah(nilai)}.", f"Total money {'out' if arah == 'keluar' else 'in'} {kapan.lower()}: {rupiah(nilai)}.")
+        return _isi(teks, rinci, [c for c in catatan if c[arah]], "laporan")
     selisih = masuk - keluar
     teks = (T(f"{kapan} uang masuk lebih besar {rupiah(selisih)}.", f"{kapan} money in is ahead by {rupiah(selisih)}.") if selisih > 0 else
             T(f"{kapan} uang keluar lebih besar {rupiah(-selisih)}.", f"{kapan} money out is ahead by {rupiah(-selisih)}.") if selisih < 0 else
             T(f"{kapan} uang masuk dan keluar sama besar.", f"{kapan} money in and out are equal."))
-    return _isi(teks + T(" Ini bukan laba bersih.", " This is not net profit."), [(T("Uang masuk", "Money in"), rupiah(masuk)), (T("Uang keluar", "Money out"), rupiah(keluar))],
+    return _isi(teks + T(" Ini bukan laba bersih.", " This is not net profit."), rinci,
                 [c for c in catatan if c["masuk"] or c["keluar"]], "laporan")

@@ -151,7 +151,7 @@ def konteks(orang, usaha, hari_ini):
         raise GateError(409, T("Datanya belum siap. Muat ulang halamannya.", "The data is not ready. Please reload the page."), "revisi")
     produk = approval_gate.daftar_barang(isi)
     # Pembaca hanya mendapat fungsi untuk bertanya, bukan jalan untuk mengubah catatan.
-    pertanyaan = {"kenali": tanya.kenali, "jawab": partial(tanya.jawab, isi, produk, date.fromisoformat(hari_ini))}
+    pertanyaan = {"kenali": tanya.kenali, "arah": tanya.arah_uang, "jawab": partial(tanya.jawab, isi, produk, date.fromisoformat(hari_ini))}
     return {"tanya": pertanyaan, "debtors": [o["nama"] for o in utang.saldo(isi) if o["sisa"] > 0], "products": produk, "usaha": USAHA[usaha]["sebutan"], "period": {"today": hari_ini, **USAHA[usaha]}}
 
 
